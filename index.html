@@ -5266,7 +5266,7 @@
           <strong>🪓 Executioner</strong>
           <span class="badge badge-neutral">Neutral</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam; bunuh target spesifik untuk menang, namun jika salah membunuh target maka Executioner tereliminasi tapi dengan peluang selamat 90% dan jika salah, peluang berkurang 15% setiap kesalahan. Pemain salah target Executioner tidak akan mati, hanya target Executioner yang mati setelah dibunuh Executioner. Target bisa berubah jika target yang ingin dibunuh tereliminasi duluan.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam; bunuh target Peran spesifik untuk menang, namun jika salah membunuh target Peran maka Executioner tereliminasi tapi dengan peluang selamat 90% dan jika salah, peluang berkurang 15% setiap kesalahan. Pemain salah target Executioner tidak akan mati, hanya target Executioner yang mati setelah dibunuh Executioner. Target bisa berubah jika target yang ingin dibunuh tereliminasi duluan.</p>
       </div>
     
       <div class="role-card neutral-border">
@@ -5486,7 +5486,7 @@ const ROLE_DEFS = {
   Ghoul: { name: "Ghoul", faction: "Neutral", icon: "🧟", skill: "Makan 3 mayat berurutan setiap malam untuk menang; setiap makan memberikan notifikasi sisa mayat serta peluang 60% mendapatkan perisai 1x serang." },
   Pedro: { name: "Pedro", faction: "Neutral", icon: "🐊", skill: "Menelan 1 pemain hidup setiap malam; pemain ditelan tidak dapat menggunakan skill/chat/voting namun terlihat semua pemain dan mati dicerna malam berikutnya. Menang saat tersisa 1 Human dan Pedro. Jika Pedro mati saat sedang menelan pemain, maka pemain ditelan akan terbebas setelah Pedro tereliminasi." },
   Lawyer: { name: "Lawyer", faction: "Neutral", icon: "💼", skill: "Nama Client hanya terlihat oleh Lawyer (Client tidak melihat siapa Lawyer). Beri perisai kepada diri sendiri atau Client di malam hari; setiap kali shield pecah karena serangan mendapatkan +1 Law Point. Kumpulkan 3 Law Point untuk menjadi True Law (dapat membunuh 1 pemain setiap malam & menang bersama Client)." },
-  Executioner: { name: "Executioner", faction: "Neutral", icon: "🪓", skill: "Membunuh 1 pemain setiap malam; bunuh target spesifik untuk menang, namun jika salah membunuh target maka Executioner tereliminasi tapi dengan peluang selamat 90% dan jika salah, peluang berkurang 15% setiap kesalahan. Pemain salah target Executioner tidak akan mati, hanya target Executioner yang mati setelah dibunuh Executioner. Target bisa berubah jika target yang ingin dibunuh tereliminasi duluan." },
+  Executioner: { name: "Executioner", faction: "Neutral", icon: "🪓", skill: "Membunuh 1 pemain setiap malam; bunuh target Peran spesifik untuk menang, namun jika salah membunuh target Peran maka Executioner tereliminasi tapi dengan peluang selamat 90% dan jika salah, peluang berkurang 15% setiap kesalahan. Pemain salah target Executioner tidak akan mati, hanya target Executioner yang mati setelah dibunuh Executioner. Target bisa berubah jika target yang ingin dibunuh tereliminasi duluan." },
   Amnesiac: { name: "Amnesiac", faction: "Neutral", icon: "❓", skill: "Mengambil skill dan kondisi menang dari mayat saat malam hari." },
   Kaitou: { name: "Kaitou", faction: "Neutral", icon: "🎩", skill: "Mencuri 1x peran pemain (skill & kondisi menang menjadi milikmu) dan target tertukar menjadi Kaitou. Kaitou tidak bisa menang dan akan mati jika mencuri peran Killer. Setelah permainan berakhir, samping peran Kaitou curi ada 'ex Kaitou' dan samping korban ada 'ex peran dicuri'." },
   "Serial Killer": { name: "Serial Killer", faction: "Neutral", icon: "🩸", skill: "Membunuh 1 pemain setiap malam dengan prioritas tertinggi. Menang saat jumlah seimbang sama 1 Human dan tidak ada Killer tersisa." },
@@ -6022,6 +6022,14 @@ function resumeSavedMatch() {
         if (p.charges.seer === undefined) p.charges.seer = p.charges.psychic;
         delete p.charges.psychic;
       }
+      if (p.execTargetId !== undefined && p.execTargetId !== null) {
+        const oldTarget = saved.players[p.execTargetId];
+        if (!p.execTargetRole && oldTarget && oldTarget.role) {
+          p.execTargetRole = oldTarget.role === "Psychic" ? "Seer" : oldTarget.role;
+        }
+        delete p.execTargetId;
+      }
+      if (p.execTargetRole === "Psychic") p.execTargetRole = "Seer";
       return p;
     }),
     anonActive: Boolean(saved.anonActive),
@@ -8139,23 +8147,26 @@ function ensureOyenTargetRole(oyenPlayer, notifyIfChanged = false) {
 function ensureExecutionerTarget(execPlayer, notifyIfChanged = false) {
   if (!execPlayer || !execPlayer.alive || execPlayer.role !== "Executioner" || !match) return;
 
-  if (execPlayer.execTargetId !== null) {
-    const currTarget = match.players[execPlayer.execTargetId];
-    if (currTarget && currTarget.alive) return;
+  if (execPlayer.execTargetRole) {
+    const stillAliveWithRole = match.players.some(p => p.alive && p.id !== execPlayer.id && p.role === execPlayer.execTargetRole);
+    if (stillAliveWithRole) return;
   }
 
   const aliveCandidates = match.players.filter(p => p.alive && p.id !== execPlayer.id && !p.possessedByBee);
-  if (aliveCandidates.length === 0) {
-    execPlayer.execTargetId = null;
+  const fallbackPool = match.players.filter(p => p.alive && p.id !== execPlayer.id);
+  const pool = aliveCandidates.length > 0 ? aliveCandidates : fallbackPool;
+  if (pool.length === 0) {
+    execPlayer.execTargetRole = null;
     return;
   }
 
-  const nextTarget = pickRandom(aliveCandidates);
-  const changed = (execPlayer.execTargetId !== nextTarget.id);
-  execPlayer.execTargetId = nextTarget.id;
+  const uniqueRoles = [...new Set(pool.map(p => p.role))];
+  const nextRole = pickRandom(uniqueRoles);
+  const changed = (execPlayer.execTargetRole !== nextRole);
+  execPlayer.execTargetRole = nextRole;
 
-  if (notifyIfChanged && changed && execPlayer.id === 0) {
-    postLog(`🪓🔄 <strong>[Target Executioner Berganti!]</strong> Targetmu sebelumnya tereliminasi duluan! Target spesifik barumu sekarang adalah <strong>${escapeHtml(nextTarget.name)}</strong>.`, "bubble-info");
+  if (notifyIfChanged && changed && execPlayer.id === 0 && nextRole) {
+    postLog(`🪓🔄 <strong>[Target Peran Executioner Berganti!]</strong> Target peran sebelumnya telah tereliminasi duluan! Target peran barumu sekarang adalah <strong>${ROLE_DEFS[nextRole]?.icon || ""} ${escapeHtml(nextRole)}</strong>.`, "bubble-info");
   }
 }
 
@@ -8218,7 +8229,7 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
       beeHostId: null,
       beeExtraVoteActive: false,
       clientTargetId: null,
-      execTargetId: null,
+      execTargetRole: null,
       execSurviveChance: 90,
       oyenTargetRole: null,
       oyenBonusChance: 45,
@@ -8296,9 +8307,6 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
 
   players.forEach(p => {
     const others = players.filter(x => x.id !== p.id);
-    if (p.role === "Executioner" && others.length > 0) {
-      p.execTargetId = pickRandom(others).id;
-    }
     if (p.role === "Lawyer" && others.length > 0) {
       p.clientTargetId = pickRandom(others).id;
     }
@@ -8354,6 +8362,7 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
 
   players.forEach(p => {
     if (p.role === "Oyen") ensureOyenTargetRole(p, false);
+    if (p.role === "Executioner") ensureExecutionerTarget(p, false);
   });
 
   document.getElementById("game-chat-feed").innerHTML = "";
@@ -8391,8 +8400,8 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
       postLog(`${eqSkin.icon} <strong>[Skin Terpasang: ${escapeHtml(eqSkin.name)}]</strong> Visual &amp; efek suara skin peran aktif dalam pertandingan ini!`, "bubble-info");
     }
   }
-  if (me.role === "Executioner" && me.execTargetId !== null) {
-    postLog(`🪓 <strong>[Misi Executioner]</strong> Target eksekusimu adalah <strong>${escapeHtml(match.players[me.execTargetId].name)}</strong>! (Peluang selamat jika salah target: <strong>90%</strong>, berkurang 15% tiap salah • target berubah jika tereliminasi duluan)`, "bubble-info");
+  if (me.role === "Executioner" && me.execTargetRole) {
+    postLog(`🪓 <strong>[Misi Executioner]</strong> Target peran eksekusimu adalah <strong>${ROLE_DEFS[me.execTargetRole]?.icon || ""} ${escapeHtml(me.execTargetRole)}</strong>! (Peluang selamat jika salah target peran: <strong>${me.execSurviveChance}%</strong>, berkurang 15% tiap salah • target berubah jika tereliminasi duluan)`, "bubble-info");
   }
   if (me.role === "Lawyer" && me.clientTargetId !== null) {
     postLog(`💼 <strong>[Misi Lawyer]</strong> Client kamu adalah <strong>${escapeHtml(match.players[me.clientTargetId].name)}</strong> (hanya kamu yang dapat melihat identitas Client)!`, "bubble-info");
@@ -9138,6 +9147,9 @@ function startNightCycle() {
   }
   if (me.alive && me.role === "Oyen" && me.oyenTargetRole) {
     postLog(`🐈 <strong>[Target Peran Oyen]</strong> Target peranmu: <strong>${ROLE_DEFS[me.oyenTargetRole]?.icon || ""} ${escapeHtml(me.oyenTargetRole)}</strong> (berganti hanya saat target mati • Peluang berburu ganda: <strong>${me.oyenBonusChance}%</strong>).`, "bubble-info");
+  }
+  if (me.alive && me.role === "Executioner" && me.execTargetRole) {
+    postLog(`🪓 <strong>[Target Peran Executioner]</strong> Target peranmu: <strong>${ROLE_DEFS[me.execTargetRole]?.icon || ""} ${escapeHtml(me.execTargetRole)}</strong> (berganti jika tereliminasi duluan • Peluang selamat jika salah: <strong>${Math.max(0, Math.min(90, me.execSurviveChance ?? 90))}%</strong>).`, "bubble-info");
   }
 
   match.necromancerQueue = match.necromancerQueue.filter(item => {
@@ -10710,6 +10722,28 @@ function renderRoleExtraControls() {
     return;
   }
 
+  if (me.role === "Executioner") {
+    box.classList.remove("hidden");
+    const targetRoleName = me.execTargetRole || "Tidak ada";
+    const targetIcon = me.execTargetRole ? (ROLE_DEFS[me.execTargetRole]?.icon || "🎯") : "❓";
+    const survivePct = Math.max(0, Math.min(90, me.execSurviveChance ?? 90));
+    box.innerHTML = `
+      <div class="flex justify-between items-center" style="margin-bottom:0.3rem;">
+        <span style="font-size:0.78rem; color:var(--gold-bright); font-weight:700;">🪓 Target Peran Executioner</span>
+        <span class="badge ${survivePct > 45 ? 'badge-gold' : 'badge-crimson'}">SELAMAT: ${survivePct}%</span>
+      </div>
+      <div style="font-size:0.84rem; color:var(--cyan); font-weight:700; margin-bottom:0.3rem;">
+        ${targetIcon} ${escapeHtml(targetRoleName)}
+      </div>
+      <div style="font-size:0.74rem; color:var(--muted); line-height:1.4;">
+        • Bunuh pemain dengan <strong>peran target</strong> di malam hari untuk langsung menang.<br>
+        • Salah target peran: target <strong>tidak mati</strong>, kamu berpeluang <strong>${survivePct}% selamat</strong> (turun <strong>-15%</strong> tiap salah).<br>
+        • Target peran otomatis berganti jika pemain berperan tersebut tereliminasi duluan.
+      </div>
+    `;
+    return;
+  }
+
   if (me.role === "Dementor") {
     box.classList.remove("hidden");
     box.innerHTML = `
@@ -12134,9 +12168,9 @@ function handlePlayerDeath(victimId, reason, killerId = null, attackPower = 1, s
     }
   });
 
-  // Jika target spesifik Executioner tereliminasi duluan oleh pihak lain, target Executioner otomatis berganti
+  // Jika target peran Executioner tereliminasi duluan oleh pihak lain, target peran Executioner otomatis berganti
   match.players.forEach(execP => {
-    if (execP.alive && execP.role === "Executioner" && execP.execTargetId === victim.id) {
+    if (execP.alive && execP.role === "Executioner" && execP.execTargetRole === victim.role && execP.id !== killerId) {
       ensureExecutionerTarget(execP, true);
     }
   });
@@ -12597,6 +12631,9 @@ function generateBotNightActions() {
       } else if (p.charges.beeBuff > 0 && Math.random() < 0.7) {
         useBeeHostBuff(p);
       }
+    } else if (p.role === "Executioner") {
+      ensureExecutionerTarget(p, false);
+      match.pendingActions[p.id] = { role: "Executioner", mode: "PRIMARY", targetId: pickRandom(aliveOthers).id };
     } else if (p.role === "Serial Killer" || p.role === "Pedro") {
       match.pendingActions[p.id] = { role: p.role, mode: "PRIMARY", targetId: pickRandom(aliveOthers).id };
     } else if (p.role === "Phantom") {
@@ -13042,9 +13079,14 @@ function finishNightCycle() {
 
     if (act.role === "Executioner") {
       ensureExecutionerTarget(actor, false);
-      if (target.id === actor.execTargetId) {
+      if (actor.execTargetRole && target.role === actor.execTargetRole) {
+        const executedRole = actor.execTargetRole;
         handlePlayerDeath(target.id, "eksekusi Executioner", actor.id, 3);
-        endMatchWithWinner("Neutral", `🪓 Executioner (${actor.name}) berhasil mengeksekusi target spesifiknya (${target.name}) dan menang sendiri!`, actor.id);
+        if (!target.alive) {
+          endMatchWithWinner("Neutral", `🪓 Executioner (${actor.name}) berhasil mengeksekusi target peran spesifiknya (${target.name} — ${executedRole}) dan menang sendiri!`, actor.id);
+        } else if (actor.id === 0) {
+          postLog(`🪓⚠️ <strong>[Eksekusi Tertahan]</strong> <strong>${escapeHtml(target.name)}</strong> adalah target peranmu (<strong>${escapeHtml(executedRole)}</strong>), tetapi ia selamat dari serangan malam ini sehingga kamu belum menang!`, "bubble-alert");
+        }
       } else {
         const currentSurvivePct = Math.max(0, Math.min(90, actor.execSurviveChance ?? 90));
         const survivedMistake = (Math.random() < (currentSurvivePct / 100));
@@ -13052,11 +13094,11 @@ function finishNightCycle() {
           const nextSurvivePct = Math.max(0, currentSurvivePct - 15);
           actor.execSurviveChance = nextSurvivePct;
           if (actor.id === 0) {
-            postLog(`🪓⚠️ <strong>[Salah Target Executioner!]</strong> <strong>${escapeHtml(target.name)}</strong> bukan target spesifikmu sehingga ia tidak mati! Kamu berhasil selamat dari eliminasi (peluang ${currentSurvivePct}%), namun peluang hidupmu berkurang <strong>-15%</strong> menjadi <strong>${nextSurvivePct}%</strong>.`, "bubble-alert");
+            postLog(`🪓⚠️ <strong>[Salah Target Peran Executioner!]</strong> <strong>${escapeHtml(target.name)}</strong> bukan berperan <strong>${escapeHtml(actor.execTargetRole || "-")}</strong> sehingga ia tidak mati! Kamu berhasil selamat dari eliminasi (peluang ${currentSurvivePct}%), namun peluang selamatmu berkurang <strong>-15%</strong> menjadi <strong>${nextSurvivePct}%</strong>.`, "bubble-alert");
           }
         } else {
-          postLog(`🪓💀 <strong>Executioner ${escapeHtml(actor.name)}</strong> salah membunuh target dan tereliminasi sendiri (target salah sasaran tetap hidup)!`, "bubble-alert");
-          handlePlayerDeath(actor.id, "salah target Executioner", actor.id, 3);
+          postLog(`🪓💀 <strong>Executioner ${escapeHtml(actor.name)}</strong> salah membunuh target peran dan tereliminasi sendiri (pemain salah target tetap hidup)!`, "bubble-alert");
+          handlePlayerDeath(actor.id, "salah target peran Executioner", actor.id, 3);
         }
       }
       return;

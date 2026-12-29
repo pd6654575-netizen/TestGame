@@ -4343,7 +4343,6 @@
             <button id="btn-confirm-action" class="btn-gold" style="width:100%;" onclick="lockInAction()" disabled="">💀 Kamu Sudah Gugur</button>
             <button id="btn-mayor-use-stored" class="btn-purple hidden" style="width:100%;" onclick="useMayorStoredVoteOnTarget()" disabled="">🎖️ Pakai Simpanan Vote Mayor (+1 → 2 Suara • Sisa 2)</button>
             <button id="btn-mayor-save-vote" class="btn-cyan hidden" style="width:100%;" onclick="saveMayorVote()" disabled="">📥 Simpan Vote Mayor (+1 → Jadi 3x)</button>
-            <button id="btn-abstain-vote" class="btn-outline hidden" style="width:100%;" onclick="abstainVote()" disabled="">⏭️ Skip Vote</button>
           </div>
         </div>
       </div>
@@ -11161,6 +11160,7 @@ function saveMayorVote() {
   me.mayorStoredVotes += 1;
   match.skippedVote = true;
   match.targetId = null;
+  match.selectedId = null;
 
   triggerVisualEffect("cyan", false);
   playSfx("lock");
@@ -11234,19 +11234,16 @@ function refreshGameUI() {
   const btnAction = document.getElementById("btn-confirm-action");
   const btnMayorUseStored = document.getElementById("btn-mayor-use-stored");
   const btnMayorSave = document.getElementById("btn-mayor-save-vote");
-  const btnAbstain = document.getElementById("btn-abstain-vote");
   const rosterSkipWrap = document.getElementById("roster-skip-vote-wrap");
   const btnAbstainRoster = document.getElementById("btn-abstain-vote-roster");
   btnAction.classList.remove("hidden");
   btnMayorUseStored.classList.add("hidden");
   btnMayorSave.classList.add("hidden");
-  btnAbstain.classList.add("hidden");
   if (rosterSkipWrap) rosterSkipWrap.classList.add("hidden");
   if (btnAbstainRoster) {
     btnAbstainRoster.disabled = true;
     btnAbstainRoster.textContent = "⏭️ Skip Vote";
   }
-  btnAbstain.textContent = "⏭️ Skip Vote";
 
   if (!me.alive) {
     btnAction.disabled = true;
@@ -11394,15 +11391,13 @@ function refreshGameUI() {
       btnAction.textContent = "☀️ Fase Diskusi";
     }
   } else if (match.phase === "VOTE") {
-    btnAbstain.classList.remove("hidden");
+    btnAction.classList.add("hidden");
     if (rosterSkipWrap) rosterSkipWrap.classList.remove("hidden");
     const cannotVote = (me.trappedByBaiterRounds > 0 || me.isFamiliarOfLilith || me.swallowedByPedro || me.possessedByBee || me.isPuppetOfImitator);
-    const skipDisabled = match.lockedAction || match.skippedVote || cannotVote || match.judgeDefendants.length > 0;
+    const skipDisabled = match.lockedAction || match.skippedVote || cannotVote || match.judgeDefendants.length >= 2;
     const skipLabel = match.skippedVote
       ? "⏭️ Skip Vote Terkirim"
-      : (match.judgeDefendants.length > 0 ? "⚖️ Skip Dikunci (Sidang Judge)" : "⏭️ Skip Vote");
-    btnAbstain.disabled = skipDisabled;
-    btnAbstain.textContent = skipLabel;
+      : (match.judgeDefendants.length >= 2 ? "⚖️ Skip Dikunci (Sidang Judge)" : "⏭️ Skip Vote");
     if (btnAbstainRoster) {
       btnAbstainRoster.disabled = skipDisabled;
       btnAbstainRoster.textContent = skipLabel;
@@ -11421,20 +11416,6 @@ function refreshGameUI() {
       btnMayorSave.textContent = me.mayorSavingThisMeeting
         ? `📥 Vote Disimpan (${me.mayorStoredVotes}x Siap Berikutnya)`
         : `📥 Simpan Vote Mayor (+1 → Jadi ${me.mayorStoredVotes + 1}x)`;
-
-      btnAction.disabled = match.lockedAction || match.skippedVote || cannotVote;
-      btnAction.textContent = cannotVote
-        ? "🚫 Tidak Dapat Voting"
-        : (match.lockedAction
-          ? (me.mayorUsedStoredThisMeeting ? "✅ Vote + Simpanan Terkirim (2 Suara)" : "✅ Vote Normal Mayor Terkirim (1 Suara)")
-          : (me.mayorSavingThisMeeting
-            ? "📥 Sedang Menyimpan Vote (Tidak Voting)"
-            : "🗳️ Kirim Vote Normal (1 Suara)"));
-    } else {
-      btnAction.disabled = match.lockedAction || match.skippedVote || cannotVote;
-      btnAction.textContent = cannotVote
-        ? (me.isPuppetOfImitator ? "🪆 Boneka Pemain (Tidak Dapat Voting)" : (me.possessedByBee ? "🐝 Tersembunyi (Gunakan Buff di Kiri)" : "🚫 Tidak Dapat Voting"))
-        : (match.lockedAction ? "✅ Vote Terkirim" : (match.skippedVote ? "⏭️ Skip Vote Terkirim" : "🗳️ Kirim Vote"));
     }
   }
 
@@ -11444,10 +11425,36 @@ function refreshGameUI() {
 
 function updateTargetReadout() {
   const el = document.getElementById("my-target-readout");
+  if (match.phase === "VOTE") {
+    const me = match.players[0];
+    if (match.lockedAction && match.targetId !== null) {
+      el.textContent = `✅ Vote terkirim pada: ${getDisplayName(match.players[match.targetId])}`;
+      return;
+    }
+    if (match.skippedVote) {
+      el.textContent = "⏭️ Kamu memilih Skip Vote pada ronde ini.";
+      return;
+    }
+    if (me && me.role === "Mayor" && me.mayorSavingThisMeeting) {
+      el.textContent = `📥 Vote disimpan (total siap pakai: ${me.mayorStoredVotes}x).`;
+      return;
+    }
+    if (!canLocalPlayerVoteNow()) {
+      el.textContent = "🚫 Kamu sedang tidak dapat melakukan voting.";
+      return;
+    }
+    if (match.selectedId === null) {
+      el.textContent = match.judgeDefendants.length >= 2
+        ? "Pilih 1 dari 2 Terdakwa di kanan, lalu klik Vote atau Batal."
+        : "Pilih nama pemain di kanan, lalu konfirmasi Vote atau Batal.";
+      return;
+    }
+    const t = match.players[match.selectedId];
+    el.textContent = `Konfirmasi vote pada ${getDisplayName(t)}? Klik Vote atau Batal di samping namanya.`;
+    return;
+  }
   if (match.selectedId === null) {
-    el.textContent = (match.phase === "VOTE" && match.judgeDefendants.length >= 2)
-      ? "Klik salah satu dari 2 Terdakwa di kanan untuk divoting."
-      : "Pilih pemain di daftar kanan.";
+    el.textContent = "Pilih pemain di daftar kanan.";
     return;
   }
   const t = match.players[match.selectedId];
@@ -11470,8 +11477,45 @@ function canLocalPlayerVoteNow() {
 function quickVotePlayer(playerId, event) {
   if (event) event.stopPropagation();
   if (!match || match.ended || match.phase !== "VOTE") return;
+  if (!canLocalPlayerVoteNow()) return;
+  match.selectedId = playerId;
+  updateTargetReadout();
+  renderArenaRoster();
+  playSfx("click");
+}
+
+function confirmInlineVote(playerId, event) {
+  if (event) event.stopPropagation();
+  if (!match || match.ended || match.phase !== "VOTE") return;
   match.selectedId = playerId;
   lockInAction();
+}
+
+function cancelInlineVote(event) {
+  if (event) event.stopPropagation();
+  if (!match || match.ended || match.phase !== "VOTE") return;
+  match.selectedId = null;
+  updateTargetReadout();
+  renderArenaRoster();
+  playSfx("click");
+}
+
+function buildInlineVoteButtonsHtml(p, isVotedThis, isPicked, canVoteNow) {
+  if (isVotedThis) {
+    return `<div class="player-row-actions"><button type="button" class="btn-emerald btn-inline-vote" disabled>✅ Divote</button></div>`;
+  }
+  if (match.phase === "VOTE" && p.alive && canVoteNow) {
+    if (isPicked) {
+      return `
+        <div class="player-row-actions">
+          <button type="button" class="btn-crimson btn-inline-vote" onclick="confirmInlineVote(${p.id}, event)">✅ Vote</button>
+          <button type="button" class="btn-outline btn-inline-vote" onclick="cancelInlineVote(event)">✖ Batal</button>
+        </div>
+      `;
+    }
+    return `<div class="player-row-actions"><button type="button" class="btn-outline btn-inline-vote" onclick="quickVotePlayer(${p.id}, event)">🗳️ Vote</button></div>`;
+  }
+  return "";
 }
 
 function renderArenaRoster() {
@@ -11499,14 +11543,11 @@ function renderArenaRoster() {
       if (!p || p.camouflagedSeconds > 0) return;
       const isPicked = (match.selectedId === p.id);
       const isVotedThis = (match.lockedAction && match.targetId === p.id);
-      const voteBtnHtml = isVotedThis
-        ? `<button type="button" class="btn-emerald btn-inline-vote" disabled>✅ Divote</button>`
-        : (canVoteNow && p.alive
-          ? `<button type="button" class="btn-crimson btn-inline-vote" onclick="quickVotePlayer(${p.id}, event)">🗳️ Vote</button>`
-          : "");
+      const voteBtnHtml = buildInlineVoteButtonsHtml(p, isVotedThis, isPicked, canVoteNow);
       const card = document.createElement("div");
       card.className = "judge-defendant-card" + (isPicked ? " picked" : "");
       card.onclick = () => {
+        if (!canVoteNow || !p.alive) return;
         match.selectedId = p.id;
         updateTargetReadout();
         renderArenaRoster();
@@ -11515,9 +11556,9 @@ function renderArenaRoster() {
       card.innerHTML = `
         <div class="flex justify-between items-center" style="margin-bottom:0.35rem;">
           <span class="badge badge-crimson">TERDAKWA #${idx + 1}</span>
-          ${isVotedThis ? '<span class="badge badge-gold">✅ DIVOTE</span>' : (isPicked ? '<span class="badge badge-gold">✅ DIPILIH</span>' : '<span class="text-muted" style="font-size:0.75rem;">Klik Vote</span>')}
+          ${isVotedThis ? '<span class="badge badge-gold">✅ DIVOTE</span>' : (isPicked ? '<span class="badge badge-gold">⏳ KONFIRMASI</span>' : '<span class="text-muted" style="font-size:0.75rem;">Klik nama untuk vote</span>')}
         </div>
-        <div class="flex justify-between items-center gap-1">
+        <div class="flex justify-between items-center gap-1 flex-wrap">
           <div style="font-size:1.05rem; font-weight:800;">
             ${getDisplayAvatar(p)} ${escapeHtml(getDisplayName(p))}
           </div>
@@ -11634,12 +11675,11 @@ function renderArenaRoster() {
         : `<span class="badge badge-killer">GUGUR</span>`;
     }
 
+    const isPicked = (match.selectedId === p.id);
     const isVotedThis = (match.phase === "VOTE" && match.lockedAction && match.targetId === p.id);
-    const rightSlotHtml = isVotedThis
-      ? `<div class="player-row-actions"><button type="button" class="btn-emerald btn-inline-vote" disabled>✅ Divote</button></div>`
-      : (match.phase === "VOTE" && p.alive && canVoteNow
-        ? `<div class="player-row-actions"><button type="button" class="btn-crimson btn-inline-vote" onclick="quickVotePlayer(${p.id}, event)">🗳️ Vote</button></div>`
-        : `<span class="text-muted" style="font-size:0.78rem;">${p.alive ? "Hidup" : (p.cleanedByJanitor ? "Hilang" : "Gugur")}</span>`);
+    const inlineVoteHtml = buildInlineVoteButtonsHtml(p, isVotedThis, isPicked, canVoteNow);
+    const rightSlotHtml = inlineVoteHtml
+      || `<span class="text-muted" style="font-size:0.78rem;">${p.alive ? "Hidup" : (p.cleanedByJanitor ? "Hilang" : "Gugur")}</span>`;
 
     row.innerHTML = `
       <div>
@@ -11969,6 +12009,7 @@ function abstainVote() {
   if (match.judgeDefendants.length > 0) return toast("Tidak dapat Skip Vote saat Judge menetapkan terdakwa!");
   match.skippedVote = true;
   match.targetId = null;
+  match.selectedId = null;
   playSfx("lock");
   postLog("⏭️ Kamu memilih Skip Vote.", "bubble-vote");
   refreshGameUI();

@@ -3629,16 +3629,20 @@
         <div id="acc-avatar-box" style="width:68px; height:68px; border-radius:50%; background:var(--bg-card); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:2.1rem;">🎭</div>
         <div style="flex:1; min-width:200px;">
           <label style="font-size:0.82rem; color:var(--muted);">Nama Pemain (Maks. 16 karakter):</label>
-          <div class="flex gap-1" style="margin-top:0.25rem;">
-            <input type="text" id="acc-name-field" maxlength="16" style="flex:1;" oninput="handleAccountNameInput(this)">
-            <button class="btn-gold" onclick="saveAccountProfile()">Simpan</button>
-          </div>
-          <div class="flex justify-between items-center flex-wrap gap-1" style="margin-top:0.42rem;">
-            <span id="acc-name-counter" class="text-muted" style="font-size:0.74rem;">0 / 16 karakter</span>
-            <button type="button" id="btn-practice-mode" class="practice-q-btn" onclick="openPracticeModeModal()" title="Buka Panduan Practice Mode" aria-label="Buka Practice Mode">
-              <span class="practice-q-icon">?</span>
-              <span>Practice Mode</span>
-            </button>
+          <div class="flex gap-1 flex-wrap" style="margin-top:0.25rem; align-items:flex-start;">
+            <div style="flex:1; min-width:160px;">
+              <input type="text" id="acc-name-field" maxlength="16" style="width:100%;" oninput="handleAccountNameInput(this)">
+              <div style="margin-top:0.35rem;">
+                <span id="acc-name-counter" class="text-muted" style="font-size:0.74rem;">0 / 16 karakter</span>
+              </div>
+            </div>
+            <div class="flex-col" style="gap:0.42rem; align-items:stretch; flex-shrink:0;">
+              <button type="button" class="btn-gold" style="width:100%;" onclick="saveAccountProfile()">Simpan</button>
+              <button type="button" id="btn-practice-mode" class="practice-q-btn" style="justify-content:center;" onclick="openPracticeModeModal()" title="Buka Panduan Practice Mode" aria-label="Buka Practice Mode">
+                <span class="practice-q-icon">?</span>
+                <span>Practice Mode</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

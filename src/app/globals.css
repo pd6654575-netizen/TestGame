@@ -1,0 +1,241 @@
+:root {
+  --bg-main: #0b0d13;
+  --bg-panel: #131722;
+  --bg-card: #191f2e;
+  --gold: #e0b341;
+  --gold-bright: #ffd972;
+  --crimson: #e63946;
+  --cyan: #00e5ff;
+  --purple: #a855f7;
+  --emerald: #22c55e;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: rgba(224, 179, 65, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: radial-gradient(circle at top, #1d1830 0%, var(--bg-main) 72%);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wk-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.wk-container {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.wk-panel {
+  background: rgba(19, 23, 34, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+}
+
+.wk-auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.wk-auth-card {
+  width: 100%;
+  max-width: 430px;
+}
+
+.wk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: var(--cyan);
+}
+
+.wk-badge-gold {
+  background: rgba(224, 179, 65, 0.14);
+  border-color: rgba(224, 179, 65, 0.45);
+  color: var(--gold-bright);
+}
+
+.wk-badge-emerald {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.wk-title {
+  font-size: clamp(1.85rem, 4vw, 2.7rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--gold-bright), var(--crimson));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.15;
+}
+
+.wk-subtitle {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 0.65rem;
+}
+
+.wk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.68rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.wk-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.wk-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.wk-btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+  color: #0b0d13;
+}
+
+.wk-btn-crimson {
+  background: linear-gradient(135deg, #b91c1c, var(--crimson));
+  color: #fff;
+}
+
+.wk-btn-outline {
+  background: rgba(25, 31, 46, 0.85);
+  border-color: rgba(224, 179, 65, 0.35);
+  color: var(--text);
+}
+
+.wk-btn-sm {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.wk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.95rem;
+}
+
+.wk-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.wk-input {
+  width: 100%;
+  background: #0c1019;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 0.68rem 0.85rem;
+  color: var(--text);
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.wk-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(224, 179, 65, 0.18);
+}
+
+.wk-alert {
+  border-radius: 10px;
+  padding: 0.68rem 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 0.95rem;
+}
+
+.wk-alert-error {
+  background: rgba(230, 57, 70, 0.16);
+  border: 1px solid rgba(230, 57, 70, 0.55);
+  color: #fecdd3;
+}
+
+.wk-alert-success {
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
+}
+
+.wk-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.wk-feature-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.15rem;
+}
+
+.wk-play-bar {
+  height: 46px;
+  padding: 0 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #0b0d13;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.wk-play-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--bg-main);
+}
+
+@media (max-width: 780px) {
+  .wk-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1412,6 +1412,59 @@
     grid-template-columns: 355px 1fr 320px;
     gap: 1rem;
   }
+  .practice-q-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    color: var(--cyan);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .practice-q-btn:hover {
+    background: rgba(0, 229, 255, 0.22);
+    transform: translateY(-1px);
+  }
+  .practice-q-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #0b0d13;
+    font-weight: 900;
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+  .practice-phase-card {
+    background: var(--bg-soft);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 4px solid var(--gold);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .practice-phase-card.phase-night-card { border-left-color: var(--purple); }
+  .practice-phase-card.phase-day-card { border-left-color: var(--emerald); }
+  .practice-phase-card.phase-vote-card { border-left-color: var(--crimson); }
+  .practice-role-guide-list {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.77rem;
+    line-height: 1.48;
+    color: #cbd5e1;
+  }
+  .practice-role-guide-list div {
+    margin-bottom: 0.22rem;
+  }
   .btn-inline-vote {
     padding: 0.34rem 0.72rem;
     font-size: 0.78rem;
@@ -3575,10 +3628,17 @@
       <div class="flex gap-2 items-center flex-wrap" style="margin-bottom:1.25rem;">
         <div id="acc-avatar-box" style="width:68px; height:68px; border-radius:50%; background:var(--bg-card); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:2.1rem;">🎭</div>
         <div style="flex:1; min-width:200px;">
-          <label style="font-size:0.82rem; color:var(--muted);">Nama Pemain:</label>
+          <label style="font-size:0.82rem; color:var(--muted);">Nama Pemain (Maks. 16 karakter):</label>
           <div class="flex gap-1" style="margin-top:0.25rem;">
-            <input type="text" id="acc-name-field" maxlength="16" style="flex:1;">
+            <input type="text" id="acc-name-field" maxlength="16" style="flex:1;" oninput="handleAccountNameInput(this)">
             <button class="btn-gold" onclick="saveAccountProfile()">Simpan</button>
+          </div>
+          <div class="flex justify-between items-center flex-wrap gap-1" style="margin-top:0.42rem;">
+            <span id="acc-name-counter" class="text-muted" style="font-size:0.74rem;">0 / 16 karakter</span>
+            <button type="button" id="btn-practice-mode" class="practice-q-btn" onclick="openPracticeModeModal()" title="Buka Panduan Practice Mode" aria-label="Buka Practice Mode">
+              <span class="practice-q-icon">?</span>
+              <span>Practice Mode</span>
+            </button>
           </div>
         </div>
       </div>
@@ -5358,6 +5418,99 @@
   </div>
 </div>
 
+<div id="modal-practice-mode" class="modal-bg hidden" onclick="if (event.target === this) closePracticeModeModal()">
+  <div class="modal-box" style="max-width:860px; max-height:90vh; display:flex; flex-direction:column;">
+    <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.85rem;">
+      <div>
+        <span class="badge badge-cyan">❓ PRACTICE MODE</span>
+        <h2 class="text-gold" style="margin-top:0.2rem; font-size:1.25rem;">Panduan Bermain &amp; 66 Peran</h2>
+      </div>
+      <button type="button" class="btn-crimson" onclick="closePracticeModeModal()">🚪 Keluar</button>
+    </div>
+
+    <div class="flex gap-1 flex-wrap" style="margin-bottom:0.85rem;">
+      <button type="button" id="practice-tab-phases" class="btn-outline active-tab" onclick="setPracticeModeTab('phases')">🎮 Alur 3 Fase</button>
+      <button type="button" id="practice-tab-roles" class="btn-outline" onclick="setPracticeModeTab('roles')">📜 Cara Bermain 66 Peran</button>
+    </div>
+
+    <div style="overflow-y:auto; flex:1; padding-right:0.25rem;">
+      <div id="practice-panel-phases">
+        <div class="practice-phase-card phase-night-card">
+          <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
+            <strong style="font-size:1rem; color:#d8b4fe;">🌙 1. Fase Malam</strong>
+            <span class="badge badge-neutral">AKSI SKILL RAHASIA</span>
+          </div>
+          <p style="font-size:0.84rem; line-height:1.5; color:#e2e8f0;">
+            Semua pemain beraksi secara rahasia menggunakan skill peran masing-masing:
+          </p>
+          <ul style="margin:0.4rem 0 0 1.2rem; font-size:0.82rem; line-height:1.55; color:#cbd5e1;">
+            <li>Pilih target di <strong>Daftar Pemain</strong> sebelah kanan (jika peranmu aktif malam ini).</li>
+            <li>Tekan tombol aksi di panel kiri untuk <strong>mengunci target</strong> (beberapa peran punya 2 mode skill, seperti <code>Hypnotist</code>, <code>Lawyer</code>, <code>Warlock</code>, <code>Janitor</code>, <code>Necromancer</code>).</li>
+            <li><strong>Fraksi Killer</strong> &amp; peran penyerang memilih korban; <strong>Human</strong> menyelidiki/meramal/melindungi; <strong>Neutral</strong> menjalankan misi uniknya.</li>
+            <li>Peran pasif malam (seperti <code>Warga</code>, <code>Mayor</code>, <code>King</code>, <code>Warden</code>) menunggu hasil malam &amp; memperhatikan notifikasi pagi hari.</li>
+          </ul>
+        </div>
+
+        <div class="practice-phase-card phase-day-card">
+          <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
+            <strong style="font-size:1rem; color:#86efac;">☀️ 2. Fase Diskusi Siang</strong>
+            <span class="badge badge-human">CLUE &amp; ANALISIS</span>
+          </div>
+          <p style="font-size:0.84rem; line-height:1.5; color:#e2e8f0;">
+            Waktu untuk membaca pengumuman korban malam, bertukar informasi, dan menemukan pelaku:
+          </p>
+          <ul style="margin:0.4rem 0 0 1.2rem; font-size:0.82rem; line-height:1.55; color:#cbd5e1;">
+            <li>Ketik pertanyaan seperti <em>"ada clue?"</em> atau sebut nama pemain di kolom chat agar bot ikut merespons &amp; memberi analisis.</li>
+            <li>Gunakan skill siang jika peranmu memilikinya: <code>King</code> mengangkat Kesatria, <code>Warden</code> mengurung, <code>Arsonist</code> menyiram minyak, <code>Detective</code> memeriksa mayat/mengungkap tersangka, <code>Agent</code> tugas siang, <code>Bomber</code> pasang/ledakkan bom, <code>Starzi</code>/<code>Nathanael</code> skill siang, <code>Hanami</code> putar waktu, atau <code>Engineer</code> memperbaiki sistem.</li>
+            <li>Hati-hati pada klaim palsu dari Fraksi Killer atau peran Netral (seperti <code>Jester</code> yang sengaja memancing voting).</li>
+          </ul>
+        </div>
+
+        <div class="practice-phase-card phase-vote-card">
+          <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
+            <strong style="font-size:1rem; color:#fda4af;">⚖️ 3. Fase Voting</strong>
+            <span class="badge badge-killer">ELIMINASI &amp; SKIP</span>
+          </div>
+          <p style="font-size:0.84rem; line-height:1.5; color:#e2e8f0;">
+            Setiap pemain hidup memilih 1 pemain untuk dieliminasi atau melewati voting:
+          </p>
+          <ul style="margin:0.4rem 0 0 1.2rem; font-size:0.82rem; line-height:1.55; color:#cbd5e1;">
+            <li>Klik <strong>nama pemain</strong> atau tombol <strong><code>🗳️ Vote</code></strong> di samping kanan nama target.</li>
+            <li>Akan muncul 2 tombol konfirmasi di samping nama: <strong><code>✅ Vote</code></strong> untuk mengirim suara atau <strong><code>✖ Batal</code></strong> untuk membatalkan pilihan.</li>
+            <li>Untuk tidak memilih siapapun, tekan <strong><code>⏭️ Skip Vote</code></strong> tepat di <strong>bawah daftar pemain</strong>.</li>
+            <li>Aturan khusus: saat <strong>Sidang 2 Terdakwa Judge</strong>, kamu hanya boleh memilih 1 dari 2 terdakwa (Skip dikunci). <strong>Mayor</strong> dapat menyimpan vote atau memakai simpanan vote dari panel kiri.</li>
+          </ul>
+        </div>
+
+        <div class="practice-phase-card">
+          <strong class="text-gold" style="font-size:0.95rem;">🏆 Ringkasan Kondisi Menang</strong>
+          <div style="margin-top:0.35rem; font-size:0.82rem; line-height:1.55; color:#cbd5e1;">
+            • <strong>Fraksi Human:</strong> Singkirkan seluruh Fraksi Killer dan Netral berbahaya (<code>Kaiju</code>, <code>Arsonist</code>, <code>Pedro</code>, <code>Serial Killer</code>, <code>Bomber</code>, <code>Ghoul</code>, <code>Hypnotist</code>, <code>Dragon Master</code>, <code>Gambler</code>).<br>
+            • <strong>Fraksi Killer:</strong> Buat jumlah pemain non-Killer sama dengan atau kurang dari jumlah Killer hidup.<br>
+            • <strong>Fraksi Netral:</strong> Setiap peran punya syarat menang sendiri (cek tab <strong>Cara Bermain 66 Peran</strong>).
+          </div>
+        </div>
+      </div>
+
+      <div id="practice-panel-roles" class="hidden">
+        <div class="flex gap-1 items-center flex-wrap" style="margin-bottom:0.75rem;">
+          <input type="text" id="practice-role-search" placeholder="Cari nama peran atau skill..." style="flex:1; min-width:190px;" oninput="renderPracticeRolesList()">
+          <button type="button" id="practice-filter-ALL" class="btn-outline active-tab" onclick="setPracticeRoleFilter('ALL')">Semua (66)</button>
+          <button type="button" id="practice-filter-Human" class="btn-outline" onclick="setPracticeRoleFilter('Human')">🛡️ Human (29)</button>
+          <button type="button" id="practice-filter-Killer" class="btn-outline" onclick="setPracticeRoleFilter('Killer')">🔪 Killer (18)</button>
+          <button type="button" id="practice-filter-Neutral" class="btn-outline" onclick="setPracticeRoleFilter('Neutral')">⚖️ Netral (19)</button>
+        </div>
+        <div id="practice-roles-grid" class="grid-2"></div>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center flex-wrap gap-1" style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--line);">
+      <span class="text-muted" style="font-size:0.76rem;">Kamu dapat keluar dan masuk Practice Mode kapan saja tanpa kehilangan progres.</span>
+      <button type="button" class="btn-gold" onclick="closePracticeModeModal()">Tutup Practice Mode</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ==================== INISIALISASI WEB CHROME & PWA MANIFEST ====================
 let deferredInstallPrompt = null;
@@ -5527,6 +5680,7 @@ const BOT_POOL = [
 ];
 
 const MAX_EXP = 1000;
+const MAX_PLAYER_NAME_LENGTH = 16;
 const SAVED_MATCH_STORAGE_KEY = "wk_saved_match_55_v1";
 
 // ==================== KATALOG SKIN PERAN SHOP (19 SKIN) ====================
@@ -5788,6 +5942,8 @@ if (!account.equippedSkins || typeof account.equippedSkins !== "object") account
 if (!account.preferredRole) account.preferredRole = "RANDOM";
 if (account.preferredRole === "Assasin") account.preferredRole = "Ninja";
 if (account.preferredRole === "Psychic") account.preferredRole = "Seer";
+if (typeof account.name !== "string" || !account.name.trim()) account.name = "Player_01";
+else account.name = account.name.trim().slice(0, MAX_PLAYER_NAME_LENGTH);
 if (typeof account.level !== "number" || account.level < 1) account.level = 1;
 if (typeof account.exp !== "number" || account.exp < 0) account.exp = 0;
 if (account.exp > MAX_EXP) account.exp = MAX_EXP;
@@ -7340,7 +7496,7 @@ function applyImportedAccountData(rawData) {
     throw new Error("Format data akun tidak dikenali.");
   }
 
-  const cleanName = String(src.name || "").trim().slice(0, 16);
+  const cleanName = String(src.name || "").trim().slice(0, MAX_PLAYER_NAME_LENGTH);
   if (!cleanName) {
     throw new Error("Nama pemain pada data impor kosong.");
   }
@@ -7946,6 +8102,7 @@ function refreshHeaderAndProfile() {
   if (shopGoldEl) shopGoldEl.textContent = `🪙 ${account.gold.toLocaleString("id-ID")} Gold`;
 
   document.getElementById("acc-name-field").value = account.name;
+  updateAccountNameCounter(account.name);
   document.getElementById("acc-avatar-box").textContent = account.avatar;
   document.getElementById("acc-level-title").textContent = `⭐ Level ${account.level}`;
   document.getElementById("acc-exp-text").textContent = expDisplayStr;
@@ -8024,14 +8181,203 @@ function pickAvatar(av) {
   playSfx("click");
 }
 
+function updateAccountNameCounter(val) {
+  const counterEl = document.getElementById("acc-name-counter");
+  if (!counterEl) return;
+  const len = String(val || "").length;
+  counterEl.textContent = `${len} / ${MAX_PLAYER_NAME_LENGTH} karakter`;
+  counterEl.className = len >= MAX_PLAYER_NAME_LENGTH ? "text-gold" : "text-muted";
+}
+
+function handleAccountNameInput(inputEl) {
+  if (!inputEl) return;
+  if (inputEl.value.length > MAX_PLAYER_NAME_LENGTH) {
+    inputEl.value = inputEl.value.slice(0, MAX_PLAYER_NAME_LENGTH);
+    toast(`Nama pemain maksimal ${MAX_PLAYER_NAME_LENGTH} karakter!`);
+  }
+  updateAccountNameCounter(inputEl.value);
+}
+
 function saveAccountProfile() {
-  const val = document.getElementById("acc-name-field").value.trim();
-  if (!val) return toast("Nama tidak boleh kosong!");
-  account.name = val;
+  const inputEl = document.getElementById("acc-name-field");
+  if (!inputEl) return;
+  const trimmed = inputEl.value.trim();
+  if (!trimmed) return toast("Nama tidak boleh kosong!");
+  if (trimmed.length > MAX_PLAYER_NAME_LENGTH) {
+    inputEl.value = trimmed.slice(0, MAX_PLAYER_NAME_LENGTH);
+    updateAccountNameCounter(inputEl.value);
+    return toast(`Nama pemain maksimal ${MAX_PLAYER_NAME_LENGTH} karakter! Dipotong menjadi "${inputEl.value}".`);
+  }
+  account.name = trimmed;
+  inputEl.value = trimmed;
+  updateAccountNameCounter(trimmed);
   refreshHeaderAndProfile();
   playSfx("lock");
   toast("Profil account tersimpan!");
 }
+
+// ==================== PRACTICE MODE (PANDUAN FASE & 66 PERAN) ====================
+let practiceRoleFilter = "ALL";
+
+function openPracticeModeModal() {
+  const modal = document.getElementById("modal-practice-mode");
+  if (!modal) return;
+  renderPracticeRolesList();
+  modal.classList.remove("hidden");
+  playSfx("click");
+}
+
+function closePracticeModeModal() {
+  const modal = document.getElementById("modal-practice-mode");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  playSfx("click");
+}
+
+function setPracticeModeTab(tab) {
+  const isPhases = tab !== "roles";
+  document.getElementById("practice-panel-phases")?.classList.toggle("hidden", !isPhases);
+  document.getElementById("practice-panel-roles")?.classList.toggle("hidden", isPhases);
+  document.getElementById("practice-tab-phases")?.classList.toggle("active-tab", isPhases);
+  document.getElementById("practice-tab-roles")?.classList.toggle("active-tab", !isPhases);
+  if (!isPhases) renderPracticeRolesList();
+  playSfx("click");
+}
+
+function setPracticeRoleFilter(faction) {
+  practiceRoleFilter = faction;
+  ["ALL", "Human", "Killer", "Neutral"].forEach(f => {
+    document.getElementById("practice-filter-" + f)?.classList.toggle("active-tab", f === faction);
+  });
+  renderPracticeRolesList();
+  playSfx("click");
+}
+
+function buildRolePracticeGuide(roleKey) {
+  const def = ROLE_DEFS[roleKey];
+  if (!def) return { night: "-", day: "-", vote: "-", win: "-" };
+
+  const daySkillRoles = {
+    King: "Angkat hingga 2 pemain hidup menjadi Kesatria Raja (+1 vote permanen & melindungimu terlebih dahulu).",
+    Warden: "Kurung 1 pemain di siang hari lalu putuskan untuk menghukum atau membebaskannya.",
+    Arsonist: "Siram minyak ke 1 pemain saat diskusi, dan bakar semua target jika seluruh pemain hidup sudah berminyak.",
+    Detective: "Periksa mayat baru gugur untuk info peran atau ungkap tersangka yang dicurigai.",
+    Agent: "Jalankan tugas siang hari untuk membantu deduksi & tim Human.",
+    Bomber: "Pasang bom pada 1 pemain saat diskusi atau ledakkan bom yang sudah terpasang.",
+    Starzi: "Gunakan skill siang khusus Starzi untuk mengacaukan lawan.",
+    Nathanael: "Aktifkan Gerhana Nathanael untuk mendukung Fraksi Killer.",
+    Hanami: "Putar mundur waktu saat kondisi genting di siang hari.",
+    Engineer: "Perbaiki gangguan sistem atau bersembunyi sementara di ventilasi.",
+    Kaiju: "Hancurkan kota saat siang untuk +1 Evolution Point menuju Titan Kaiju."
+  };
+
+  const voteSpecialRoles = {
+    Mayor: "Dapat Simpan Vote (+1 simpanan) atau memakai Simpanan Vote untuk memberi suara ekstra saat voting.",
+    Jester: "Pancing kecurigaan agar kamu tereliminasi melalui hasil voting untuk langsung menang.",
+    Judge: "Dapat menetapkan 2 terdakwa agar voting difokuskan ke keduanya (Skip Vote dikunci).",
+    Dictator: "Dapat memaksa eksekusi hasil voting sesuai keputusanmu.",
+    Swapper: "Setelah voting berakhir, diberi waktu 15 detik untuk menukar suara di antara 2 pemain."
+  };
+
+  const neutralWinMap = {
+    "Dragon Master": "Menang sendiri dengan menyingkirkan semua pemain lain di arena.",
+    Hypnotist: "Menang bersama Minion saat tersisa tim Hypnotist dan maksimal 1 pemain lain tanpa Killer.",
+    Kaiju: "Menang sendiri saat tersisa 1 Human dan tidak ada Killer tersisa.",
+    Jester: "Menang sendiri jika berhasil divoting keluar (tidak menang jika mati malam hari).",
+    Survivor: "Bertahan hidup sampai akhir pertandingan.",
+    Arsonist: "Membakar seluruh pemain hidup setelah semuanya disiram minyak.",
+    Traitor: "Berpihak ke Killer jika pernah membunuh 1x, atau berpihak ke Human jika tidak pernah membunuh.",
+    Phantom: "Selesaikan 3x tugas malam lalu tereliminasi dengan cara apapun.",
+    Ghoul: "Memakan 3 mayat di malam hari.",
+    Pedro: "Menang sendiri saat bertahan hingga tersisa 1 Human tanpa Killer.",
+    Lawyer: "Menang bersama Client pilihanmu.",
+    Executioner: "Bunuh pemain yang memiliki peran target spesifikmu di malam hari (target berganti jika gugur duluan).",
+    Amnesiac: "Mengambil skill & kondisi menang dari mayat yang dipilih di malam hari.",
+    Kaitou: "Mengikuti kondisi menang peran yang berhasil dicuri.",
+    "Serial Killer": "Menang sendiri saat mencapai 1v1 terakhir melawan Human tanpa Killer tersisa.",
+    Cupid: "Menang bersama pasangan yang kamu bentuk.",
+    Bee: "Menang bersama pemain yang kamu rasuki.",
+    Bomber: "Meledakkan pemain dengan bom hingga menyingkirkan lawan.",
+    Gambler: "Berhasil menebak 2 peran pemain dengan benar (atau bertahan sebagai pemain terakhir)."
+  };
+
+  const passiveNight = ["Warga", "Mayor", "Warden", "King", "Hunter", "Doctor", "Nezha", "Baiter", "Swapper", "Investigator", "Hanami", "Bomber", "Kaiju", "Veteran", "Samurai", "Engineer", "Survivor", "Phantom", "Judge", "Dictator", "Angel"];
+  const night = passiveNight.includes(roleKey)
+    ? (roleKey === "Kaiju"
+      ? "Hancurkan kota untuk menambah Evolution Point (atau gunakan amukan Titan Kaiju saat terkumpul 5 EP)."
+      : (roleKey === "Doctor" || roleKey === "Angel"
+        ? "Amati situasi malam; skill aktif/revive/perlindungan digunakan sesuai kondisi pemain di arena."
+        : "Tidak wajib memilih target serang malam — fokus pantau notifikasi dan kejadian malam."))
+    : `Gunakan skill malammu: pilih 1 pemain di daftar kanan lalu kunci aksi sebelum timer habis.`;
+
+  const day = daySkillRoles[roleKey]
+    ? `${daySkillRoles[roleKey]} Diskusikan juga clue di chat untuk membaca arah voting.`
+    : (def.faction === "Killer"
+      ? "Berbaur di chat, bangun alibi yang meyakinkan, dan arahkan kecurigaan ke pemain non-Killer."
+      : (def.faction === "Human"
+        ? "Tanyakan atau bagikan clue dari hasil malammu, lalu bandingkan alibi semua pemain hidup."
+        : "Sesuaikan strategi chat dengan misi unik peranmu agar tidak menjadi target eliminasi."));
+
+  const vote = voteSpecialRoles[roleKey]
+    || (def.faction === "Killer"
+      ? "Klik nama pemain → konfirmasi Vote pada ancaman terbesar bagi Killer, atau Skip Vote jika aman."
+      : "Klik nama pemain → muncul tombol Vote / Batal di samping namanya untuk mengunci pilihan, atau Skip Vote di bawah daftar.");
+
+  const win = def.faction === "Human"
+    ? "Singkirkan seluruh Fraksi Killer dan Netral berbahaya."
+    : (def.faction === "Killer"
+      ? "Buat jumlah pemain non-Killer ≤ jumlah Killer hidup."
+      : (neutralWinMap[roleKey] || "Penuhi kondisi menang khusus sesuai deskripsi peran."));
+
+  return { night, day, vote, win };
+}
+
+function renderPracticeRolesList() {
+  const grid = document.getElementById("practice-roles-grid");
+  if (!grid) return;
+  const query = (document.getElementById("practice-role-search")?.value || "").trim().toLowerCase();
+
+  const keys = ALL_ROLE_KEYS.filter(k => {
+    const def = ROLE_DEFS[k];
+    if (practiceRoleFilter !== "ALL" && def.faction !== practiceRoleFilter) return false;
+    if (!query) return true;
+    return k.toLowerCase().includes(query) || def.skill.toLowerCase().includes(query);
+  });
+
+  if (keys.length === 0) {
+    grid.innerHTML = `<div class="stat-box text-muted" style="grid-column:1 / -1;">Tidak ada peran yang cocok dengan pencarian "${escapeHtml(query)}".</div>`;
+    return;
+  }
+
+  grid.innerHTML = keys.map(k => {
+    const def = ROLE_DEFS[k];
+    const borderCls = def.faction === "Killer" ? "killer-border" : (def.faction === "Human" ? "human-border" : "neutral-border");
+    const badgeCls = def.faction === "Killer" ? "badge-killer" : (def.faction === "Human" ? "badge-human" : "badge-neutral");
+    const guide = buildRolePracticeGuide(k);
+    return `
+      <div class="role-card ${borderCls}">
+        <div class="flex justify-between items-center gap-1">
+          <strong>${def.icon} ${escapeHtml(k)}</strong>
+          <span class="badge ${badgeCls}">${def.faction}</span>
+        </div>
+        <p class="text-muted" style="font-size:0.78rem; line-height:1.4; margin-top:0.25rem;">${escapeHtml(def.skill)}</p>
+        <div class="practice-role-guide-list">
+          <div><strong>🌙 Malam:</strong> ${escapeHtml(guide.night)}</div>
+          <div><strong>☀️ Diskusi:</strong> ${escapeHtml(guide.day)}</div>
+          <div><strong>⚖️ Voting:</strong> ${escapeHtml(guide.vote)}</div>
+          <div><strong>🏆 Menang:</strong> ${escapeHtml(guide.win)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const modal = document.getElementById("modal-practice-mode");
+    if (modal && !modal.classList.contains("hidden")) closePracticeModeModal();
+  }
+});
 
 function saveConfig() {
   cfg.sound = document.getElementById("cfg-sound").checked;
@@ -14436,6 +14782,7 @@ function initApp() {
   populateLobbyPreferenceSelect();
   filterRoleCatalog();
   renderModalRolesList();
+  renderPracticeRolesList();
   rebuildTrainingSlots();
   refreshHeaderAndProfile();
   renderShopUI();

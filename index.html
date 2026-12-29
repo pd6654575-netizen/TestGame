@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><script>(function () { function __cleanUrls(s) { return typeof s === 'string' ? s.replace(/https?:\/\/[^\s)'"]*\/__(?:vfs|preview)__\/[^/]+\/([^\s)'"?:]*)(?:\?(?:v|__gpv)=\d+)?/g, '$1') : s; } var __fwdMax = 100; var __fwdWindow = 250; var __fwdLogs = 0; var __fwdErrs = 0; var __fwdStart = Date.now(); var __fwdDropped = 0; var __fwdFlushing = false; function __emitDropped() { if (__fwdDropped <= 0) return; var d = __fwdDropped; __fwdDropped = 0; try { window.parent.postMessage({ type: 'console', method: 'warn', args: ['[Preview] suppressed ' + d + ' console message(s) — output is coming too fast (possible runaway loop).'] }, '*'); } catch (e) {} } function __fwd(method, args) { var now = Date.now(); if (now - __fwdStart > __fwdWindow) { __fwdStart = now; __fwdLogs = 0; __fwdErrs = 0; __emitDropped(); } var isErr = method === 'error'; if ((isErr ? __fwdErrs : __fwdLogs) >= __fwdMax) { __fwdDropped++; if (!__fwdFlushing) { __fwdFlushing = true; setTimeout(function () { __fwdFlushing = false; __emitDropped(); }, 0); } return; } if (isErr) { __fwdErrs++; } else { __fwdLogs++; } try { window.parent.postMessage({ type: 'console', method: method, args: args }, '*'); } catch (e) {} } var orig = { log: console.log, error: console.error, warn: console.warn, info: console.info }; ['log','error','warn','info'].forEach(function (m) { console[m] = function () { var args = Array.prototype.slice.call(arguments); __fwd(m, args.map(function (a) { try { if (a instanceof Error) return __cleanUrls(a.stack || (a.name + ': ' + a.message)); return __cleanUrls(typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)); } catch (e) { return String(a); } })); orig[m].apply(console, args); }; }); window.addEventListener('error', function (e) { var loc = e.filename ? (' at ' + __cleanUrls(e.filename) + ':' + e.lineno) : ''; __fwd('error', [__cleanUrls(String(e.message)) + loc]); }); window.addEventListener('unhandledrejection', function (e) { var r = e.reason && e.reason.stack ? e.reason.stack : e.reason; __fwd('error', [__cleanUrls('Unhandled Promise Rejection: ' + r)]); }); var __v = Number(new URLSearchParams(location.search).get("__gpv") || '0'); try { window.parent.postMessage({ type: 'preview-booting', version: __v }, '*'); } catch (e) {} var __sentRendered = false; function __reportRendered() { if (__sentRendered) return; __sentRendered = true; try { window.parent.postMessage({ type: 'preview-rendered', version: __v }, '*'); } catch (e) {} } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __reportRendered); else __reportRendered(); window.addEventListener('load', __reportRendered); })();</script>
+<html lang="id"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b0d13">
@@ -10,7 +10,7 @@
 <meta name="application-name" content="Who's Killer">
 <meta name="description" content="Game deduksi sosial Who's Killer dengan 66 peran unik, mode Classic, Ranked, dan Latihan.">
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd972'/%3E%3Cstop offset='100%25' stop-color='%23e63946'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%230b0d13'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ctext x='64' y='82' font-size='64' text-anchor='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E">
-<link id="dynamic-manifest" rel="manifest" href="blob:https://glasspane.pages.dev/759220f8-ecae-4956-b0dc-b5fa25a27f50">
+<link id="dynamic-manifest" rel="manifest">
 <title>Who's Killer — Web App</title>
 <style>
   :root {
@@ -2694,8 +2694,8 @@
     <span id="chrome-pwa-badge" class="badge badge-cyan" style="margin-left:0.35rem;">WEB CHROME</span>
   </div>
   <div class="flex gap-1 items-center flex-wrap">
-    <span id="header-level-chip" class="badge badge-human">⭐ Lv. 10 (1000/1000)</span>
-    <span id="header-gold-chip" class="badge badge-gold">🪙 85.213 Gold</span>
+    <span id="header-level-chip" class="badge badge-human">⭐ Lv. 1 (0/100)</span>
+    <span id="header-gold-chip" class="badge badge-gold">🪙 0 Gold</span>
     <nav class="flex gap-1 items-center flex-wrap">
       <button id="btn-install-chrome-app" class="btn-gold hidden" onclick="triggerChromePwaInstall()">📲 Install App Chrome</button>
       <button class="btn-outline" onclick="switchPage('lobby')">🏠 Lobby</button>
@@ -2717,9 +2717,9 @@
       <div>
         <div class="flex items-center gap-1" style="margin-bottom:0.25rem;">
           <span class="badge badge-cyan">PERMAINAN TERAKHIR TERSIMPAN</span>
-          <strong class="text-gold" id="resume-match-title">Mode RANKED • Ronde ke-8</strong>
+          <strong class="text-gold" id="resume-match-title">Mode Permainan • Ronde ke-1</strong>
         </div>
-        <p class="text-muted" id="resume-match-desc" style="font-size:0.83rem;">Peran: 🔄 Swapper (Human) • 🌙 Fase Malam (Sisa 20s)</p>
+        <p class="text-muted" id="resume-match-desc" style="font-size:0.83rem;">Peran: - • Fase -</p>
       </div>
       <div class="flex gap-1 flex-wrap">
         <button class="btn-emerald" onclick="resumeSavedMatch()">▶️ Lanjutkan</button>
@@ -2729,11 +2729,11 @@
 
     <div class="panel flex justify-between items-center flex-wrap gap-2" style="margin-bottom:1.1rem;">
       <div>
-        <h2 style="margin-bottom:0.3rem;">Lobby Utama — <span id="lobby-user-label" class="text-gold">🐺 Rizu</span></h2>
+        <h2 style="margin-bottom:0.3rem;">Lobby Utama — <span id="lobby-user-label" class="text-gold">🎭 Player_01</span></h2>
         <p class="text-muted" style="font-size:0.86rem;">
-          <strong id="lobby-level-label" class="text-emerald">Level 10 (1000 / 1000 EXP (MAX))</strong> •
-          <strong id="lobby-gold-label" class="text-gold">🪙 85.213 Gold</strong> •
-          Rank: <strong id="lobby-rank-label" class="text-cyan">Mythic Legend (1090 RP)</strong>
+          <strong id="lobby-level-label" class="text-emerald">Level 1 (0 / 100 EXP)</strong> •
+          <strong id="lobby-gold-label" class="text-gold">🪙 0 Gold</strong> •
+          Rank: <strong id="lobby-rank-label" class="text-cyan">Bronze I (0 RP)</strong>
         </p>
       </div>
       <div class="flex gap-1 flex-wrap">
@@ -2813,7 +2813,7 @@
         </div>
         <div class="stat-box" style="padding:0.55rem 1.1rem; border-color:rgba(224,179,65,0.45);">
           <div class="text-muted" style="font-size:0.72rem;">Saldo Gold Kamu</div>
-          <strong id="shop-gold-balance" class="text-gold" style="font-size:1.15rem;">🪙 85.213 Gold</strong>
+          <strong id="shop-gold-balance" class="text-gold" style="font-size:1.15rem;">🪙 0 Gold</strong>
         </div>
       </div>
 
@@ -3206,13 +3206,13 @@
       <div class="stat-box" style="text-align:left; margin-bottom:1rem;">
         <div class="flex justify-between items-center">
           <span style="font-size:0.84rem; color:var(--muted);">Tier Rank Kamu Saat Ini:</span>
-          <strong id="rank-page-tier" class="text-cyan" style="font-size:1.05rem;">Mythic Legend (1090 RP)</strong>
+          <strong id="rank-page-tier" class="text-cyan" style="font-size:1.05rem;">Bronze I (0 RP)</strong>
         </div>
         <div class="rank-progress-bar">
-          <div id="rank-page-bar" class="rank-progress-fill" style="width: 100%;"></div>
+          <div id="rank-page-bar" class="rank-progress-fill" style="width: 0%;"></div>
         </div>
         <div class="flex justify-between items-center" style="font-size:0.76rem; color:var(--muted);">
-          <span id="rank-page-next-label">Tier Tertinggi Tercapai</span>
+          <span id="rank-page-next-label">Menuju Silver II (100 RP)</span>
           <span>Menang: <strong class="text-emerald">+25 RP</strong> • Kalah: <strong class="text-crimson">-15 RP</strong></span>
         </div>
       </div>
@@ -3557,7 +3557,7 @@
     <div class="panel" style="max-width:780px; margin:0 auto 1.2rem auto;">
       <h2 class="text-gold" style="margin-bottom:1rem;">👤 Profil Account, Level EXP &amp; Gold</h2>
       <div class="flex gap-2 items-center flex-wrap" style="margin-bottom:1.25rem;">
-        <div id="acc-avatar-box" style="width:68px; height:68px; border-radius:50%; background:var(--bg-card); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:2.1rem;">🐺</div>
+        <div id="acc-avatar-box" style="width:68px; height:68px; border-radius:50%; background:var(--bg-card); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:2.1rem;">🎭</div>
         <div style="flex:1; min-width:200px;">
           <label style="font-size:0.82rem; color:var(--muted);">Nama Pemain:</label>
           <div class="flex gap-1" style="margin-top:0.25rem;">
@@ -3580,11 +3580,11 @@
       <!-- Panel Progres Level & EXP (Maksimal 1000 EXP) -->
       <div class="stat-box" style="text-align:left; margin-bottom:1rem; border-color:rgba(34, 197, 94, 0.35);">
         <div class="flex justify-between items-center flex-wrap gap-1">
-          <strong id="acc-level-title" class="text-emerald" style="font-size:1rem;">⭐ Level 10</strong>
-          <span id="acc-exp-text" class="text-muted" style="font-size:0.82rem;">1000 / 1000 EXP (MAX)</span>
+          <strong id="acc-level-title" class="text-emerald" style="font-size:1rem;">⭐ Level 1</strong>
+          <span id="acc-exp-text" class="text-muted" style="font-size:0.82rem;">0 / 1000 EXP</span>
         </div>
         <div class="rank-progress-bar">
-          <div id="acc-exp-bar" class="exp-progress-fill" style="width: 100%;"></div>
+          <div id="acc-exp-bar" class="exp-progress-fill" style="width: 0%;"></div>
         </div>
         <div style="font-size:0.75rem; color:var(--muted);">
           • <strong>EXP (Maksimal 1000):</strong> Didapatkan dari setiap Match (Menang <strong>+150 EXP</strong> / +200 Ranked, Kalah <strong>+50 EXP</strong>).<br>
@@ -3595,19 +3595,19 @@
       <div class="grid-4">
         <div class="stat-box" style="border-color:rgba(224, 179, 65, 0.4);">
           <div class="text-muted" style="font-size:0.78rem;">Saldo Gold</div>
-          <div id="acc-stat-gold" class="text-gold" style="font-size:1.35rem; font-weight:800;">🪙 85.213</div>
+          <div id="acc-stat-gold" class="text-gold" style="font-size:1.35rem; font-weight:800;">🪙 0</div>
         </div>
         <div class="stat-box">
           <div class="text-muted" style="font-size:0.78rem;">Total Main</div>
-          <div id="acc-stat-played" style="font-size:1.35rem; font-weight:800;">125</div>
+          <div id="acc-stat-played" style="font-size:1.35rem; font-weight:800;">0</div>
         </div>
         <div class="stat-box">
           <div class="text-muted" style="font-size:0.78rem;">Menang</div>
-          <div id="acc-stat-won" class="text-emerald" style="font-size:1.35rem; font-weight:800;">1031</div>
+          <div id="acc-stat-won" class="text-emerald" style="font-size:1.35rem; font-weight:800;">0</div>
         </div>
         <div class="stat-box">
           <div class="text-muted" style="font-size:0.78rem;">Tier Ranked</div>
-          <div id="acc-stat-rank" class="text-cyan" style="font-size:1.05rem; font-weight:800; margin-top:0.25rem;">Mythic Legend (1090 RP)</div>
+          <div id="acc-stat-rank" class="text-cyan" style="font-size:1.05rem; font-weight:800; margin-top:0.25rem;">Bronze I (0 RP)</div>
         </div>
       </div>
 
@@ -5330,36 +5330,10 @@
 
 <div id="modal-endgame" class="modal-bg hidden">
   <div class="modal-box">
-    <h2 id="end-title" class="text-gold" style="margin-bottom:0.35rem;">💀 KAMU KALAH</h2>
-    <p id="end-desc" style="font-size:0.9rem; line-height:1.45; margin-bottom:0.45rem;">🐉 Dragon Master (Fajar) berhasil menyingkirkan semua pemain di arena dan menang sendiri!</p>
-    <div id="end-rewards-box" class="stat-box" style="text-align:left; margin-bottom:0.75rem; border-color:rgba(224,179,65,0.45);">
-    <div style="font-size:0.86rem; margin-bottom:0.3rem;">
-      🎁 <strong>Hadiah Pertandingan:</strong>
-      <span class="text-emerald" style="font-weight:800;">+0 EXP</span> (1000/1000) <span class="badge badge-gold">MAX 1000 EXP</span> • <span class="text-muted">0 Gold (Menang untuk dapat Gold)</span>
-    </div>
-    <div class="text-cyan" style="font-size:0.82rem;">🏆 Mode Ranked: <strong>-15 RP</strong> → Tier: <strong>Mythic Legend (1090 RP)</strong></div>
-  </div>
-    <div id="end-roster" style="max-height:260px; overflow-y:auto; background:#090b10; padding:0.75rem; border-radius:8px; margin-bottom:1rem; font-size:0.84rem;"><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🐺 Rizu</strong> — <span class="text-emerald">🔄 Swapper (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Arka</strong> — <span class="text-emerald">🛡️ Guardian (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Nadia</strong> — <span class="text-emerald">🦸 Hero (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Bima</strong> — <span class="text-emerald">⚖️ Judge (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Citra</strong> — <span class="text-crimson">👻 Dementor (Killer)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Raka</strong> — <span class="text-crimson">⭐ Starzi (Killer)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Sari</strong> — <span class="text-emerald">⚔️ Samurai (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Dimas</strong> — <span class="text-emerald">🏹 Hunter (Human)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Tari</strong> — <span class="text-purple">🦖 Kaiju (Neutral)</span> • Gugur • <span class="text-crimson">Kalah</span>
-    </div><div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <strong>🤖 Fajar</strong> — <span class="text-purple">🐉 Dragon Master (Neutral)</span> • Hidup • <span class="text-emerald">Menang</span>
-    </div></div>
+    <h2 id="end-title" class="text-gold" style="margin-bottom:0.35rem;"></h2>
+    <p id="end-desc" style="font-size:0.9rem; line-height:1.45; margin-bottom:0.45rem;"></p>
+    <div id="end-rewards-box" class="stat-box" style="text-align:left; margin-bottom:0.75rem; border-color:rgba(224,179,65,0.45);"></div>
+    <div id="end-roster" style="max-height:260px; overflow-y:auto; background:#090b10; padding:0.75rem; border-radius:8px; margin-bottom:1rem; font-size:0.84rem;"></div>
     <div class="flex justify-between items-center">
       <button class="btn-gold" onclick="closeEndModal()">Kembali ke Lobby</button>
     </div>
@@ -6720,9 +6694,9 @@ function playNoiseBurst(ctx, { duration = 0.12, delay = 0, filterType = "bandpas
   const length = Math.max(1, Math.floor(sampleRate * duration));
   const buffer = ctx.createBuffer(1, length, sampleRate);
   const data = buffer.getChannelData(0);
-  {let __lp0=Date.now();for (let i = 0; i < length; i++) {if(Date.now()-__lp0>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = 0; i < length; i++) {
     data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.38));
-  }}
+  }
 
   const noise = ctx.createBufferSource();
   noise.buffer = buffer;
@@ -7248,10 +7222,10 @@ function pickRandom(arr) {
 
 function shuffleArray(arr) {
   const copy = [...arr];
-  {let __lp1=Date.now();for (let i = copy.length - 1; i > 0; i--) {if(Date.now()-__lp1>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
-  }}
+  }
   return copy;
 }
 
@@ -7556,7 +7530,7 @@ function applyImportedSettingsPreset(rawData) {
     const rawSlots = Array.isArray(rawData.training.slots) ? rawData.training.slots : [];
 
     const rebuiltSlots = [];
-    {let __lp2=Date.now();for (let i = 0; i < tCount; i++) {if(Date.now()-__lp2>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+    for (let i = 0; i < tCount; i++) {
       const isMe = (i === 0);
       const sItem = rawSlots[i] || {};
       const mappedRole = sItem.role === "Assasin" ? "Ninja" : sItem.role;
@@ -7567,7 +7541,7 @@ function applyImportedSettingsPreset(rawData) {
         isBot: !isMe,
         role: cleanRole
       });
-    }}
+    }
 
     trainingConfig = {
       count: tCount,
@@ -7771,7 +7745,7 @@ function rebuildTrainingSlots() {
   const oldSlots = trainingConfig.slots || [];
   const nextSlots = [];
 
-  {let __lp3=Date.now();for (let i = 0; i < count; i++) {if(Date.now()-__lp3>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = 0; i < count; i++) {
     const isMe = (i === 0);
     const defaultName = isMe ? account.name : BOT_POOL[(i - 1) % BOT_POOL.length];
     const existingRole = oldSlots[i] ? oldSlots[i].role : "RANDOM";
@@ -7781,7 +7755,7 @@ function rebuildTrainingSlots() {
       isBot: !isMe,
       role: existingRole
     });
-  }}
+  }
 
   trainingConfig.slots = nextSlots;
   renderTrainingSlotsUI();
@@ -7869,9 +7843,9 @@ function startClassicMatch() {
   const count = 10;
   const rolled = rollPlayerRoleWith40PercentChance();
   const roster = [{ name: account.name, avatar: account.avatar, isBot: false, forcedRole: rolled.role }];
-  {let __lp4=Date.now();for (let i = 1; i < count; i++) {if(Date.now()-__lp4>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = 1; i < count; i++) {
     roster.push({ name: BOT_POOL[(i - 1) % BOT_POOL.length], avatar: "🤖", isBot: true, forcedRole: "RANDOM" });
-  }}
+  }
   beginGameEngine({ mode: "CLASSIC", roster, revealAllRoles: false, gotPreferred40: rolled.hitChance });
 }
 
@@ -7879,9 +7853,9 @@ function startRankedMatch() {
   const count = 10;
   const rolled = rollPlayerRoleWith40PercentChance();
   const roster = [{ name: account.name, avatar: account.avatar, isBot: false, forcedRole: rolled.role }];
-  {let __lp5=Date.now();for (let i = 1; i < count; i++) {if(Date.now()-__lp5>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = 1; i < count; i++) {
     roster.push({ name: BOT_POOL[(i - 1) % BOT_POOL.length], avatar: "🤖", isBot: true, forcedRole: "RANDOM" });
-  }}
+  }
   beginGameEngine({
     mode: "RANKED",
     roster,
@@ -8042,7 +8016,6 @@ function clearAllMatchTimers() {
   document.getElementById("sheriff-explode-overlay")?.classList.add("hidden");
   document.getElementById("hunter-shotgun-overlay")?.classList.add("hidden");
   document.getElementById("dragon-coin-overlay")?.classList.add("hidden");
-  document.getElementById("dragon-glock-overlay")?.classList.add("hidden");
   document.getElementById("swapper-card-overlay")?.classList.add("hidden");
   document.getElementById("veteran-gun-overlay")?.classList.add("hidden");
   document.getElementById("kaitou-kid-overlay")?.classList.add("hidden");
@@ -8378,7 +8351,6 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
   document.getElementById("sheriff-explode-overlay")?.classList.add("hidden");
   document.getElementById("hunter-shotgun-overlay")?.classList.add("hidden");
   document.getElementById("dragon-coin-overlay")?.classList.add("hidden");
-  document.getElementById("dragon-glock-overlay")?.classList.add("hidden");
   document.getElementById("swapper-card-overlay")?.classList.add("hidden");
   document.getElementById("veteran-gun-overlay")?.classList.add("hidden");
   document.getElementById("kaitou-kid-overlay")?.classList.add("hidden");
@@ -12887,11 +12859,16 @@ function finishNightCycle() {
       target.isMinionOfHypnotist = true;
       target.hypnotistMasterId = actor.id;
       target.faction = "Neutral";
+      const useHypnotistSkin = hasRoleSkinEquipped("Hypnotist");
       if (actor.id === 0) {
-        triggerHypnotistEyeVisual(`🌀 MATA HIPNOSIS TERBUKA — ${target.name.toUpperCase()} MENJADI MINION!`, 2700);
+        if (useHypnotistSkin) {
+          triggerHypnotistEyeVisual(`🌀 MATA HIPNOSIS TERBUKA — ${target.name.toUpperCase()} MENJADI MINION!`, 2700);
+        }
         postLog(`🌀 <strong>[Rekrutmen Diam-Diam Berhasil]</strong> <strong>${escapeHtml(target.name)}</strong> telah dihipnotis menjadi <strong>Minion</strong> (skill peran sebelumnya dinonaktifkan, dapat membunuh 1 pemain tiap malam &amp; menang bersamamu)!`, "bubble-info");
       } else if (target.id === 0) {
-        triggerHypnotistEyeVisual("🌀 MATA HYPNOTIST TERBUKA — KAMU TERHIPNOTIS SEBAGAI MINION!", 2900);
+        if (useHypnotistSkin) {
+          triggerHypnotistEyeVisual("🌀 MATA HYPNOTIST TERBUKA — KAMU TERHIPNOTIS SEBAGAI MINION!", 2900);
+        }
         postLog(`🌀 <strong>[Terhipnotis!]</strong> Kamu direkrut secara diam-diam menjadi <strong>Minion Hypnotist</strong> (${escapeHtml(actor.name)})! Skill peranmu sebelumnya terkunci dan kini kamu dapat membunuh 1 pemain setiap malam untuk menang bersama Hypnotist.`, "bubble-alert");
       }
     } else if (act.role === "Bee" && target.alive && !actor.possessedByBee) {
@@ -13390,7 +13367,7 @@ function scheduleBotDayDiscussion() {
   let currentDelay = 1500 + Math.floor(Math.random() * 1200);
   let lastAccusedPlayer = null;
 
-  {let __lp6=Date.now();for (let i = 0; i < messageCount; i++) {if(Date.now()-__lp6>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
+  for (let i = 0; i < messageCount; i++) {
     if (currentDelay >= maxDurationMs) break;
 
     const speaker = aliveBots[i % aliveBots.length];
@@ -13417,7 +13394,7 @@ function scheduleBotDayDiscussion() {
 
     match.botChatTimers.push(tId);
     currentDelay += 3000 + Math.floor(Math.random() * 3200);
-  }}
+  }
 }
 
 function triggerBotReplyToPlayerChat(playerMessage) {
@@ -14044,9 +14021,12 @@ function checkEndConditions() {
     return endMatchWithWinner("Neutral", `🐉 Dragon Master (${dragonMaster.name}) berhasil menyingkirkan semua pemain di arena dan menang sendiri!`, dragonMaster.id);
   }
 
-  const hasGamblerAlive = aliveNeutrals.some(p => p.role === "Gambler");
-  if (hasGamblerAlive) {
-    if (alive.length === 1) return false;
+  const gambler = aliveNeutrals.find(p => p.role === "Gambler");
+  const hasGamblerAlive = Boolean(gambler);
+  if (gambler) {
+    if (alive.length === 1) {
+      return endMatchWithWinner("Neutral", `🎰 Gambler (${gambler.name}) menjadi pemain terakhir yang bertahan hidup dan menang sendiri!`, gambler.id);
+    }
     if (alive.length === 2 && aliveKillers.length === 1) return false;
   }
 
@@ -14079,16 +14059,18 @@ function checkEndConditions() {
     return endMatchWithWinner("Human", "Seluruh Fraksi Killer dan Netral yang mengancam telah disingkirkan — seluruh Fraksi Human menang bersama!");
   }
 
-  const hasCupidAlive = aliveNeutrals.some(p => p.role === "Cupid");
   const nonKillers = alive.filter(p => p.faction !== "Killer");
-  if (!hasCupidAlive && !hasGamblerAlive && !dragonMaster && hypnotistTeamAlive.length === 0 && nonKillers.length <= aliveKillers.length) {
+  if (!hasGamblerAlive && !dragonMaster && hypnotistTeamAlive.length === 0 && nonKillers.length <= aliveKillers.length) {
     return endMatchWithWinner("Killer", "Jumlah Fraksi Killer menyamai atau menyingkirkan pemain tersisa — seluruh Fraksi Killer menang bersama!");
   }
 
   return false;
 }
 
-function didPlayerWinMatch(player, winningFaction, soloWinnerId) {
+function didPlayerWinMatch(player, winningFaction, soloWinnerId, visited = new Set()) {
+  if (!player || visited.has(player.id)) return false;
+  visited.add(player.id);
+
   if (player.isMinionOfHypnotist && player.hypnotistMasterId !== null) {
     const master = match.players[player.hypnotistMasterId];
     if (master && master.id === soloWinnerId) return true;
@@ -14103,7 +14085,7 @@ function didPlayerWinMatch(player, winningFaction, soloWinnerId) {
 
   if (player.role === "Cupid") {
     const lovers = match.players.filter(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === player.id);
-    if (lovers.some(lv => didPlayerWinMatch(lv, winningFaction, soloWinnerId))) {
+    if (lovers.some(lv => didPlayerWinMatch(lv, winningFaction, soloWinnerId, visited))) {
       return true;
     }
   }
@@ -14126,14 +14108,14 @@ function didPlayerWinMatch(player, winningFaction, soloWinnerId) {
   if (player.role === "Bee") {
     if (player.possessedByBee && player.beeHostId !== null) {
       const host = match.players[player.beeHostId];
-      if (host) return didPlayerWinMatch(host, winningFaction, soloWinnerId);
+      if (host) return didPlayerWinMatch(host, winningFaction, soloWinnerId, visited);
     }
     return false;
   }
 
   if (player.role === "Lawyer" && player.clientTargetId !== null) {
     const client = match.players[player.clientTargetId];
-    if (client) return didPlayerWinMatch(client, winningFaction, soloWinnerId);
+    if (client) return didPlayerWinMatch(client, winningFaction, soloWinnerId, visited);
   }
 
   return false;
@@ -14156,7 +14138,6 @@ function endMatchWithWinner(winningFaction, reasonText, soloWinnerId = null) {
   document.getElementById("sheriff-explode-overlay")?.classList.add("hidden");
   document.getElementById("hunter-shotgun-overlay")?.classList.add("hidden");
   document.getElementById("dragon-coin-overlay")?.classList.add("hidden");
-  document.getElementById("dragon-glock-overlay")?.classList.add("hidden");
   document.getElementById("swapper-card-overlay")?.classList.add("hidden");
   document.getElementById("veteran-gun-overlay")?.classList.add("hidden");
   document.getElementById("kaitou-kid-overlay")?.classList.add("hidden");

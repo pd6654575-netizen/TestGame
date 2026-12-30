@@ -13841,7 +13841,7 @@ function postChatMessage() {
 }
 
 // ==================== REKAP HASIL VOTING ====================
-function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie) {
+function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie, skipVotes = 0, skipWon = false) {
   const feed = document.getElementById("game-chat-feed");
   const grouped = {};
   const skippers = [];
@@ -13850,7 +13850,7 @@ function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie) {
     const voter = match.players[rec.voterId];
     if (!voter) return;
     if (rec.targetId === null) {
-      skippers.push(voter);
+      skippers.push({ voter, weight: rec.weight || 1 });
     } else {
       if (!grouped[rec.targetId]) grouped[rec.targetId] = [];
       grouped[rec.targetId].push({ voter, weight: rec.weight || 1 });
@@ -13874,7 +13874,7 @@ function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie) {
       const target = match.players[tid];
       const entries = grouped[tid];
       const totalWeight = entries.reduce((acc, x) => acc + x.weight, 0);
-      const isEliminated = (!isTie && topId === tid && topVotes > 0);
+      const isEliminated = (!isTie && !skipWon && topId === tid && topVotes > 0);
       const chips = entries.map(e => `<span class="voter-chip">${e.voter.avatar} ${escapeHtml(e.voter.name)}${e.weight > 1 ? ` (x${e.weight})` : ""}</span>`).join("");
 
       rowsHtml += `
@@ -13892,12 +13892,13 @@ function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie) {
   }
 
   if (skippers.length > 0) {
-    const skipChips = skippers.map(v => `<span class="voter-chip">${v.avatar} ${escapeHtml(v.name)}</span>`).join("");
+    const totalSkip = skipVotes || skippers.reduce((acc, s) => acc + (s.weight || 1), 0);
+    const skipChips = skippers.map(s => `<span class="voter-chip">${s.voter.avatar} ${escapeHtml(s.voter.name)}${s.weight > 1 ? ` (x${s.weight})` : ""}</span>`).join("");
     rowsHtml += `
-      <div class="vote-row-item" style="opacity:0.85;">
+      <div class="vote-row-item ${skipWon ? "top-voted" : ""}" style="${skipWon ? "" : "opacity:0.9;"}">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
-          <span class="badge badge-neutral">${skippers.length} Pemain</span>
+          <span class="${skipWon ? "text-gold" : "text-muted"}"><strong>⏭️ Skip Vote</strong> ${skipWon ? '<span class="badge badge-cyan" style="margin-left:4px;">TERBANYAK</span>' : ""}</span>
+          <span class="badge ${skipWon ? "badge-cyan" : "badge-neutral"}">${totalSkip} Suara</span>
         </div>
         <div class="vote-voters-list">${skipChips}</div>
       </div>
@@ -13991,7 +13992,10 @@ function finishVoteCycle() {
         if (v.beeExtraVoteActive) mayorWeight += 1;
         voteRecords.push({ voterId: v.id, targetId: chosen.id, weight: mayorWeight });
       } else if (!pushedAny) {
-        voteRecords.push({ voterId: v.id, targetId: null, weight: 0 });
+        let skipWeight = 1;
+        if (v.isKnightOfKing) skipWeight += 1;
+        if (v.beeExtraVoteActive) skipWeight += 1;
+        voteRecords.push({ voterId: v.id, targetId: null, weight: skipWeight });
       }
       return;
     }
@@ -14126,9 +14130,14 @@ function proceedToNextNightWithShadowCheck() {
 
 function finalizeVoteOutcome(voteRecords) {
   const counts = {};
+  let skipVotes = 0;
   voteRecords.forEach(r => {
+    const w = (r.weight !== undefined && r.weight !== null) ? r.weight : 1;
+    if (w <= 0) return;
     if (r.targetId !== null) {
-      counts[r.targetId] = (counts[r.targetId] || 0) + (r.weight || 1);
+      counts[r.targetId] = (counts[r.targetId] || 0) + w;
+    } else {
+      skipVotes += w;
     }
   });
 
@@ -14148,11 +14157,32 @@ function finalizeVoteOutcome(voteRecords) {
     }
   });
 
-  renderVoteSummaryCard(match.round, voteRecords, topId, topVotes, tie);
+  const skipWon = (topId === null || topVotes === 0 || skipVotes > topVotes);
+  const tiedWithSkip = (!skipWon && topVotes > 0 && skipVotes === topVotes);
+  const noEliminationTie = (tie || tiedWithSkip);
 
-  if (topId === null || topVotes === 0 || tie) {
+  renderVoteSummaryCard(match.round, voteRecords, topId, topVotes, noEliminationTie, skipVotes, skipWon);
+
+  if (skipWon) {
     match.voteHistory.push({ round: match.round, records: voteRecords, eliminated: null });
-    postLog("⚖️ Hasil voting seri atau tidak ada suara mayoritas — tidak ada pemain yang ter-voting keluar.", "bubble-sys");
+    postLog(
+      topId === null
+        ? `⏭️ Semua pemain memilih <strong>Skip Vote (${skipVotes} suara)</strong> — tidak ada pemain yang ter-voting keluar.`
+        : `⏭️ <strong>Skip Vote (${skipVotes} suara)</strong> lebih banyak daripada suara pemain tertinggi (${topVotes} suara) — tidak ada pemain yang ter-voting keluar.`,
+      "bubble-sys"
+    );
+    proceedToNextNightWithShadowCheck();
+    return;
+  }
+
+  if (noEliminationTie) {
+    match.voteHistory.push({ round: match.round, records: voteRecords, eliminated: null });
+    postLog(
+      tiedWithSkip
+        ? `⚖️ Hasil voting seri antara pemain tertinggi (<strong>${topVotes} suara</strong>) dan <strong>Skip Vote (${skipVotes} suara)</strong> — tidak ada pemain yang ter-voting keluar.`
+        : `⚖️ Hasil voting seri (<strong>${topVotes} suara</strong>) — tidak ada pemain yang ter-voting keluar.`,
+      "bubble-sys"
+    );
     proceedToNextNightWithShadowCheck();
     return;
   }

@@ -2874,7 +2874,7 @@
       <button id="nav-roles" class="btn-outline" onclick="switchPage('roles')">📜 Daftar Peran (66)</button>
       <button id="nav-account" class="btn-outline" onclick="switchPage('account')">👤 Account</button>
       <button id="nav-settings" class="btn-outline" onclick="switchPage('settings')">⚙️ Settingan</button>
-      <button type="button" id="btn-practice-mode" class="practice-q-btn" style="padding:0.42rem 0.72rem; white-space:nowrap;" onclick="openPracticeModeModal()" title="Buka Cara Bermain" aria-label="Buka Cara Bermain"><span class="practice-q-icon">?</span><span>Cara Bermain</span></button>
+      <button type="button" id="btn-practice-mode" class="practice-q-btn" style="padding:0.42rem 0.72rem; white-space:nowrap;" onclick="openPracticeModeModal()" title="Buka How to Play?" aria-label="Buka How to Play?"><span class="practice-q-icon">?</span><span>How to Play?</span></button>
     </nav>
   </div>
 </header>
@@ -4526,8 +4526,9 @@
           <span id="reveal-bots-chip" class="badge badge-cyan hidden">👁️ INTIP PERAN</span>
         </div>
         <div id="game-player-list" style="max-height:495px; overflow-y:auto;"></div>
-        <div id="roster-skip-vote-wrap" class="hidden" style="margin-top:0.65rem;">
-          <button id="btn-abstain-vote-roster" class="btn-outline" style="width:100%;" onclick="abstainVote()" disabled="">⏭️ Skip Vote</button>
+        <div id="roster-skip-vote-wrap" class="hidden flex gap-1" style="margin-top:0.65rem; flex-wrap:nowrap;">
+          <button id="btn-abstain-vote-roster" class="btn-outline" style="flex:1; min-width:0;" onclick="abstainVote()" disabled="">⏭️ Skip Vote</button>
+          <button id="btn-mayor-save-vote-roster" class="btn-gold hidden" style="flex:1; min-width:0; white-space:nowrap;" onclick="saveMayorVote()" disabled="">📥 Simpan Vote (+1)</button>
         </div>
       </div>
     </div>
@@ -4555,7 +4556,7 @@
           <strong>🎖️ Mayor</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Di awal permainan Mayor memiliki 2 vote tambahan; saat Mayor memiliki banyak vote maka Mayor dapat memberikan banyak vote berkali-kali dalam 1 sesi voting sampai habis.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Di awal permainan Mayor memiliki 2 vote tambahan; saat Mayor memiliki banyak vote maka Mayor dapat memberikan banyak vote berkali-kali dalam 1 sesi voting sampai habis. Khusus Mayor, saat voting juga tersedia tombol Simpan Vote di samping kanan Skip Vote untuk menambah +1 vote tambahan (dihitung sebagai Skip Vote).</p>
       </div>
     
       <div class="role-card human-border">
@@ -5144,7 +5145,7 @@
             <li>Klik <strong>nama pemain</strong> atau tombol <strong><code>🗳️ Vote</code></strong> di samping kanan nama target.</li>
             <li>Akan muncul 2 tombol konfirmasi di samping nama: <strong><code>✅ Vote</code></strong> untuk mengirim suara atau <strong><code>✖ Batal</code></strong> untuk membatalkan pilihan.</li>
             <li>Untuk tidak memilih siapapun, tekan <strong><code>⏭️ Skip Vote</code></strong> tepat di <strong>bawah daftar pemain</strong>.</li>
-            <li>Aturan khusus: saat <strong>Sidang 2 Terdakwa Judge</strong>, kamu hanya boleh memilih 1 dari 2 terdakwa (Skip dikunci). <strong>Mayor</strong> memiliki 2 vote tambahan di awal permainan dan dapat memberikan vote tambahan berkali-kali sampai habis.</li>
+            <li>Aturan khusus: saat <strong>Sidang 2 Terdakwa Judge</strong>, kamu hanya boleh memilih 1 dari 2 terdakwa (Skip dikunci). <strong>Mayor</strong> memiliki 2 vote tambahan di awal permainan, dapat memberikan vote tambahan berkali-kali sampai habis, serta punya tombol khusus <strong>Simpan Vote (+1)</strong> di samping kanan <strong>Skip Vote</strong> (dihitung sebagai Skip Vote).</li>
           </ul>
         </div>
 
@@ -5182,7 +5183,8 @@
 const ROLE_DEFS = {
   // --- FRAKSI HUMAN (29 PERAN) ---
   Warga: { name: "Warga", faction: "Human", icon: "🧑", skill: "Tidak memiliki skill apapun. Mengandalkan analisis diskusi dan voting." },
-  Mayor: { name: "Mayor", faction: "Human", icon: "🎖️", skill: "Di awal permainan Mayor memiliki 2 vote tambahan; saat Mayor memiliki banyak vote maka Mayor dapat memberikan banyak vote berkali-kali dalam 1 sesi voting sampai habis." },
+  Mayor: { name: "Mayor", faction: "Human", icon: "🎖️", skill: "Di awal permainan Mayor memiliki 2 vote tambahan; saat Mayor memiliki banyak vote maka Mayor dapat memberikan banyak vote berkali-kali dalam 1 sesi voting sampai habis. Khusus Mayor, saat voting juga tersedia tombol Simpan Vote di samping kanan Skip Vote untuk menambah +1 vote tambahan (dihitung sebagai Skip Vote)." },
+
   Sheriff: { name: "Sheriff", faction: "Human", icon: "🤠", skill: "Menembak 1 pemain setiap malam. Jika tembakan benar (bukan Human) maka target tereliminasi, tapi jika menembak Human maka Sheriff tereliminasi." },
   Warden: { name: "Warden", faction: "Human", icon: "⛓️", skill: "Mengunci 1 pemain ke dalam kurungan saat siang hari (pemain dikurung tidak dapat menggunakan skill apapun). Warden dapat memilih menghukum atau membebaskannya jika Warden menghukum warga maka skill Warden hilang; jika Warden mati maka pemain dikurung dibebaskan." },
   Seer: { name: "Seer", faction: "Human", icon: "🧿", skill: "Meramal 1 pemain setiap malam (3x pakai), hanya mengetahui fraksi pemain tanpa mengetahui peran asli." },
@@ -5278,7 +5280,7 @@ const SHOP_SKINS = [
     name: "Blood Eclipse Nathanael",
     icon: "🌑☀️🩸",
     price: 1399,
-    desc: "• Gerhana Bulan & Layar Merah Darah: Setelah menggunakan skill, menampilkan visual Bulan berjalan dari kiri ke kanan menutupi Matahari menjadi gerhana total, mengubah sebagian layar pemain menjadi merah darah disertai sound efek creepy yang mencekam.",
+    desc: "• Gerhana Bulan & Layar Merah Darah (Semua Pemain): Saat skill Gerhana Nathanael diaktifkan oleh pemilik yang memakai skin ini, menampilkan visual Bulan berjalan dari kiri ke kanan menutupi Matahari menjadi gerhana total dan mengubah layar semua pemain menjadi merah darah disertai sound efek creepy yang mencekam.",
     previews: [
       { label: "🌑☀️🩸 Tes Gerhana Creepy Nathanael", kind: "nathanael_eclipse" }
     ]
@@ -6098,19 +6100,21 @@ function triggerShieldBreakVisual() {
 
 // Visual Skin Nathanael (Revamp): Bulan Berjalan dari Kiri ke Kanan Menutupi Matahari -> Gerhana & Layar Merah Darah
 let nathanaelBloodPreviewTimeoutId = null;
+let nathanaelBloodDelayTimeoutId = null;
 function triggerNathanaelEclipseVisual(isPreview = false) {
   const overlay = document.getElementById("nathanael-skin-overlay");
   if (!overlay) return;
   clearTimeout(nathanaelSkinTimeoutId);
   clearTimeout(nathanaelBloodPreviewTimeoutId);
+  clearTimeout(nathanaelBloodDelayTimeoutId);
 
   overlay.classList.add("hidden");
   void overlay.offsetWidth;
   overlay.classList.remove("hidden");
   playSfx("nathanael_eclipse");
 
-  // Saat bulan menutupi matahari (~1.15s), sebagian layar pemain berubah menjadi warna merah darah
-  setTimeout(() => {
+  // Saat bulan menutupi matahari (~1.1s), layar semua pemain berubah menjadi merah darah
+  nathanaelBloodDelayTimeoutId = setTimeout(() => {
     document.body.classList.add("nathanael-blood-screen-active");
     triggerVisualEffect("crimson", true);
   }, 1100);
@@ -8009,7 +8013,7 @@ function buildRolePracticeGuide(roleKey) {
   };
 
   const voteSpecialRoles = {
-    Mayor: "Awal permainan punya 2 vote tambahan; dapat memberi banyak vote berkali-kali dalam 1 sesi voting sampai habis.",
+    Mayor: "Awal permainan punya 2 vote tambahan; bisa memberi banyak vote berkali-kali sampai habis, atau pilih Simpan Vote di kanan Skip Vote (+1 vote tambahan, dihitung Skip Vote).",
     Jester: "Pancing kecurigaan agar kamu tereliminasi melalui hasil voting untuk langsung menang.",
     Judge: "Dapat menetapkan 2 terdakwa agar voting difokuskan ke keduanya (Skip Vote dikunci).",
     Dictator: "Dapat memaksa eksekusi hasil voting sesuai keputusanmu.",
@@ -8351,6 +8355,7 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
       mayorStoredVotes: roleName === "Mayor" ? 2 : 0,
       mayorExtraUsedThisMeeting: 0,
       mayorUsedStoredThisMeeting: false,
+      mayorSavedThisMeeting: false,
       spyFakeKillerRole: roleName === "Spy" ? pickRandom(KILLER_ROLE_KEYS) : null,
       wardenSkillLost: false,
       amnesiacMarkedId: null,
@@ -9103,13 +9108,8 @@ function startWarlockControl15Sec() {
   markedTarget.controlledByWarlockSec = 15;
   clearInterval(match.warlockControlTimerId);
 
-  if (actor.id === 0 && hasRoleSkinEquipped("Nathanael")) {
-    match.nathanaelBloodScreenActive = true;
-    triggerNathanaelEclipseVisual(false);
-  } else {
-    triggerVisualEffect("purple", true);
-    playSfx("eclipse");
-  }
+  triggerVisualEffect("purple", true);
+  playSfx("eclipse");
   postLog(`🔮 <strong>PENGENDALIAN WARLOCK (15 DETIK)!</strong> Warlock mengendalikan <strong>${escapeHtml(getDisplayName(markedTarget))}</strong> (${markedTarget.role}) selama <strong>15 detik</strong>! Pemain yang dikendalikan tidak dapat menggunakan skill atau chat.`, "bubble-alert");
 
   const validVictims = match.players.filter(p => p.alive && p.id !== markedTarget.id && p.id !== me.id && !p.possessedByBee);
@@ -9214,6 +9214,7 @@ function startNightCycle() {
     p.voteImmuneTonight = false;
     p.beeExtraVoteActive = false;
     p.mayorUsedStoredThisMeeting = false;
+    p.mayorSavedThisMeeting = false;
     p.kaijuCityUsedThisPhase = false;
     p.samuraiParryActive = false;
     p.samuraiTeamParryActive = false;
@@ -10030,15 +10031,25 @@ function activateShadowCloud(actor, fromStolen = false) {
 }
 
 function activateNathanaelEclipse(actor) {
-  if (actor.charges.nathanael <= 0) return toast("Skill Nathanael sudah habis!");
+  if (!actor || actor.charges.nathanael <= 0) return toast("Skill Nathanael sudah habis!");
   actor.charges.nathanael -= 1;
   match.nathanaelEclipseActive = true;
   document.body.classList.add("nathanael-eclipse");
   document.getElementById("anon-mode-chip").classList.remove("hidden");
-  triggerVisualEffect("purple", true);
-  playSfx("eclipse");
 
-  postLog(`🌑 <strong>GERHANA NATHANAEL AKTIF!</strong> Seluruh identitas pemain &amp; chat disamarkan menjadi <strong>Anonim</strong> dan seluruh skill non-Killer terkunci hingga malam berikutnya berakhir!`, "bubble-alert");
+  const useNathanaelSkin = Boolean(actor.id === 0 && hasRoleSkinEquipped("Nathanael"));
+  if (useNathanaelSkin) {
+    match.nathanaelBloodScreenActive = true;
+    triggerNathanaelEclipseVisual(false);
+    postLog(`🌑☀️🩸 <strong>[SKIN BLOOD ECLIPSE] GERHANA NATHANAEL AKTIF!</strong> Bulan menutupi matahari dan layar <strong>semua pemain</strong> berubah merah darah! Seluruh identitas disamarkan menjadi <strong>Anonim</strong> dan seluruh skill non-Killer terkunci hingga malam berikutnya berakhir!`, "bubble-alert");
+  } else {
+    match.nathanaelBloodScreenActive = false;
+    document.body.classList.remove("nathanael-blood-screen-active");
+    triggerVisualEffect("purple", true);
+    playSfx("eclipse");
+    postLog(`🌑 <strong>GERHANA NATHANAEL AKTIF!</strong> Seluruh identitas pemain &amp; chat disamarkan menjadi <strong>Anonim</strong> dan seluruh skill non-Killer terkunci hingga malam berikutnya berakhir!`, "bubble-alert");
+  }
+
   refreshGameUI();
   persistActiveMatchState();
 }
@@ -10583,7 +10594,8 @@ function renderRoleExtraControls() {
       </div>
       <div style="font-size:0.74rem; color:var(--muted); line-height:1.4;">
         • Awal permainan: <strong>2 Vote Tambahan</strong>.<br>
-        • Saat voting: pilih pemain lalu tekan <strong>Beri Vote Tambahan Mayor (+1)</strong> berkali-kali sampai habis (bisa diarahkan ke 1 atau beberapa pemain sekaligus).
+        • Saat voting: pilih pemain lalu tekan <strong>Beri Vote Tambahan Mayor (+1)</strong> berkali-kali sampai habis (bisa diarahkan ke 1 atau beberapa pemain sekaligus).<br>
+        • Atau tekan <strong>📥 Simpan Vote (+1)</strong> di samping kanan <strong>Skip Vote</strong> untuk menambah +1 vote tambahan (dihitung Skip Vote).
       </div>
     `;
     return;
@@ -10988,7 +11000,7 @@ function renderRoleExtraControls() {
   if (me.role === "Nathanael") {
     box.classList.remove("hidden");
     box.innerHTML = `
-      <div style="font-size:0.78rem; color:var(--crimson); font-weight:700; margin-bottom:0.4rem;">🌑 Gerhana Nathanael (${me.charges.nathanael}x)</div>
+      <div class="flex justify-between items-center" style="margin-bottom:0.4rem;"><span style="font-size:0.78rem; color:var(--crimson); font-weight:700;">🌑 Gerhana Nathanael (${me.charges.nathanael}x)</span><span class="badge ${hasRoleSkinEquipped('Nathanael') ? 'badge-gold' : 'badge-neutral'}">${hasRoleSkinEquipped('Nathanael') ? '🩸 SKIN AKTIF' : 'DEFAULT'}</span></div>
       <button class="btn-crimson" style="width:100%; padding:0.42rem;" onclick="activateNathanaelEclipse(match.players[0])" ${match.phase !== 'NIGHT' || me.charges.nathanael <= 0 || match.nathanaelEclipseActive ? 'disabled' : ''}>
         🌑 Aktifkan Mode Anonim &amp; Kunci Skill
       </button>
@@ -11430,12 +11442,18 @@ function refreshGameUI() {
   const btnMayorUseStored = document.getElementById("btn-mayor-use-stored");
   const rosterSkipWrap = document.getElementById("roster-skip-vote-wrap");
   const btnAbstainRoster = document.getElementById("btn-abstain-vote-roster");
+  const btnMayorSaveRoster = document.getElementById("btn-mayor-save-vote-roster");
   btnAction.classList.remove("hidden");
   btnMayorUseStored.classList.add("hidden");
   if (rosterSkipWrap) rosterSkipWrap.classList.add("hidden");
   if (btnAbstainRoster) {
     btnAbstainRoster.disabled = true;
     btnAbstainRoster.textContent = "⏭️ Skip Vote";
+  }
+  if (btnMayorSaveRoster) {
+    btnMayorSaveRoster.classList.add("hidden");
+    btnMayorSaveRoster.disabled = true;
+    btnMayorSaveRoster.textContent = "📥 Simpan Vote (+1)";
   }
 
   if (!me.alive) {
@@ -11599,6 +11617,20 @@ function refreshGameUI() {
     }
 
     if (me.role === "Mayor") {
+      const hasSpentExtraThisMeeting = Boolean(
+        match.mayorExtraVotesMap && Object.values(match.mayorExtraVotesMap).some(cnt => cnt > 0)
+      );
+      if (btnMayorSaveRoster) {
+        btnMayorSaveRoster.classList.remove("hidden");
+        const saveDisabled = match.lockedAction || match.skippedVote || cannotVote || match.judgeDefendants.length >= 2 || hasSpentExtraThisMeeting;
+        btnMayorSaveRoster.disabled = saveDisabled;
+        btnMayorSaveRoster.textContent = me.mayorSavedThisMeeting
+          ? `📥 Disimpan (${me.mayorStoredVotes}x)`
+          : "📥 Simpan Vote (+1)";
+      }
+      if (btnAbstainRoster && me.mayorSavedThisMeeting) {
+        btnAbstainRoster.textContent = "⏭️ Skip (Simpan Vote)";
+      }
       btnMayorUseStored.classList.remove("hidden");
       btnMayorUseStored.disabled = match.skippedVote || cannotVote || me.mayorStoredVotes <= 0;
       btnMayorUseStored.textContent = me.mayorStoredVotes > 0
@@ -11620,7 +11652,10 @@ function updateTargetReadout() {
       return;
     }
     if (match.skippedVote) {
-      el.textContent = "⏭️ Kamu memilih Skip Vote pada ronde ini.";
+      const meMayor = match.players[0];
+      el.textContent = (meMayor && meMayor.role === "Mayor" && meMayor.mayorSavedThisMeeting)
+        ? `📥 Vote disimpan (+1 Vote Tambahan, dihitung Skip Vote). Total siap pakai: ${meMayor.mayorStoredVotes}x.`
+        : "⏭️ Kamu memilih Skip Vote pada ronde ini.";
       return;
     }
     if (!canLocalPlayerVoteNow()) {
@@ -12199,6 +12234,29 @@ function abstainVote() {
   match.selectedId = null;
   playSfx("lock");
   postLog("⏭️ Kamu memilih Skip Vote.", "bubble-vote");
+  refreshGameUI();
+  persistActiveMatchState();
+}
+
+function saveMayorVote() {
+  const me = match.players[0];
+  if (!me || !me.alive || me.role !== "Mayor" || match.phase !== "VOTE") return;
+  const cannotVote = (me.trappedByBaiterRounds > 0 || me.isFamiliarOfLilith || me.swallowedByPedro || me.possessedByBee || me.isPuppetOfImitator);
+  if (cannotVote) return toast("Kamu sedang tidak dapat melakukan aksi voting!");
+  if (match.judgeDefendants.length > 0) return toast("Tidak dapat Simpan Vote saat Judge menetapkan terdakwa!");
+  if (match.lockedAction || match.skippedVote) return toast("Kamu sudah mengirim keputusan voting pada ronde ini!");
+  const hasSpentExtraThisMeeting = Boolean(
+    match.mayorExtraVotesMap && Object.values(match.mayorExtraVotesMap).some(cnt => cnt > 0)
+  );
+  if (hasSpentExtraThisMeeting) return toast("Kamu sudah memakai vote tambahan pada ronde ini, tidak bisa Simpan Vote!");
+
+  me.mayorStoredVotes = (me.mayorStoredVotes || 0) + 1;
+  me.mayorSavedThisMeeting = true;
+  match.skippedVote = true;
+  match.targetId = null;
+  match.selectedId = null;
+  playSfx("lock");
+  postLog(`🎖️📥 <strong>[Mayor — Simpan Vote]</strong> Kamu menyimpan vote pada ronde ini (dihitung <strong>Skip Vote</strong>) dan memperoleh <strong>+1 Vote Tambahan</strong>! (Total siap pakai: <strong>${me.mayorStoredVotes}x</strong>)`, "bubble-vote");
   refreshGameUI();
   persistActiveMatchState();
 }
@@ -14983,7 +15041,7 @@ function startOnboardingTour(isReplay = false) {
     {
       element: "#btn-practice-mode",
       popover: {
-        title: "❓ Cara Bermain",
+        title: "❓ How to Play?",
         description: "Buka panduan lengkap fase <strong>Malam</strong>, <strong>Diskusi Siang</strong>, <strong>Voting</strong>, dan cara bermain seluruh <strong>66 peran</strong> kapan saja. Selamat bermain!",
         side: "bottom",
         align: "end"

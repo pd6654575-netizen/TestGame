@@ -52,7 +52,7 @@
     box-shadow: 0 0 28px rgba(230, 57, 70, 0.24);
   }
 
-  /* Efek NO SKIN Corruptor: Hanya Layar Bergetar Tanpa Blur (15 Detik) */
+  /* Efek NO SKIN Corruptor: Hanya Layar Bergetar Tanpa Blur (5 Detik) */
   @keyframes corruptorShakeOnly {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(-4px, 2px); }
@@ -64,7 +64,7 @@
     animation: corruptorShakeOnly 0.26s infinite ease-in-out;
   }
 
-  /* Efek SKIN Corruptor: Visual Glitch RGB, Scanline & Distorsi (15 Detik) */
+  /* Efek SKIN Corruptor: Visual Glitch RGB, Scanline & Distorsi (5 Detik) */
   @keyframes corruptorScreenJitter {
     0%, 100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg) contrast(1.1); }
     12% { transform: translate(-4px, 2px) skewX(-1.5deg); filter: hue-rotate(85deg) contrast(1.45); }
@@ -437,7 +437,7 @@
     filter: brightness(0.84) contrast(1.08);
   }
 
-  /* Overlay Flashbang Full Putih Bersinar 10 Detik */
+  /* Overlay Flashbang Full Putih Bersinar 5 Detik */
   @keyframes flashbangRadiant {
     0%, 100% {
       background: radial-gradient(circle, #ffffff 45%, #fffbeb 80%, #fef08a 100%);
@@ -469,7 +469,7 @@
     animation: flashbangRadiant 1.1s infinite ease-in-out;
   }
 
-  /* Banner Silence 5 Detik Setelah Efek Flashbang 10 Detik */
+  /* Banner Silence 3 Detik Setelah Efek Flashbang 5 Detik */
   .flashbang-silence-banner {
     position: fixed;
     top: 72px;
@@ -2131,12 +2131,12 @@
 <div id="flashbang-blind-overlay" class="flashbang-blind-overlay hidden" aria-hidden="true">
   <div style="font-size:3rem; margin-bottom:0.5rem;">💥</div>
   <h2 id="flashbang-blind-title" style="font-size:1.5rem; font-weight:900; letter-spacing:1px;">TERKENA FLASHBANG!</h2>
-  <p style="font-size:0.95rem; margin-top:0.35rem; font-weight:600;">Pandanganmu dibutakan layar putih bersinar selama <span id="flashbang-blind-sec">10</span> detik...</p>
-  <p id="flashbang-silence-note" style="font-size:0.86rem; margin-top:0.35rem; font-weight:800; color:#b91c1c;">🔇 Setelah layar putih selesai, kamu akan terkena efek Silence selama 5 detik!</p>
+  <p style="font-size:0.95rem; margin-top:0.35rem; font-weight:600;">Pandanganmu dibutakan layar putih bersinar selama <span id="flashbang-blind-sec">5</span> detik...</p>
+  <p id="flashbang-silence-note" style="font-size:0.86rem; margin-top:0.35rem; font-weight:800; color:#b91c1c;">🔇 Setelah layar putih selesai, kamu akan terkena efek Silence selama 3 detik!</p>
 </div>
 
 <div id="flashbang-silence-banner" class="flashbang-silence-banner hidden" aria-hidden="true">
-  🔇 EFEK SILENCE FLASHBANG: Tidak dapat menggunakan skill (<span id="flashbang-silence-sec">5</span>s)
+  🔇 EFEK SILENCE FLASHBANG: Tidak dapat menggunakan skill (<span id="flashbang-silence-sec">3</span>s)
 </div>
 
 <!-- Visual Perisai Pecah -->
@@ -2950,7 +2950,7 @@
             <div class="text-muted" style="font-size:0.75rem;">Peran: Corruptor (Killer)</div>
           </div>
           <p style="font-size:0.81rem; line-height:1.48; color:#e2e8f0; margin-bottom:0.65rem;">
-            • Virus Glitch Penuh: Mengubah tampilan semua pemain non-Killer menjadi efek visual distorsi Glitch RGB, teks terkorupsi (0xERR), disertai sound efek distorsi digital Corruptor selama 15 detik (No Skin hanya menampilkan layar bergetar tanpa blur).
+            • Virus Glitch Penuh: Mengubah tampilan semua pemain non-Killer menjadi efek visual distorsi Glitch RGB, teks terkorupsi (0xERR), disertai sound efek distorsi digital Corruptor selama 5 detik (No Skin hanya menampilkan layar bergetar tanpa blur).
           </p>
           <div class="flex gap-1 flex-wrap" style="margin-bottom:0.55rem;">
             
@@ -3487,9 +3487,9 @@
       </div>
 
       <div class="flex gap-1 flex-wrap">
-        <button id="tab-role-ALL" class="btn-gold" onclick="setRoleCatalogFilter('ALL')">Semua (66)</button>
+        <button id="tab-role-ALL" class="btn-gold active-tab" onclick="setRoleCatalogFilter('ALL')">Semua (66)</button>
         <button id="tab-role-Human" class="btn-outline" onclick="setRoleCatalogFilter('Human')">🛡️ Fraksi Human (29)</button>
-        <button id="tab-role-Killer" class="btn-outline active-tab" onclick="setRoleCatalogFilter('Killer')">🔪 Fraksi Killer (18)</button>
+        <button id="tab-role-Killer" class="btn-outline" onclick="setRoleCatalogFilter('Killer')">🔪 Fraksi Killer (18)</button>
         <button id="tab-role-Neutral" class="btn-outline" onclick="setRoleCatalogFilter('Neutral')">⚖️ Fraksi Netral (19)</button>
       </div>
     </div>
@@ -3508,7 +3508,7 @@
           <strong>👾 Corruptor</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam dan membuat semua tampilan pemain non-Killer menjadi Glitch serta terkena Silence tidak dapat menggunakan skill selama 15 detik; setelah menggunakan skill memasuki Cooldown 70 detik dan siap pakai kapanpun.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam atau membuat semua tampilan pemain non-Killer menjadi Glitch layar kapan saja serta terkena Silence tidak dapat menggunakan skill selama 5 detik; setelah menggunakan skill memasuki Cooldown 60 detik dan siap pakai kapanpun.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3516,7 +3516,7 @@
           <strong>🪆 Imitator</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mengubah pemain yang dibunuh menjadi Boneka Pemain hidup selama 30 detik, berbicara seperti boneka memberikan clue palsu saat diskusi tapi tidak bisa voting. Boneka Pemain mati jadi mayat setelah divoting atau terkena skill pemain lain (tanpa notifikasi kematian saat diubah menjadi boneka). Cooldown 120 detik.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mengubah pemain yang dibunuh menjadi Boneka Pemain hidup selama 35 detik, berbicara seperti boneka memberikan clue palsu saat diskusi tapi tidak bisa voting. Boneka Pemain mati jadi mayat setelah divoting atau terkena skill pemain lain (tanpa notifikasi kematian saat diubah menjadi boneka). Cooldown 60 detik.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3524,7 +3524,7 @@
           <strong>💥 Flashbang</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam dan melemparkan flashbang selama 10 detik untuk membutakan semua pemain dengan layar full putih bersinar dan terkena efek silence tidak dapat menggunakan skill selama 5 detik setelah efek flashbang 10 detik berakhir kecuali Killer; setelah menggunakan flashbang akan mengalami Cooldown 60 detik.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam dan melemparkan flashbang selama 5 detik untuk membutakan semua pemain dengan layar full putih bersinar dan terkena efek silence tidak dapat menggunakan skill selama 3 detik setelah efek flashbang berakhir kecuali Killer; setelah menggunakan skill flashbang akan mengalami Cooldown 60 detik.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3556,7 +3556,7 @@
           <strong>👻 Dementor</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Dapat membunuh 1 pemain setiap malam dan bangkit kembali 1x pakai saat tereliminasi; setelah bangkit, Dementor hanya dapat membunuh 1x pakai di malam hari.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Dapat membunuh 1 pemain setiap malam, merasuki 1x pakai kepada mayat untuk bangkit kembali dan skill aktif setelah tereliminasi (tanpa notifikasi publik); setelah bangkit, Dementor hanya dapat membunuh 1x pakai di malam hari.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3580,7 +3580,7 @@
           <strong>🦇 Lilith</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam ATAU merekrut 1 pemain (hanya 1x rekrut) menjadi Familiar Lilith (membunuh tiap malam peluang 10%, mati bersama Lilith, tidak bisa voting tapi kebal voting dan terlihat semua pemain).</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam ATAU merekrut 1 pemain (hanya 1x rekrut) menjadi Familiar Lilith (membunuh tiap malam peluang berhasil 10% dan ada kemungkinan gagal, mati bersama Lilith, tidak bisa voting tapi kebal voting dan terlihat semua pemain).</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3588,7 +3588,7 @@
           <strong>👁️ Julius</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mendapatkan 1x pakai skill dari pemain yang dibunuh Julius.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mendapatkan kemampuan mereka 1x pakai skill dari pemain yang dibunuh Julius, skill digunakan tergantung situasi pada fase (malam/siang) dan tidak aktif jika tidak sesuai fase tersebut.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -3628,7 +3628,7 @@
           <strong>⚰️ Necromancer</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam ATAU hanya membangkitkan 1x Killer yang sudah tereliminasi setelah 1 malam berikutnya (notifikasi terlihat semua pemain saat Killer bangkit).</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam ATAU hanya membangkitkan 1x Killer yang sudah tereliminasi dan akan bangkit setelah malam berikutnya (notifikasi terlihat semua pemain saat Killer bangkit dan identitas terbongkar).</p>
       </div>
     
       <div class="role-card killer-border">
@@ -4553,7 +4553,7 @@
       
       <div class="vote-row-item" style="opacity:0.85;">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip / Simpan Vote</strong></span>
+          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
           <span class="badge badge-neutral">1 Pemain</span>
         </div>
         <div class="vote-voters-list"><span class="voter-chip">🤖 Arka</span></div>
@@ -4623,7 +4623,7 @@
       
       <div class="vote-row-item" style="opacity:0.85;">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip / Simpan Vote</strong></span>
+          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
           <span class="badge badge-neutral">1 Pemain</span>
         </div>
         <div class="vote-voters-list"><span class="voter-chip">🤖 Citra</span></div>
@@ -4679,7 +4679,7 @@
       
       <div class="vote-row-item" style="opacity:0.85;">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip / Simpan Vote</strong></span>
+          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
           <span class="badge badge-neutral">1 Pemain</span>
         </div>
         <div class="vote-voters-list"><span class="voter-chip">🤖 Raka</span></div>
@@ -4741,7 +4741,7 @@
       
       <div class="vote-row-item" style="opacity:0.85;">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip / Simpan Vote</strong></span>
+          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
           <span class="badge badge-neutral">2 Pemain</span>
         </div>
         <div class="vote-voters-list"><span class="voter-chip">🤖 Citra</span><span class="voter-chip">🤖 Raka</span></div>
@@ -4911,7 +4911,7 @@
           <strong>🎖️ Mayor</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Simpan vote setiap meeting dan gunakan simpanan vote Mayor ketika saat meeting; saat simpan vote maka kamu tidak voting. Di awal permainan Mayor memiliki 2 vote tambahan, dapat dipakai berkali-kali sampai 0 saat voting dan jika Simpan Vote tersisa 0 maka Mayor tetap bisa vote atau Simpan Vote menjadi 1.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Di awal permainan Mayor memiliki 2 vote tambahan; saat Mayor memiliki banyak vote maka Mayor dapat memberikan banyak vote berkali-kali dalam 1 sesi voting sampai habis.</p>
       </div>
     
       <div class="role-card human-border">
@@ -4927,7 +4927,7 @@
           <strong>⛓️ Warden</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Mengunci 1 pemain ke dalam kurungan saat siang hari (pemain dikurung tidak dapat menggunakan skill apapun). Warden dapat memilih menghukum atau membebaskannya; jika Warden mati maka pemain dikurung dibebaskan.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Mengunci 1 pemain ke dalam kurungan saat siang hari (pemain dikurung tidak dapat menggunakan skill apapun). Warden dapat memilih menghukum atau membebaskannya jika Warden menghukum warga maka skill Warden hilang; jika Warden mati maka pemain dikurung dibebaskan.</p>
       </div>
     
       <div class="role-card human-border">
@@ -4959,7 +4959,7 @@
           <strong>🕶️ Spy</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Tampilan Spy dilihat sebagai Killer di semua Killer dan dapat dibunuh oleh Killer, sebagai gantinya Spy dapat 1x pakai membunuh 1 pemain tapi identitas terungkap ke semua pemain.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Tampilan Spy dilihat sebagai Killer dan nama Killer random di semua Killer dan dapat dibunuh oleh Killer, sebagai gantinya Spy dapat 1x pakai membunuh pemain dengan peluang berhasil 20% serta identitas terungkap di semua pemain.</p>
       </div>
     
       <div class="role-card human-border">
@@ -5007,7 +5007,7 @@
           <strong>⚔️ Samurai</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Menggunakan skill 'Tangkis' dapat menangkis serangan apapun selama semalam, setiap berhasil menangkis mendapatkan 1 Point Parry. Kumpulkan 3 Point Parry untuk menangkis semua serangan apapun kepada semua pemain termasuk diri sendiri. Jika berhasil menangkis, tidak cooldown; jika gagal menangkis, cooldown 1 malam.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Menggunakan skill 'Tangkis' dapat menangkis serangan apapun selama semalam, setiap berhasil menangkis mendapatkan 1 Point Parry. Kumpulkan 3 Point Parry untuk menangkis semua serangan apapun kepada semua pemain termasuk diri sendiri. Jika berhasil menangkis, tidak memasuki cooldown; jika gagal menangkis, cooldown 60 detik.</p>
       </div>
     
       <div class="role-card human-border">
@@ -5023,7 +5023,7 @@
           <strong>⚖️ Judge</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Memilih 2 pemain secara berurutan sebagai terdakwa saat voting; semua pemain hanya bisa voting 2 terdakwa dan tidak dapat skip. Judge tidak dapat dijadikan terdakwa. Tampilan berubah setelah memilih 2 pemain dan menampilkan 2 terdakwa yang harus divoting.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Memilih 2 pemain secara berurutan sebagai terdakwa saat voting; semua pemain hanya bisa voting 2 terdakwa dan tidak dapat melakukan skip. Judge tidak dapat dijadikan terdakwa. Tampilan berubah setelah memilih 2 pemain dan menampilkan 2 terdakwa yang harus divoting. Skill hanya bisa dipakai 1x pakai setiap permainan.</p>
       </div>
     
       <div class="role-card human-border">
@@ -5111,7 +5111,7 @@
           <strong>📋 Investigator</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membuka dan mencatat buku kejadian pembunuhan, bukti, korban dan pelaku dicurigai. Investigator dapat memberitahukan hasilnya kepada semua pemain.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membuka dan mencatat buku kejadian pembunuhan, bukti, korban dan pelaku dicurigai. Semua pemain dapat melihat buku Investigator ketika ada peran Investigator dalam permainan.</p>
       </div>
     
       <div class="role-card human-border">
@@ -5119,7 +5119,7 @@
           <strong>🌸 Hanami</strong>
           <span class="badge badge-human">Human</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Mengulang waktu kejadian semalam, skill siap kapanpun. Setelah menggunakan skill maka tidak dapat digunakan selama 2 malam (3x pakai).</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Memundurkan waktu secara paksa selama 20 detik, skill ini siap kapanpun. Setelah menggunakan skill akan memasuki cooldown 35 detik (dibatasi 3x pakai).</p>
       </div>
     
       <div class="role-card human-border">
@@ -5143,7 +5143,7 @@
           <strong>👾 Corruptor</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam dan membuat semua tampilan pemain non-Killer menjadi Glitch serta terkena Silence tidak dapat menggunakan skill selama 15 detik; setelah menggunakan skill memasuki Cooldown 70 detik dan siap pakai kapanpun.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam atau membuat semua tampilan pemain non-Killer menjadi Glitch layar kapan saja serta terkena Silence tidak dapat menggunakan skill selama 5 detik; setelah menggunakan skill memasuki Cooldown 60 detik dan siap pakai kapanpun.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5151,7 +5151,7 @@
           <strong>🪆 Imitator</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mengubah pemain yang dibunuh menjadi Boneka Pemain hidup selama 30 detik, berbicara seperti boneka memberikan clue palsu saat diskusi tapi tidak bisa voting. Boneka Pemain mati jadi mayat setelah divoting atau terkena skill pemain lain (tanpa notifikasi kematian saat diubah menjadi boneka). Cooldown 120 detik.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mengubah pemain yang dibunuh menjadi Boneka Pemain hidup selama 35 detik, berbicara seperti boneka memberikan clue palsu saat diskusi tapi tidak bisa voting. Boneka Pemain mati jadi mayat setelah divoting atau terkena skill pemain lain (tanpa notifikasi kematian saat diubah menjadi boneka). Cooldown 60 detik.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5159,7 +5159,7 @@
           <strong>💥 Flashbang</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam dan melemparkan flashbang selama 10 detik untuk membutakan semua pemain dengan layar full putih bersinar dan terkena efek silence tidak dapat menggunakan skill selama 5 detik setelah efek flashbang 10 detik berakhir kecuali Killer; setelah menggunakan flashbang akan mengalami Cooldown 60 detik.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam dan melemparkan flashbang selama 5 detik untuk membutakan semua pemain dengan layar full putih bersinar dan terkena efek silence tidak dapat menggunakan skill selama 3 detik setelah efek flashbang berakhir kecuali Killer; setelah menggunakan skill flashbang akan mengalami Cooldown 60 detik.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5191,7 +5191,7 @@
           <strong>👻 Dementor</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Dapat membunuh 1 pemain setiap malam dan bangkit kembali 1x pakai saat tereliminasi; setelah bangkit, Dementor hanya dapat membunuh 1x pakai di malam hari.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Dapat membunuh 1 pemain setiap malam, merasuki 1x pakai kepada mayat untuk bangkit kembali dan skill aktif setelah tereliminasi (tanpa notifikasi publik); setelah bangkit, Dementor hanya dapat membunuh 1x pakai di malam hari.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5215,7 +5215,7 @@
           <strong>🦇 Lilith</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam ATAU merekrut 1 pemain (hanya 1x rekrut) menjadi Familiar Lilith (membunuh tiap malam peluang 10%, mati bersama Lilith, tidak bisa voting tapi kebal voting dan terlihat semua pemain).</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam ATAU merekrut 1 pemain (hanya 1x rekrut) menjadi Familiar Lilith (membunuh tiap malam peluang berhasil 10% dan ada kemungkinan gagal, mati bersama Lilith, tidak bisa voting tapi kebal voting dan terlihat semua pemain).</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5223,7 +5223,7 @@
           <strong>👁️ Julius</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mendapatkan 1x pakai skill dari pemain yang dibunuh Julius.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mendapatkan kemampuan mereka 1x pakai skill dari pemain yang dibunuh Julius, skill digunakan tergantung situasi pada fase (malam/siang) dan tidak aktif jika tidak sesuai fase tersebut.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5263,7 +5263,7 @@
           <strong>⚰️ Necromancer</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam ATAU hanya membangkitkan 1x Killer yang sudah tereliminasi setelah 1 malam berikutnya (notifikasi terlihat semua pemain saat Killer bangkit).</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam ATAU hanya membangkitkan 1x Killer yang sudah tereliminasi dan akan bangkit setelah malam berikutnya (notifikasi terlihat semua pemain saat Killer bangkit dan identitas terbongkar).</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5279,7 +5279,7 @@
           <strong>🐉 Dragon Master</strong>
           <span class="badge badge-neutral">Neutral</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Flip koin setiap malam untuk memilih: jika Kepala Naga (peluang 50%) maka dapat menembak 1x pemain dengan peluang 50% berhasil dan ada kemungkinan gagal/kosong; jika Pedang (peluang 50%) mendapatkan perisai 1x serang untuk menangkis serangan. Serangan Dragon Master lebih cepat dari siapapun, setiap 1 kegagalan peluang menembak akan menaikkan 15% keberhasilan menembak dan akan direset ulang setelah berhasil. Menang sendiri dengan menyingkirkan semua pemain.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Flip koin setiap malam untuk memilih: jika Kepala Naga (peluang 50%) maka dapat menyerang 1x pemain dengan peluang 50% berhasil dan ada kemungkinan gagal; jika perisai (peluang 50%) mendapatkan perisai 1x serang untuk menangkis serangan. Serangan Dragon Master lebih cepat dari siapapun, setiap 1 kegagalan peluang menyerang akan menaikkan 5% keberhasilan menembak dan akan direset ulang setelah berhasil. Menang sendiri dengan menyingkirkan semua pemain.</p>
       </div>
     
       <div class="role-card neutral-border">
@@ -5343,7 +5343,7 @@
           <strong>🧟 Ghoul</strong>
           <span class="badge badge-neutral">Neutral</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Makan 3 mayat berurutan setiap malam untuk menang; setiap makan memberikan notifikasi sisa mayat serta peluang 60% mendapatkan perisai 1x serang.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Makan 3 mayat berurutan setiap malam untuk menang; setiap makan memberikan notifikasi sisa mayat serta peluang 15% mendapatkan perisai 1x serang.</p>
       </div>
     
       <div class="role-card neutral-border">
@@ -5375,7 +5375,7 @@
           <strong>❓ Amnesiac</strong>
           <span class="badge badge-neutral">Neutral</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Mengambil skill dan kondisi menang dari mayat saat malam hari.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Tandai 1 pemain di siang hari dan jika pemain itu mati maka Amnesiac akan mengambil skill dan kondisi menang dari mayat, jika pemain itu tidak mati maka Amnesiac tandai ulang 1 pemain di siang hari.</p>
       </div>
     
       <div class="role-card neutral-border">
@@ -5500,7 +5500,7 @@
             <li>Klik <strong>nama pemain</strong> atau tombol <strong><code>🗳️ Vote</code></strong> di samping kanan nama target.</li>
             <li>Akan muncul 2 tombol konfirmasi di samping nama: <strong><code>✅ Vote</code></strong> untuk mengirim suara atau <strong><code>✖ Batal</code></strong> untuk membatalkan pilihan.</li>
             <li>Untuk tidak memilih siapapun, tekan <strong><code>⏭️ Skip Vote</code></strong> tepat di <strong>bawah daftar pemain</strong>.</li>
-            <li>Aturan khusus: saat <strong>Sidang 2 Terdakwa Judge</strong>, kamu hanya boleh memilih 1 dari 2 terdakwa (Skip dikunci). <strong>Mayor</strong> dapat menyimpan vote atau memakai simpanan vote dari panel kiri.</li>
+            <li>Aturan khusus: saat <strong>Sidang 2 Terdakwa Judge</strong>, kamu hanya boleh memilih 1 dari 2 terdakwa (Skip dikunci). <strong>Mayor</strong> memiliki 2 vote tambahan di awal permainan dan dapat memberikan vote tambahan berkali-kali sampai habis.</li>
           </ul>
         </div>
 
@@ -5763,7 +5763,7 @@ const SHOP_SKINS = [
     name: "System Override Corruptor",
     icon: "👾⚡",
     price: 1299,
-    desc: "• Virus Glitch Penuh: Mengubah tampilan semua pemain non-Killer menjadi efek visual distorsi Glitch RGB, teks terkorupsi (0xERR), disertai sound efek distorsi digital Corruptor selama 15 detik (No Skin hanya menampilkan layar bergetar tanpa blur).",
+    desc: "• Virus Glitch Penuh: Mengubah tampilan semua pemain non-Killer menjadi efek visual distorsi Glitch RGB, teks terkorupsi (0xERR), disertai sound efek distorsi digital Corruptor selama 5 detik (No Skin hanya menampilkan layar bergetar tanpa blur).",
     previews: [
       { label: "👾⚡ Tes Skin Corruptor", kind: "corruptor_glitch" }
     ]
@@ -7282,8 +7282,8 @@ function runPedroDemoOverlay() {
   }, 1500);
 }
 
-// Simulasi Contoh Flashbang: 10 detik layar putih bersinar, diikuti 5 detik efek Silence
-function runFlashbangOverlayDemo(blindSeconds = 10, postSilenceSeconds = 5, labelTitle = "CONTOH EFEK FLASHBANG!") {
+// Simulasi Contoh Flashbang: 5 detik layar putih bersinar, diikuti 3 detik efek Silence
+function runFlashbangOverlayDemo(blindSeconds = 5, postSilenceSeconds = 3, labelTitle = "CONTOH EFEK FLASHBANG!") {
   const overlay = document.getElementById("flashbang-blind-overlay");
   const titleEl = document.getElementById("flashbang-blind-title");
   const secLabel = document.getElementById("flashbang-blind-sec");
@@ -7336,8 +7336,8 @@ function runFlashbangOverlayDemo(blindSeconds = 10, postSilenceSeconds = 5, labe
   }, 1000);
 }
 
-// Simulasi Contoh Corruptor (No Skin: Bergetar Tanpa Blur | Skin: Visual Glitch RGB & Sound 15 Detik)
-function runCorruptorDemo(durationSec = 15, useSkinEffect = true) {
+// Simulasi Contoh Corruptor (No Skin: Bergetar Tanpa Blur | Skin: Visual Glitch RGB & Sound 5 Detik)
+function runCorruptorDemo(durationSec = 5, useSkinEffect = true) {
   const glitchOverlay = document.getElementById("corruptor-glitch-overlay");
   const glitchBanner = document.getElementById("corruptor-glitch-banner");
   const secSpan = document.getElementById("corruptor-glitch-sec");
@@ -7426,12 +7426,12 @@ function previewSound(kind) {
     triggerJackFateCoinVisual(false, "Arsonist");
     toast("🎲💀 Contoh Skin Jack: Salah Tebak & Gugur (Koin Tengkorak 30%)");
   } else if (kind === "corruptor_noskin") {
-    runCorruptorDemo(15, false);
-    toast("👾 Contoh No Skin Corruptor: Hanya Layar Bergetar Tanpa Blur (15 Detik)");
+    runCorruptorDemo(5, false);
+    toast("👾 Contoh No Skin Corruptor: Hanya Layar Bergetar Tanpa Blur (5 Detik)");
   } else if (kind === "corruptor_glitch") {
     playSfx("corruptor_glitch");
-    runCorruptorDemo(15, true);
-    toast("👾⚡ Contoh Skin Corruptor: Visual Glitch RGB + Sound Distorsi (15 Detik)");
+    runCorruptorDemo(5, true);
+    toast("👾⚡ Contoh Skin Corruptor: Visual Glitch RGB + Sound Distorsi (5 Detik)");
   } else if (kind === "traitor_mask") {
     triggerTraitorMaskVisual("Pemain Korban");
     toast("🎭🔪 Contoh Skin Traitor: Topeng Teater Kembar (Sedih & Tertawa) + Pisau");
@@ -7509,8 +7509,8 @@ function previewSound(kind) {
     toast("⚔️✨ Contoh Efek Samurai (Visual Pedang Menangkis Serangan Pedang + Suara)");
   } else if (kind === "flashbang") {
     playSfx("flashbang");
-    runFlashbangOverlayDemo(10, 5, "CONTOH EFEK FLASHBANG!");
-    toast("💥 Contoh Flashbang (10s Layar Putih Bersinar → lanjut 5s Silence)");
+    runFlashbangOverlayDemo(5, 3, "CONTOH EFEK FLASHBANG!");
+    toast("💥 Contoh Flashbang (5s Layar Putih Bersinar → lanjut 3s Silence)");
   } else if (kind === "hypnotist") {
     triggerHypnotistEyeVisual("🌀 MATA HIPNOSIS TERBUKA — MENGHIPNOTIS PEMAIN SEKETIKA!", 2900);
     toast("🌀 Contoh Efek Hypnotist (Mata Tertutup Lalu Terbuka Menghipnotis)");
@@ -8414,20 +8414,21 @@ function buildRolePracticeGuide(roleKey) {
 
   const daySkillRoles = {
     King: "Angkat hingga 2 pemain hidup menjadi Kesatria Raja (+1 vote permanen & melindungimu terlebih dahulu).",
-    Warden: "Kurung 1 pemain di siang hari lalu putuskan untuk menghukum atau membebaskannya.",
+    Warden: "Kurung 1 pemain di siang hari lalu putuskan untuk menghukum atau membebaskannya (jika menghukum warga, skill hilang).",
+    Amnesiac: "Tandai 1 pemain di siang hari; jika mati maka skill & kondisi menangnya diwarisi (jika tidak mati, tandai ulang).",
     Arsonist: "Siram minyak ke 1 pemain saat diskusi, dan bakar semua target jika seluruh pemain hidup sudah berminyak.",
     Detective: "Periksa mayat baru gugur untuk info peran atau ungkap tersangka yang dicurigai.",
     Agent: "Jalankan tugas siang hari untuk membantu deduksi & tim Human.",
     Bomber: "Pasang bom pada 1 pemain saat diskusi atau ledakkan bom yang sudah terpasang.",
     Starzi: "Gunakan skill siang khusus Starzi untuk mengacaukan lawan.",
     Nathanael: "Aktifkan Gerhana Nathanael untuk mendukung Fraksi Killer.",
-    Hanami: "Putar mundur waktu saat kondisi genting di siang hari.",
+    Hanami: "Putar mundur waktu 20 detik kapan saja (cooldown 35 detik, maks 3x pakai).",
     Engineer: "Perbaiki gangguan sistem atau bersembunyi sementara di ventilasi.",
     Kaiju: "Hancurkan kota saat siang untuk +1 Evolution Point menuju Titan Kaiju."
   };
 
   const voteSpecialRoles = {
-    Mayor: "Dapat Simpan Vote (+1 simpanan) atau memakai Simpanan Vote untuk memberi suara ekstra saat voting.",
+    Mayor: "Awal permainan punya 2 vote tambahan; dapat memberi banyak vote berkali-kali dalam 1 sesi voting sampai habis.",
     Jester: "Pancing kecurigaan agar kamu tereliminasi melalui hasil voting untuk langsung menang.",
     Judge: "Dapat menetapkan 2 terdakwa agar voting difokuskan ke keduanya (Skip Vote dikunci).",
     Dictator: "Dapat memaksa eksekusi hasil voting sesuai keputusanmu.",
@@ -8447,7 +8448,7 @@ function buildRolePracticeGuide(roleKey) {
     Pedro: "Menang sendiri saat bertahan hingga tersisa 1 Human tanpa Killer.",
     Lawyer: "Menang bersama Client pilihanmu.",
     Executioner: "Bunuh pemain yang memiliki peran target spesifikmu di malam hari (target berganti jika gugur duluan).",
-    Amnesiac: "Mengambil skill & kondisi menang dari mayat yang dipilih di malam hari.",
+    Amnesiac: "Tandai 1 pemain di siang hari; jika ia mati kamu mengambil skill & kondisi menangnya (jika selamat, tandai ulang di siang hari).",
     Kaitou: "Mengikuti kondisi menang peran yang berhasil dicuri.",
     "Serial Killer": "Menang sendiri saat mencapai 1v1 terakhir melawan Human tanpa Killer tersisa.",
     Cupid: "Menang bersama pasangan yang kamu bentuk.",
@@ -8768,7 +8769,6 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
       dementorPostReviveKillUsed: false,
       mayorStoredVotes: roleName === "Mayor" ? 2 : 0,
       mayorExtraUsedThisMeeting: 0,
-      mayorSavingThisMeeting: false,
       mayorUsedStoredThisMeeting: false,
       spyFakeKillerRole: roleName === "Spy" ? pickRandom(KILLER_ROLE_KEYS) : null,
       wardenSkillLost: false,
@@ -8948,7 +8948,7 @@ function beginGameEngine({ mode, roster, revealAllRoles, gotPreferred40 = false,
     postLog(`💼 <strong>[Misi Lawyer]</strong> Client kamu adalah <strong>${escapeHtml(match.players[me.clientTargetId].name)}</strong> (hanya kamu yang dapat melihat identitas Client)!`, "bubble-info");
   }
   if (me.role === "Mayor") {
-    postLog(`🎖️ <strong>[Mayor]</strong> Kamu memulai permainan dengan <strong>2 Simpanan Vote Tambahan</strong>! Saat voting kamu dapat memakai simpanan vote berkali-kali sampai 0, tetap vote normal saat 0, atau Simpan Vote (+1).`, "bubble-info");
+    postLog(`🎖️ <strong>[Mayor]</strong> Kamu memulai permainan dengan <strong>2 Vote Tambahan</strong>! Saat voting kamu dapat memberikan banyak vote berkali-kali sampai habis.`, "bubble-info");
   }
 
   triggerVisualEffect("gold", false);
@@ -9054,7 +9054,7 @@ function advancePhaseNow() {
   else if (match.phase === "VOTE") finishVoteCycle();
 }
 
-// ==================== CORRUPTOR (NO SKIN: GETAR TANPA BLUR | SKIN: GLITCH+SOUND 15s & COOLDOWN 70s) ====================
+// ==================== CORRUPTOR (NO SKIN: GETAR TANPA BLUR | SKIN: GLITCH+SOUND 5s & COOLDOWN 60s) ====================
 function triggerCorruptorGlitchSkill(actor, fromStolen = false) {
   if (!match || !actor || !actor.alive) return false;
   if (!fromStolen && actor.corruptorCooldownSec > 0) {
@@ -9161,7 +9161,7 @@ function triggerCorruptorGlitchSkill(actor, fromStolen = false) {
   return true;
 }
 
-// ==================== IMITATOR (BONEKA PEMAIN 30s + COOLDOWN 120s) ====================
+// ==================== IMITATOR (BONEKA PEMAIN 35s + COOLDOWN 60s) ====================
 function transformVictimIntoImitatorPuppet(imitatorActor, victim) {
   if (!match || !imitatorActor || !victim) return false;
   if (imitatorActor.imitatorCooldownSec > 0) return false;
@@ -9225,7 +9225,7 @@ function transformVictimIntoImitatorPuppet(imitatorActor, victim) {
   return true;
 }
 
-// ==================== FLASHBANG (10s BUTA + 5s SILENCE SETELAHNYA), DRAGON MASTER, BUNGLON ====================
+// ==================== FLASHBANG (5s BUTA + 3s SILENCE SETELAHNYA), DRAGON MASTER, BUNGLON ====================
 function activatePostFlashbangSilence(silenceSeconds = 5) {
   if (!match || match.ended) return;
 
@@ -9632,7 +9632,6 @@ function startNightCycle() {
     p.blockedTonight = false;
     p.voteImmuneTonight = false;
     p.beeExtraVoteActive = false;
-    p.mayorSavingThisMeeting = false;
     p.mayorUsedStoredThisMeeting = false;
     p.kaijuCityUsedThisPhase = false;
     p.samuraiParryActive = false;
@@ -9914,7 +9913,7 @@ function useStolenSkillAnytime(forceSelf = false) {
   const target = match.players[targetId];
   if (!target) return;
 
-  const corpseRoles = ["Detective", "Ghoul", "Amnesiac", "Doctor", "Janitor"];
+  const corpseRoles = ["Detective", "Ghoul", "Doctor", "Janitor"];
   if (corpseRoles.includes(stolen)) {
     if (target.alive) return toast(`Skill curian ${stolen} harus menargetkan pemain yang sudah gugur!`);
     if (target.cleanedByJanitor) return toast("Mayat ini sudah dibersihkan Janitor dan tidak bisa ditargetkan!");
@@ -10002,7 +10001,7 @@ function clearAllPlayerEffectsAlchemist(target) {
 }
 
 function getStolenSkillRequiredPhase(roleName) {
-  const dayRoles = ["King", "Warden", "Arsonist", "Agent", "Bomber", "Starzi", "Nathanael", "Hanami", "Detective", "Doctor", "Engineer"];
+  const dayRoles = ["King", "Warden", "Arsonist", "Agent", "Bomber", "Starzi", "Nathanael", "Hanami", "Detective", "Doctor", "Engineer", "Amnesiac"];
   const voteRoles = ["Swapper", "Judge", "Dictator", "Mayor"];
   if (dayRoles.includes(roleName)) return "DAY";
   if (voteRoles.includes(roleName)) return "VOTE";
@@ -10843,11 +10842,11 @@ function renderRoleExtraControls() {
       </div>
       <div style="font-size:0.73rem; color:var(--muted); margin-bottom:0.4rem;">
         ${hasSkin
-          ? `Membuat tampilan semua pemain non-Killer menjadi <strong>Glitch RGB + Sound</strong> dan terkena <strong>Silence</strong> selama <strong>15 detik</strong> (Cooldown 70 detik).`
-          : `Membuat layar pemain non-Killer menjadi <strong>bergetar</strong> serta terkena <strong>Silence</strong> selama <strong>15 detik</strong> (Cooldown 70 detik).`}
+          ? `Membuat tampilan semua pemain non-Killer menjadi <strong>Glitch RGB + Sound</strong> dan terkena <strong>Silence</strong> selama <strong>5 detik</strong> (Cooldown 60 detik).`
+          : `Membuat layar pemain non-Killer menjadi <strong>bergetar</strong> serta terkena <strong>Silence</strong> selama <strong>5 detik</strong> (Cooldown 60 detik).`}
       </div>
       <button class="btn-purple" style="width:100%; padding:0.42rem;" onclick="triggerCorruptorGlitchSkill(match.players[0], false)" ${onCd ? 'disabled' : ''}>
-        ${onCd ? `⏳ Cooldown Corruptor (${me.corruptorCooldownSec}s)` : (hasSkin ? '👾⚡ Aktifkan Glitch & Silence (15 Detik)' : '👾 Aktifkan Getar & Silence (15 Detik)')}
+        ${onCd ? `⏳ Cooldown Corruptor (${me.corruptorCooldownSec}s)` : (hasSkin ? '👾⚡ Aktifkan Glitch & Silence (5 Detik)' : '👾 Aktifkan Getar & Silence (5 Detik)')}
       </button>
     `;
     return;
@@ -10867,7 +10866,7 @@ function renderRoleExtraControls() {
           ? `Boneka Aktif: <strong class="text-gold">${escapeHtml(activePuppet.name)}</strong> (${activePuppet.puppetSecondsLeft}s tersisa — memberi clue palsu &amp; tidak bisa voting).`
           : (onCd
             ? `Sedang Cooldown (<strong>${me.imitatorCooldownSec}s</strong>): serangan malam membunuh seperti biasa tanpa mengubah korban menjadi Boneka Pemain.`
-            : `Target yang dibunuh malam ini akan diubah menjadi <strong>Boneka Pemain</strong> hidup selama 30 detik tanpa notifikasi kematian.`)}
+            : `Target yang dibunuh malam ini akan diubah menjadi <strong>Boneka Pemain</strong> hidup selama 35 detik tanpa notifikasi kematian.`)}
       </div>
     `;
     return;
@@ -10882,10 +10881,10 @@ function renderRoleExtraControls() {
         <span class="badge ${onCd ? 'badge-crimson' : 'badge-human'}">${onCd ? `CD ${me.flashbangCooldownSec}s` : 'SIAP PAKAI'}</span>
       </div>
       <div style="font-size:0.73rem; color:var(--muted); margin-bottom:0.4rem;">
-        Membutakan semua pemain non-Killer dengan layar putih bersinar selama <strong>10 detik</strong>, diikuti efek <strong>Silence 5 detik</strong> (Cooldown 60 detik).
+        Membutakan semua pemain non-Killer dengan layar putih bersinar selama <strong>5 detik</strong>, diikuti efek <strong>Silence 3 detik</strong> (Cooldown 60 detik).
       </div>
       <button class="btn-gold" style="width:100%; padding:0.42rem;" onclick="throwFlashbangSkill(match.players[0], false)" ${onCd ? 'disabled' : ''}>
-        ${onCd ? `⏳ Cooldown Flashbang (${me.flashbangCooldownSec}s)` : '💥 Lempar Flashbang (10s Buta → 5s Silence)'}
+        ${onCd ? `⏳ Cooldown Flashbang (${me.flashbangCooldownSec}s)` : '💥 Lempar Flashbang (5s Buta → 3s Silence)'}
       </button>
     `;
     return;
@@ -10922,7 +10921,7 @@ function renderRoleExtraControls() {
         <span class="badge badge-gold">${choiceLabel}</span>
       </div>
       <div style="font-size:0.73rem; color:var(--muted); margin-bottom:0.4rem;">
-        Kepala Naga (<strong>50%</strong>): tembak 1x peluang <strong>${shootAcc}% berhasil</strong> (tercepat; +15% tiap gagal &amp; reset ke 50% saat berhasil). Pedang (<strong>50%</strong>): perisai 1x serang untuk menangkis serangan.
+        Kepala Naga (<strong>50%</strong>): tembak 1x peluang <strong>${shootAcc}% berhasil</strong> (tercepat; +5% tiap gagal &amp; reset ke 50% saat berhasil). Pedang (<strong>50%</strong>): perisai 1x serang untuk menangkis serangan.
       </div>
       <button class="btn-purple" style="width:100%; padding:0.42rem;" onclick="flipDragonMasterCoin()" ${match.phase !== 'NIGHT' || me.dragonCoinChoice !== null || match.lockedAction ? 'disabled' : ''}>
         ${me.dragonCoinChoice !== null ? '✅ Koin Malam Ini Sudah Dilempar' : '🪙 Flip Koin Malam Ini (50% Naga / 50% Pedang)'}
@@ -10997,7 +10996,7 @@ function renderRoleExtraControls() {
     box.classList.remove("hidden");
     box.innerHTML = `
       <div class="flex justify-between items-center" style="margin-bottom:0.35rem;">
-        <span style="font-size:0.78rem; color:var(--gold-bright); font-weight:700;">🎖️ Simpanan Vote Mayor</span>
+        <span style="font-size:0.78rem; color:var(--gold-bright); font-weight:700;">🎖️ Vote Tambahan Mayor</span>
         <span class="badge badge-gold">${me.mayorStoredVotes}x VOTE EKSTRA</span>
       </div>
       <div style="font-size:0.74rem; color:var(--muted); line-height:1.4;">
@@ -11382,7 +11381,7 @@ function renderRoleExtraControls() {
       <div style="font-size:0.74rem; color:var(--muted); line-height:1.4;">
         ${me.dementorRevived
           ? `Kamu telah bangkit kembali! Sisa pembunuhan malam pasca-kebangkitan: <strong>${me.dementorPostReviveKillUsed ? '0/1 (Habis)' : '1/1 (Siap)'}</strong>.`
-          : `Membunuh 1 pemain setiap malam dan otomatis bangkit kembali <strong>1x pakai</strong> saat tereliminasi.`}
+          : `Membunuh 1 pemain setiap malam dan merasuki mayat secara diam-diam <strong>1x pakai</strong> setelah tereliminasi (tanpa notifikasi publik). Setelah bangkit hanya dapat membunuh 1x di malam hari.`}
       </div>
     `;
     return;
@@ -11827,7 +11826,7 @@ function refreshGameUI() {
   if (me.angelShield) statusBox.innerHTML += `<span class="badge badge-cyan">👼 SHIELD ANGEL PERMANEN</span>`;
   if (me.inVentSeconds > 0) statusBox.innerHTML += `<span class="badge badge-cyan">🕳️ DALAM VENTILASI (${me.inVentSeconds}s)</span>`;
   if (me.camouflagedSeconds > 0) statusBox.innerHTML += `<span class="badge badge-cyan">🦎 TAMPILAN HILANG (${me.camouflagedSeconds}s)</span>`;
-  if (me.role === "Mayor") statusBox.innerHTML += `<span class="badge badge-gold">🎖️ SIMPANAN VOTE (${me.mayorStoredVotes}x)</span>`;
+  if (me.role === "Mayor") statusBox.innerHTML += `<span class="badge badge-gold">🎖️ VOTE EKSTRA (${me.mayorStoredVotes}x)</span>`;
   if (me.role === "Samurai") statusBox.innerHTML += `<span class="badge badge-cyan">⚔️ POINT PARRY (${me.points.parry}/3)</span>`;
   if (me.samuraiParryActive) statusBox.innerHTML += `<span class="badge badge-gold">⚔️ TANGKIS AKTIF</span>`;
   if (me.baiterActiveTonight) statusBox.innerHTML += `<span class="badge badge-gold">🪤 BAIT AKTIF</span>`;
@@ -11922,7 +11921,7 @@ function refreshGameUI() {
           ? `👑 Angkat Kesatria di Siang Hari (${me.charges.kingKnights}/2 Tersisa)`
           : (me.role === "Angel"
             ? "👼 Skill Angel Aktif Setelah Tereliminasi"
-            : (me.role === "Mayor" ? `🎖️ Simpanan Vote Mayor: ${me.mayorStoredVotes}x (Pakai Saat Meeting)` : "🌙 Gunakan Kontrol Peran di Atas / Tunggu")));
+            : (me.role === "Mayor" ? `🎖️ Vote Tambahan Mayor: ${me.mayorStoredVotes}x (Pakai Saat Voting)` : "🌙 Gunakan Kontrol Peran di Atas / Tunggu")));
     } else if (me.role === "Detective") {
       btnAction.disabled = match.lockedAction;
       btnAction.textContent = match.lockedAction ? "✅ Pengawasan Malam Terkunci" : "🕵️ Amati Aktivitas Target Malam Ini";
@@ -12041,10 +12040,6 @@ function updateTargetReadout() {
       el.textContent = "⏭️ Kamu memilih Skip Vote pada ronde ini.";
       return;
     }
-    if (me && me.role === "Mayor" && me.mayorSavingThisMeeting) {
-      el.textContent = `📥 Vote disimpan (total siap pakai: ${me.mayorStoredVotes}x).`;
-      return;
-    }
     if (!canLocalPlayerVoteNow()) {
       el.textContent = "🚫 Kamu sedang tidak dapat melakukan voting.";
       return;
@@ -12072,7 +12067,6 @@ function canLocalPlayerVoteNow() {
   const me = match.players[0];
   if (!me || !me.alive) return false;
   if (match.lockedAction || match.skippedVote) return false;
-  if (me.role === "Mayor" && me.mayorSavingThisMeeting) return false;
   const cannotVote = (me.trappedByBaiterRounds > 0 || me.isFamiliarOfLilith || me.swallowedByPedro || me.possessedByBee || me.isPuppetOfImitator);
   if (cannotVote) return false;
   if (me.controlledByWarlockSec > 0 && me.role !== "Warlock") return false;
@@ -12343,6 +12337,7 @@ function lockInAction() {
   }
 
   if (match.phase === "DAY" && me.role === "Warden") {
+    if (me.wardenSkillLost) return toast("Skill Warden telah hilang karena sebelumnya menghukum warga!");
     if (me.cagedByWardenId !== null || me.skillLockedRounds > 0 || me.trappedByBaiterRounds > 0 || me.swallowedByPedro) {
       return toast("Kamu sedang tidak bisa menggunakan skill!");
     }
@@ -12589,7 +12584,6 @@ function lockInAction() {
     }
     if (match.lockedAction) return toast("Kamu sudah mengirim vote pada ronde ini!");
     if (match.skippedVote) return toast("Kamu sudah memilih Skip Vote pada ronde ini!");
-    if (me.role === "Mayor" && me.mayorSavingThisMeeting) return toast("Kamu sedang menyimpan vote pada meeting ini!");
     if (match.selectedId === null) return toast("Pilih pemain untuk di-voting atau klik Skip Vote!");
     const target = match.players[match.selectedId];
     if (!target || !target.alive || target.possessedByBee || target.inVentSeconds > 0 || target.camouflagedSeconds > 0) return toast("Pilih pemain yang masih hidup!");
@@ -12600,7 +12594,7 @@ function lockInAction() {
     match.lockedAction = true;
     playSfx("lock");
     if (me.role === "Mayor") {
-      postLog(`🗳️ Kamu memberikan <strong>Vote Normal Mayor (1 Suara)</strong> pada <strong>${escapeHtml(getDisplayName(target))}</strong> (Simpanan vote tersisa: <strong>${me.mayorStoredVotes}x</strong>).`, "bubble-vote");
+      postLog(`🗳️ Kamu memberikan <strong>Vote Normal Mayor (1 Suara)</strong> pada <strong>${escapeHtml(getDisplayName(target))}</strong> (Vote tambahan tersisa: <strong>${me.mayorStoredVotes}x</strong>).`, "bubble-vote");
     } else {
       postLog(`🗳️ Kamu mem-voting <strong>${escapeHtml(getDisplayName(target))}</strong>.`, "bubble-vote");
     }
@@ -14397,6 +14391,14 @@ function startDayCycle() {
     p.kaijuCityUsedThisPhase = false;
   });
 
+  const localAmn = match.players[0];
+  if (localAmn && localAmn.alive && localAmn.role === "Amnesiac" && localAmn.amnesiacMarkedId !== null) {
+    const prevTarget = match.players[localAmn.amnesiacMarkedId];
+    if (prevTarget && prevTarget.alive) {
+      postLog(`❓ <strong>[Privat Amnesiac]</strong> Target sebelumnya (<strong>${escapeHtml(prevTarget.name)}</strong>) masih hidup — kamu dapat menandai ulang 1 pemain di siang hari.`, "bubble-info");
+    }
+  }
+
   if (match.shadowCloudActive) {
     match.shadowCloudActive = false;
     document.body.classList.remove("shadow-cloud-active");
@@ -14634,7 +14636,7 @@ function renderVoteSummaryCard(roundNum, voteRecords, topId, topVotes, isTie) {
     rowsHtml += `
       <div class="vote-row-item" style="opacity:0.85;">
         <div class="vote-row-top">
-          <span class="text-muted"><strong>⏭️ Skip / Simpan Vote</strong></span>
+          <span class="text-muted"><strong>⏭️ Skip Vote</strong></span>
           <span class="badge badge-neutral">${skippers.length} Pemain</span>
         </div>
         <div class="vote-voters-list">${skipChips}</div>
@@ -14695,25 +14697,21 @@ function finishVoteCycle() {
 
     if (v.role === "Mayor") {
       if (!v.isBot && v.id === 0) {
-        if (!v.mayorSavingThisMeeting && match.lockedAction && match.targetId !== null) {
+        if (match.lockedAction && match.targetId !== null) {
           chosen = match.players[match.targetId];
         }
       } else if (v.isBot) {
-        if (v.mayorStoredVotes <= 0 && Math.random() < 0.35) {
-          v.mayorSavingThisMeeting = true;
-          v.mayorStoredVotes += 1;
-        } else {
-          let cand = match.players.filter(x => x.alive && x.id !== v.id && !x.isFamiliarOfLilith && !x.possessedByBee && x.inVentSeconds <= 0 && x.camouflagedSeconds <= 0);
-          if (match.judgeDefendants.length > 0) {
-            cand = cand.filter(x => match.judgeDefendants.includes(x.id));
-          }
-          if (cand.length > 0) {
-            const suspectObj = match.suspectedId !== null ? cand.find(c => c.id === match.suspectedId) : null;
-            chosen = (suspectObj && Math.random() < 0.65) ? suspectObj : pickRandom(cand);
-            if (v.mayorStoredVotes > 0 && Math.random() < 0.65) {
-              v.mayorStoredVotes -= 1;
-              v.mayorUsedStoredThisMeeting = true;
-            }
+        let cand = match.players.filter(x => x.alive && x.id !== v.id && !x.isFamiliarOfLilith && !x.possessedByBee && x.inVentSeconds <= 0 && x.camouflagedSeconds <= 0);
+        if (match.judgeDefendants.length > 0) {
+          cand = cand.filter(x => match.judgeDefendants.includes(x.id));
+        }
+        if (cand.length > 0) {
+          const suspectObj = match.suspectedId !== null ? cand.find(c => c.id === match.suspectedId) : null;
+          chosen = (suspectObj && Math.random() < 0.65) ? suspectObj : pickRandom(cand);
+          if (v.mayorStoredVotes > 0 && Math.random() < 0.65) {
+            const spend = Math.min(v.mayorStoredVotes, Math.random() < 0.45 ? 2 : 1);
+            v.mayorStoredVotes -= spend;
+            v.mayorUsedStoredThisMeeting = spend;
           }
         }
       }
@@ -14728,7 +14726,7 @@ function finishVoteCycle() {
         }
       });
       if (chosen && chosen.alive && !chosen.voteImmuneTonight && chosen.camouflagedSeconds <= 0) {
-        let mayorWeight = 1 + (v.isBot && v.mayorUsedStoredThisMeeting ? 1 : 0);
+        let mayorWeight = 1 + (v.isBot && v.mayorUsedStoredThisMeeting ? Number(v.mayorUsedStoredThisMeeting) : 0);
         if (v.isKnightOfKing) mayorWeight += 1;
         if (v.beeExtraVoteActive) mayorWeight += 1;
         voteRecords.push({ voterId: v.id, targetId: chosen.id, weight: mayorWeight });

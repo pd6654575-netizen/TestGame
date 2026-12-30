@@ -5,13 +5,33 @@ import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { matchHistory, playerProfiles, savedMatches } from "@/lib/db/schema";
 import {
+  ALL_ROLE_NAMES,
   ALLOWED_FACTIONS,
   ALLOWED_MODES,
   MAX_EXP,
   computeLevelFromExp,
   computeMatchRewards,
+  normalizeRoleName,
 } from "@/lib/game/catalog";
 import { getOrCreatePlayerState } from "@/lib/game/server-state";
+
+const MATCH_RESULT_COOLDOWN_MS = 15_000;
+const lastSubmitByUser = new Map<string, number>();
+
+function checkSubmitCooldown(userId: string): boolean {
+  const now = Date.now();
+  if (lastSubmitByUser.size > 500) {
+    for (const [k, ts] of lastSubmitByUser) {
+      if (now - ts >= MATCH_RESULT_COOLDOWN_MS) lastSubmitByUser.delete(k);
+    }
+  }
+  const prev = lastSubmitByUser.get(userId);
+  if (prev !== undefined && now - prev < MATCH_RESULT_COOLDOWN_MS) {
+    return false;
+  }
+  lastSubmitByUser.set(userId, now);
+  return true;
+}
 
 const matchResultSchema = z.object({
   mode: z.enum(ALLOWED_MODES),
@@ -29,6 +49,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (!checkSubmitCooldown(session.user.id)) {
+    return NextResponse.json(
+      { error: "Terlalu cepat mengirim hasil pertandingan. Tunggu beberapa detik." },
+      { status: 429 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -41,7 +68,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Data hasil pertandingan tidak valid." }, { status: 400 });
   }
 
-  const { mode, won, role, faction, rounds, playerCount } = parsed.data;
+  const { mode, won, faction, rounds, playerCount } = parsed.data;
+  const role = normalizeRoleName(parsed.data.role);
+  if (role === "RANDOM" || !ALL_ROLE_NAMES.has(role)) {
+    return NextResponse.json({ error: "Nama peran tidak dikenali." }, { status: 400 });
+  }
   const now = new Date();
   const dateStr =
     parsed.data.dateStr ||

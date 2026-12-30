@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { savedMatches } from "@/lib/db/schema";
 
 const MAX_SAVED_MATCH_BYTES = 512 * 1024;
+
+const savedMatchSchema = z
+  .object({
+    mode: z.enum(["CLASSIC", "RANKED", "LATIHAN"]).optional(),
+    round: z.number().int().min(1).max(200),
+    phase: z.enum(["NIGHT", "DAY", "VOTE"]),
+    players: z.array(z.record(z.string(), z.unknown())).min(1).max(25),
+  })
+  .passthrough();
 
 export async function PUT(req: NextRequest) {
   const { data: session } = await auth.getSession();
@@ -23,16 +33,19 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Ukuran save match terlalu besar." }, { status: 413 });
   }
 
-  let payload: unknown;
+  let rawJson: unknown;
   try {
-    payload = JSON.parse(rawText);
+    rawJson = JSON.parse(rawText);
   } catch {
     return NextResponse.json({ error: "JSON tidak valid." }, { status: 400 });
   }
 
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+  const parsed = savedMatchSchema.safeParse(rawJson);
+  if (!parsed.success) {
     return NextResponse.json({ error: "Format save match tidak valid." }, { status: 400 });
   }
+
+  const payload = parsed.data;
 
   await db
     .insert(savedMatches)

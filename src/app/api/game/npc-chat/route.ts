@@ -10,6 +10,11 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(userId: string): boolean {
   const now = Date.now();
+  if (rateLimitMap.size > 200) {
+    for (const [k, v] of rateLimitMap) {
+      if (now >= v.resetAt) rateLimitMap.delete(k);
+    }
+  }
   const entry = rateLimitMap.get(userId);
   if (!entry || now >= entry.resetAt) {
     rateLimitMap.set(userId, { count: 1, resetAt: now + 60_000 });

@@ -8794,7 +8794,7 @@ function transformVictimIntoImitatorPuppet(imitatorActor, victim) {
 }
 
 // ==================== FLASHBANG (5s BUTA + 3s SILENCE SETELAHNYA), DRAGON MASTER, BUNGLON ====================
-function activatePostFlashbangSilence(silenceSeconds = 5) {
+function activatePostFlashbangSilence(silenceSeconds = 3) {
   if (!match || match.ended) return;
 
   match.players.forEach(p => {
@@ -9953,6 +9953,7 @@ function addJudgeDefendant() {
   if (match.selectedId === null) return toast("Pilih pemain hidup di daftar kanan untuk dijadikan terdakwa!");
   const target = match.players[match.selectedId];
   if (!target || !target.alive || target.possessedByBee) return toast("Pilih pemain hidup yang terlihat!");
+  if (target.isFamiliarOfLilith) return toast("Familiar Lilith kebal terhadap voting dan tidak bisa dijadikan terdakwa!");
   if (target.id === me.id) return toast("Judge tidak dapat dijadikan terdakwa!");
   if (match.judgeDefendants.includes(target.id)) return toast("Pemain ini sudah menjadi terdakwa!");
 
@@ -11331,6 +11332,7 @@ function useMayorStoredVoteOnTarget() {
   if (!target || !target.alive || target.possessedByBee || target.inVentSeconds > 0 || target.camouflagedSeconds > 0) {
     return toast("Pilih pemain hidup yang terlihat!");
   }
+  if (target.isFamiliarOfLilith) return toast("Familiar Lilith kebal terhadap voting!");
   if (match.judgeDefendants.length > 0 && !match.judgeDefendants.includes(target.id)) {
     return toast("Judge telah menetapkan terdakwa! Hanya boleh voting terdakwa.");
   }
@@ -11438,7 +11440,7 @@ function refreshGameUI() {
     const isEclipseBlocked = (match.nathanaelEclipseActive && me.faction !== "Killer");
     const isSilenced = (me.silencedSeconds > 0 && me.faction !== "Killer");
     const isBlocked = !isWarlockImmune && (me.cagedByWardenId !== null || me.skillLockedRounds > 0 || me.trappedByBaiterRounds > 0 || me.swallowedByPedro || isEclipseBlocked || isSilenced || me.isPuppetOfImitator || me.controlledByWarlockSec > 0);
-    const passiveNightRoles = ["Warga", "Mayor", "Warden", "King", "Hunter", "Doctor", "Nezha", "Baiter", "Swapper", "Investigator", "Hanami", "Bomber", "Kaiju", "Veteran", "Samurai", "Engineer", "Survivor", "Phantom", "Judge", "Dictator", "Angel"];
+    const passiveNightRoles = ["Warga", "Mayor", "Warden", "King", "Hunter", "Doctor", "Nezha", "Baiter", "Swapper", "Investigator", "Hanami", "Bomber", "Kaiju", "Veteran", "Samurai", "Engineer", "Survivor", "Phantom", "Judge", "Dictator", "Angel", "Amnesiac"];
 
     if (isBlocked) {
       btnAction.disabled = true;
@@ -11671,6 +11673,9 @@ function cancelInlineVote(event) {
 function buildInlineVoteButtonsHtml(p, isVotedThis, isPicked, canVoteNow) {
   if (isVotedThis) {
     return `<div class="player-row-actions"><button type="button" class="btn-emerald btn-inline-vote" disabled>✅ Divote</button></div>`;
+  }
+  if (match.phase === "VOTE" && p.alive && p.isFamiliarOfLilith) {
+    return `<div class="player-row-actions"><span class="badge badge-neutral" style="font-size:0.68rem;">🛡️ Kebal Vote</span></div>`;
   }
   if (match.phase === "VOTE" && p.alive && canVoteNow) {
     if (isPicked) {
@@ -12097,7 +12102,7 @@ function lockInAction() {
         return toast("Pilih pemain lain sebagai target True Law!");
       }
     } else {
-      const corpseRoles = ["Ghoul", "Amnesiac"];
+      const corpseRoles = ["Ghoul"];
       if (corpseRoles.includes(me.role) && match.nightActionMode !== "STOLEN") {
         if (target.alive) return toast(`Peran ${me.role} hanya dapat menargetkan pemain yang sudah gugur!`);
         if (target.cleanedByJanitor) return toast("Mayat ini sudah dibersihkan oleh Janitor dan tidak bisa ditargetkan!");
@@ -12155,6 +12160,7 @@ function lockInAction() {
     if (match.selectedId === null) return toast("Pilih pemain untuk di-voting atau klik Skip Vote!");
     const target = match.players[match.selectedId];
     if (!target || !target.alive || target.possessedByBee || target.inVentSeconds > 0 || target.camouflagedSeconds > 0) return toast("Pilih pemain yang masih hidup!");
+    if (target.isFamiliarOfLilith) return toast("Familiar Lilith kebal terhadap voting!");
     if (match.judgeDefendants.length > 0 && !match.judgeDefendants.includes(target.id)) {
       return toast("Judge telah menetapkan terdakwa! Hanya boleh voting terdakwa.");
     }
@@ -12320,7 +12326,7 @@ function handlePlayerDeath(victimId, reason, killerId = null, attackPower = 1, s
       victim.angelShield = false;
       victim.angelOwnerId = null;
       victim.lawyerShieldOwnerId = null;
-      if (victim.id === 0) triggerShieldBreakVisual();
+      if (victim.id === 0) { if (victim.role === "Survivor" && hasRoleSkinEquipped("Survivor")) triggerSurvivorShieldBreakVisual(); else if (victim.role === "Dragon Master" && hasRoleSkinEquipped("Dragon Master")) triggerDragonShieldBreakVisual(); else triggerShieldBreakVisual(); }
       else triggerVisualEffect("cyan", true);
       playSfx("shield_break");
       postLog(`💥 Serangan ganda menghancurkan perisai <strong>${escapeHtml(victim.name)}</strong>!`, "bubble-alert");
@@ -12341,7 +12347,7 @@ function handlePlayerDeath(victimId, reason, killerId = null, attackPower = 1, s
         victim.lawyerShieldOwnerId = null;
         if (lawyerOwner) awardLawyerShieldBreakPoint(lawyerOwner, victim);
       }
-      if (victim.id === 0) triggerShieldBreakVisual();
+      if (victim.id === 0) { if (victim.role === "Survivor" && hasRoleSkinEquipped("Survivor")) triggerSurvivorShieldBreakVisual(); else if (victim.role === "Dragon Master" && hasRoleSkinEquipped("Dragon Master")) triggerDragonShieldBreakVisual(); else triggerShieldBreakVisual(); }
       else triggerVisualEffect("cyan", false);
       playSfx("shield_break");
       postLog(`🛡️ Perisai milik <strong>${escapeHtml(victim.name)}</strong> pecah menahan serangan!`, "bubble-info");
@@ -13192,10 +13198,8 @@ function finishNightCycle() {
       if (actor.points.ghoulBodies >= 3) {
         endMatchWithWinner("Neutral", `🧟 Ghoul (${actor.name}) berhasil memakan 3 mayat berurutan dan menang sendiri!`, actor.id);
       }
-    } else if (act.role === "Amnesiac" && !target.alive && !target.cleanedByJanitor) {
-      actor.role = target.role;
-      actor.faction = target.faction;
-      if (actor.id === 0) postLog(`❓ <strong>[Amnesiac]</strong> Kamu mengingat kembali peranmu sebagai <strong>${actor.role} (${actor.faction})</strong>!`, "bubble-info");
+    } else if (act.role === "Amnesiac" && target.alive) {
+      actor.amnesiacMarkedId = target.id;
     } else if (act.role === "Kaitou" && actor.charges.kaitou > 0 && target.alive) {
       actor.charges.kaitou -= 1;
       if (target.faction === "Killer") {
@@ -13341,7 +13345,7 @@ function finishNightCycle() {
           triggerDragonClawVisual();
         }
         postLog(`🐉🔥 <strong>SERANGAN NAGA BERHASIL (${currentChancePct}%)!</strong> Serangan kilat <strong>Dragon Master</strong> lebih cepat dari siapa pun dan mengeliminasi <strong>${escapeHtml(target.name)}</strong>! (Peluang menembak direset ke 50%)`, "bubble-alert");
-        handlePlayerDeath(target.id, useDragonSkin ? "cakaran naga Dragon Master" : "serangan kilat Dragon Master", actor.id, 2, useDragonSkin);
+        handlePlayerDeath(target.id, useDragonSkin ? "cakaran naga Dragon Master" : "serangan kilat Dragon Master", actor.id, 1, useDragonSkin);
       } else {
         const nextChancePct = Math.min(100, currentChancePct + 5);
         actor.dragonShootChance = nextChancePct;
@@ -13966,6 +13970,14 @@ function startDayCycle() {
       postLog(`❓ <strong>[Privat Amnesiac]</strong> Target sebelumnya (<strong>${escapeHtml(prevTarget.name)}</strong>) masih hidup — kamu dapat menandai ulang 1 pemain di siang hari.`, "bubble-info");
     }
   }
+  match.players.forEach(amnBot => {
+    if (amnBot.alive && amnBot.isBot && amnBot.role === "Amnesiac") {
+      const candidates = match.players.filter(x => x.alive && x.id !== amnBot.id && !x.possessedByBee);
+      if (candidates.length > 0) {
+        amnBot.amnesiacMarkedId = pickRandom(candidates).id;
+      }
+    }
+  });
 
   if (match.shadowCloudActive) {
     match.shadowCloudActive = false;
@@ -14288,12 +14300,12 @@ function finishVoteCycle() {
       let pushedAny = false;
       Object.entries(extraMap).forEach(([tidStr, cnt]) => {
         const tObj = match.players[parseInt(tidStr, 10)];
-        if (tObj && tObj.alive && !tObj.voteImmuneTonight && tObj.camouflagedSeconds <= 0 && cnt > 0) {
+        if (tObj && tObj.alive && !tObj.voteImmuneTonight && !tObj.isFamiliarOfLilith && tObj.camouflagedSeconds <= 0 && cnt > 0) {
           voteRecords.push({ voterId: v.id, targetId: tObj.id, weight: cnt });
           pushedAny = true;
         }
       });
-      if (chosen && chosen.alive && !chosen.voteImmuneTonight && chosen.camouflagedSeconds <= 0) {
+      if (chosen && chosen.alive && !chosen.voteImmuneTonight && !chosen.isFamiliarOfLilith && chosen.camouflagedSeconds <= 0) {
         let mayorWeight = 1 + (v.isBot && v.mayorUsedStoredThisMeeting ? Number(v.mayorUsedStoredThisMeeting) : 0);
         if (v.isKnightOfKing) mayorWeight += 1;
         if (v.beeExtraVoteActive) mayorWeight += 1;
@@ -14323,7 +14335,7 @@ function finishVoteCycle() {
     if (v.isKnightOfKing) voteWeight += 1;
     if (v.beeExtraVoteActive) voteWeight += 1;
 
-    if (chosen && chosen.alive && !chosen.voteImmuneTonight && chosen.camouflagedSeconds <= 0) {
+    if (chosen && chosen.alive && !chosen.voteImmuneTonight && !chosen.isFamiliarOfLilith && chosen.camouflagedSeconds <= 0) {
       voteRecords.push({ voterId: v.id, targetId: chosen.id, weight: voteWeight });
     } else {
       voteRecords.push({ voterId: v.id, targetId: null, weight: voteWeight });

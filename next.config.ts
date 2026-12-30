@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/game/app": ["./src/server/game-app.html"],
+  },
   async headers() {
     return [
       {

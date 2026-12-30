@@ -1801,27 +1801,165 @@
     filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 42px rgba(248, 250, 252, 0.8));
     animation: dragonGlowShieldPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+  /* Revamp Skin Queen: Empress Rose Queen — Mahkota Permata, Aura Emas, Mawar Orbit & Hujan Kelopak */
   .queen-skin-overlay {
-    background: radial-gradient(circle, rgba(244, 114, 182, 0.36) 0%, rgba(190, 24, 93, 0.24) 55%, rgba(22, 6, 20, 0.84) 100%);
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 46%, rgba(254, 240, 138, 0.34) 0%, rgba(244, 114, 182, 0.32) 26%, rgba(157, 23, 77, 0.42) 56%, rgba(18, 4, 20, 0.88) 100%);
     overflow: hidden;
+    animation: queenOverlayLifecycle 2.9s ease forwards;
+  }
+  .queen-skin-stage {
+    position: relative;
+    width: 340px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  .queen-sunburst {
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(254, 240, 138, 0.22) 0deg 8deg,
+      rgba(244, 114, 182, 0) 8deg 24deg
+    );
+    mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 48%, transparent 72%);
+    animation: queenRaysSpin 6s linear infinite;
+    z-index: 1;
+  }
+  .queen-halo-ring {
+    position: absolute;
+    width: 248px;
+    height: 248px;
+    border-radius: 50%;
+    border: 2px solid rgba(254, 240, 138, 0.65);
+    box-shadow: 0 0 28px rgba(244, 114, 182, 0.6), inset 0 0 24px rgba(254, 240, 138, 0.35);
+    animation: queenHaloPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 1;
   }
   .queen-skin-svg {
     position: relative;
-    z-index: 2;
-    width: 280px;
-    height: 230px;
-    filter: drop-shadow(0 0 30px rgba(244, 114, 182, 0.96)) drop-shadow(0 0 44px rgba(253, 224, 71, 0.72));
-    animation: dragonGlowShieldPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  @keyframes queenRoseOrbit {
-    0% { transform: rotate(0deg) scale(0.86); opacity: 0; }
-    22% { opacity: 1; }
-    82% { opacity: 1; }
-    100% { transform: rotate(36deg) scale(1.1); opacity: 0; }
+    z-index: 3;
+    width: 310px;
+    height: 260px;
+    filter: drop-shadow(0 0 26px rgba(244, 114, 182, 0.88)) drop-shadow(0 0 42px rgba(253, 224, 71, 0.58));
+    animation: queenCrownEntrance 2.8s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
   }
   .queen-roses-ring {
-    transform-origin: 140px 115px;
-    animation: queenRoseOrbit 2.1s ease-in-out forwards;
+    transform-origin: 155px 130px;
+    animation: queenRoseOrbit 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .queen-gem-glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: queenGemSparkle 1.3s ease-in-out infinite;
+  }
+  .queen-petal-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .queen-petal {
+    position: absolute;
+    top: -36px;
+    width: 18px;
+    height: 12px;
+    border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+    background: radial-gradient(circle at 30% 30%, #fecdd3 0%, #f43f5e 60%, #9f1239 100%);
+    box-shadow: 0 0 10px rgba(244, 114, 182, 0.65);
+    opacity: 0;
+    animation: queenPetalFall var(--dur, 2.6s) ease-in var(--delay, 0s) forwards;
+  }
+  .queen-sparkle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #fef08a 45%, rgba(254, 240, 138, 0) 75%);
+    box-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+    opacity: 0;
+    animation: queenStarTwinkle var(--dur, 1.8s) ease-in-out var(--delay, 0s) infinite;
+  }
+  .queen-banner {
+    position: relative;
+    z-index: 4;
+    margin-top: -0.25rem;
+    padding: 0.56rem 1.45rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(56, 12, 42, 0.94), rgba(26, 8, 30, 0.96));
+    border: 1.5px solid rgba(254, 240, 138, 0.78);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.58), 0 0 22px rgba(244, 114, 182, 0.5);
+    color: #fef3c7;
+    font-weight: 900;
+    font-size: 0.88rem;
+    letter-spacing: 0.8px;
+    text-align: center;
+    text-shadow: 0 0 12px rgba(244, 114, 182, 0.8);
+    animation: queenBannerRise 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes queenOverlayLifecycle {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    84% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes queenRaysSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes queenHaloPulse {
+    0% { transform: scale(0.45); opacity: 0; }
+    24% { transform: scale(1.06); opacity: 1; }
+    65% { transform: scale(1); opacity: 0.92; }
+    100% { transform: scale(1.24); opacity: 0; }
+  }
+  @keyframes queenCrownEntrance {
+    0% { transform: translateY(24px) scale(0.68); opacity: 0; }
+    20% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+    32% { transform: translateY(0) scale(1); opacity: 1; }
+    82% { transform: translateY(-4px) scale(1.02); opacity: 1; }
+    100% { transform: translateY(-18px) scale(1.08); opacity: 0; }
+  }
+  @keyframes queenRoseOrbit {
+    0% { transform: rotate(-24deg) scale(0.76); opacity: 0; }
+    22% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { transform: rotate(38deg) scale(1.12); opacity: 0; }
+  }
+  @keyframes queenGemSparkle {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.18); filter: brightness(1.45); }
+  }
+  @keyframes queenBannerRise {
+    0% { transform: translateY(18px) scale(0.92); opacity: 0; }
+    18% { transform: translateY(0) scale(1); opacity: 1; }
+    84% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-8px) scale(0.98); opacity: 0; }
+  }
+  @keyframes queenPetalFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.95; }
+    55% { transform: translate3d(var(--drift, 40px), 55vh, 0) rotate(220deg); opacity: 0.9; }
+    100% { transform: translate3d(calc(var(--drift, 40px) * -0.5), 112vh, 0) rotate(420deg); opacity: 0; }
+  }
+  @keyframes queenStarTwinkle {
+    0%, 100% { transform: scale(0.4); opacity: 0; }
+    50% { transform: scale(1.25); opacity: 1; }
   }
 
 
@@ -2710,45 +2848,129 @@
   <div style="margin-top:0.4rem; background:rgba(28, 18, 8, 0.96); border:1px solid #fde047; padding:0.45rem 1.25rem; border-radius:999px; color:#fef08a; font-weight:900; font-size:0.86rem; letter-spacing:0.5px;">👑⚔️🎺 DEKRIT KESATRIA RAJA — TEROMPET KERAJAAN BERKUMANDANG!</div>
 </div>
 
-<!-- Revamp Skin Queen: Titah Kebal Ratu (Mahkota 5 Puncak Permata Dikelilingi Bunga Mawar) -->
+<!-- Revamp Skin Queen: Empress Rose Queen — Titah Kebal Ratu -->
 <div id="queen-skin-overlay" class="queen-skin-overlay hidden" aria-hidden="true">
-  <svg class="queen-skin-svg" viewBox="0 0 280 230">
-    <defs>
-      <linearGradient id="queenCrownGold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fef08a"></stop>
-        <stop offset="50%" stop-color="#ec4899"></stop>
-        <stop offset="100%" stop-color="#831843"></stop>
-      </linearGradient>
-    </defs>
-    <!-- Lingkaran Bunga Mawar Mengelilingi Mahkota -->
-    <g class="queen-roses-ring">
-      <text x="128" y="34" font-size="24">🌹</text>
-      <text x="206" y="64" font-size="24">🌹</text>
-      <text x="228" y="132" font-size="24">🌹</text>
-      <text x="196" y="196" font-size="24">🌹</text>
-      <text x="126" y="216" font-size="24">🌹</text>
-      <text x="58" y="192" font-size="24">🌹</text>
-      <text x="28" y="132" font-size="24">🌹</text>
-      <text x="54" y="64" font-size="24">🌹</text>
-    </g>
-    <!-- Mahkota 5 Puncak Permata (Sesuai Referensi Gambar) -->
-    <g>
-      <path d="M58,154 Q140,174 222,154 L240,86 Q204,116 184,72 Q166,112 140,50 Q114,112 96,72 Q76,116 40,86 Z" fill="url(#queenCrownGold)" stroke="#fff1f2" stroke-width="3.5" stroke-linejoin="round"></path>
-      <!-- Bola di Ujung 5 Puncak Mahkota -->
-      <circle cx="40" cy="84" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"></circle>
-      <circle cx="96" cy="70" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"></circle>
-      <circle cx="140" cy="48" r="8" fill="#fef08a" stroke="#ffffff" stroke-width="2"></circle>
-      <circle cx="184" cy="70" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"></circle>
-      <circle cx="240" cy="84" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"></circle>
-      <!-- Permata Wajik Tengah & Pita Bawah -->
-      <polygon points="140,94 149,112 140,130 131,112" fill="#e0f2fe" stroke="#ffffff" stroke-width="2"></polygon>
-      <path d="M62,148 Q140,166 218,148" fill="none" stroke="#fef08a" stroke-width="3.5"></path>
-      <polygon points="140,152 146,161 140,170 134,161" fill="#f8fafc"></polygon>
-      <polygon points="98,147 103,155 98,162 93,155" fill="#f8fafc"></polygon>
-      <polygon points="182,147 187,155 182,162 177,155" fill="#f8fafc"></polygon>
-    </g>
-  </svg>
-  <div style="position:relative; z-index:2; margin-top:0.4rem; background:rgba(36, 10, 34, 0.96); border:1px solid #f472b6; padding:0.45rem 1.25rem; border-radius:999px; color:#fbcfe8; font-weight:900; font-size:0.86rem; letter-spacing:0.5px;">👸🌹💎 TITAH KEBAL RATU — HAK KEBAL VOTING DIBERIKAN!</div>
+  <div id="queen-petal-layer" class="queen-petal-layer"></div>
+  <div class="queen-skin-stage">
+    <div class="queen-sunburst"></div>
+    <div class="queen-halo-ring"></div>
+    <svg class="queen-skin-svg" viewBox="0 0 310 260">
+      <defs>
+        <linearGradient id="queenCrownGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fffbeb"></stop>
+          <stop offset="28%" stop-color="#fde047"></stop>
+          <stop offset="62%" stop-color="#f472b6"></stop>
+          <stop offset="100%" stop-color="#9d174d"></stop>
+        </linearGradient>
+        <linearGradient id="queenCrownBand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef08a"></stop>
+          <stop offset="50%" stop-color="#d97706"></stop>
+          <stop offset="100%" stop-color="#78350f"></stop>
+        </linearGradient>
+        <linearGradient id="queenRubyGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fecdd3"></stop>
+          <stop offset="45%" stop-color="#f43f5e"></stop>
+          <stop offset="100%" stop-color="#881337"></stop>
+        </linearGradient>
+        <linearGradient id="queenDiamondGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"></stop>
+          <stop offset="45%" stop-color="#bae6fd"></stop>
+          <stop offset="100%" stop-color="#38bdf8"></stop>
+        </linearGradient>
+      </defs>
+      <g class="queen-roses-ring">
+      <g transform="translate(155,22) rotate(0) scale(1.05)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(235,56) rotate(38) scale(0.98)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(270,132) rotate(84) scale(1.02)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(236,206) rotate(132) scale(0.98)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(155,238) rotate(180) scale(1.05)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(74,206) rotate(-132) scale(0.98)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(40,132) rotate(-84) scale(1.02)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      <g transform="translate(75,56) rotate(-38) scale(0.98)">
+        <ellipse cx="-11" cy="7" rx="8" ry="4" transform="rotate(-28 -11 7)" fill="#15803d" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <ellipse cx="11" cy="7" rx="8" ry="4" transform="rotate(28 11 7)" fill="#166534" stroke="#86efac" stroke-width="0.9"></ellipse>
+        <circle cx="0" cy="0" r="10.5" fill="#9f1239" stroke="#fda4af" stroke-width="1"></circle>
+        <path d="M-7,-2 Q-6,-8 0,-7 Q7,-8 8,-1 Q7,6 0,7 Q-8,6 -7,-2 Z" fill="#e11d48"></path>
+        <path d="M-4.5,-1 Q-3,-5 0.5,-4.5 Q4.5,-4.5 4.5,0 Q3,4 0,4 Q-4,3.5 -4.5,-1 Z" fill="#fb7185"></path>
+        <circle cx="0" cy="-0.3" r="2.3" fill="#ffe4e6"></circle>
+      </g>
+      </g>
+      <g>
+        <!-- Bayangan velvet dalam mahkota -->
+        <path d="M84,160 Q155,144 226,160 L214,116 Q180,104 155,96 Q130,104 96,116 Z" fill="#500724" opacity="0.78"></path>
+        <!-- Mahkota 5 puncak metalik rose-gold -->
+        <path d="M74,162 Q155,184 236,162 L254,96 Q218,126 198,80 Q180,122 155,58 Q130,122 112,80 Q92,126 56,96 Z" fill="url(#queenCrownGold)" stroke="#fff7ed" stroke-width="3.2" stroke-linejoin="round"></path>
+        <!-- Pita mahkota emas -->
+        <path d="M78,154 Q155,175 232,154 L229,168 Q155,188 81,168 Z" fill="url(#queenCrownBand)" stroke="#fef08a" stroke-width="1.6"></path>
+        <!-- Mutiara & permata di 5 puncak -->
+        <circle cx="56" cy="94" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.8"></circle>
+        <circle cx="112" cy="78" r="7" fill="#fbcfe8" stroke="#ffffff" stroke-width="1.8"></circle>
+        <circle cx="155" cy="54" r="9.5" fill="#fffbeb" stroke="#fde047" stroke-width="2.2"></circle>
+        <circle cx="198" cy="78" r="7" fill="#fbcfe8" stroke="#ffffff" stroke-width="1.8"></circle>
+        <circle cx="254" cy="94" r="6.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.8"></circle>
+        <!-- Permata tengah berlian & ruby samping -->
+        <polygon class="queen-gem-glint" points="155,98 167,120 155,142 143,120" fill="url(#queenDiamondGrad)" stroke="#ffffff" stroke-width="2.2"></polygon>
+        <polygon class="queen-gem-glint" points="116,118 124,132 116,146 108,132" fill="url(#queenRubyGrad)" stroke="#fff1f2" stroke-width="1.6"></polygon>
+        <polygon class="queen-gem-glint" points="194,118 202,132 194,146 186,132" fill="url(#queenRubyGrad)" stroke="#fff1f2" stroke-width="1.6"></polygon>
+        <!-- Permata kecil di pita bawah -->
+        <circle cx="155" cy="171" r="5" fill="#ffffff" stroke="#fde047" stroke-width="1.2"></circle>
+        <circle cx="122" cy="168" r="4" fill="#fb7185" stroke="#fff1f2" stroke-width="1"></circle>
+        <circle cx="188" cy="168" r="4" fill="#fb7185" stroke="#fff1f2" stroke-width="1"></circle>
+        <circle cx="95" cy="162" r="3.4" fill="#bae6fd" stroke="#ffffff" stroke-width="1"></circle>
+        <circle cx="215" cy="162" r="3.4" fill="#bae6fd" stroke="#ffffff" stroke-width="1"></circle>
+      </g>
+    </svg>
+  </div>
+  <div id="queen-skin-banner" class="queen-banner">👸🌹💎 TITAH KEBAL RATU — HAK KEBAL VOTING DIBERIKAN!</div>
 </div>
 
 <div id="nathanael-blood-screen" class="nathanael-blood-screen" aria-hidden="true"></div>
@@ -3565,7 +3787,7 @@
           <strong>👁️ Julius</strong>
           <span class="badge badge-killer">Fraksi: Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mendapatkan kemampuan mereka 1x pakai skill dari pemain yang dibunuh Julius, skill digunakan tergantung situasi pada fase (malam/siang) dan tidak aktif jika tidak sesuai fase tersebut.</p>
+        <p class="text-muted" style="font-size:0.82rem; line-height:1.45;">Membunuh 1 pemain setiap malam sekaligus mendapatkan 1x pakai skill dari pemain yang dibunuh Julius (aktif sesuai fase: Malam/Siang/Voting/Kapan Saja). Skill yang tidak dapat dipakai Julius: Warga, Mayor, Jester, Phantom, Angel, Investigator, Dementor, Executioner, Oyen, Lawyer, Kaitou, Cupid, Bee, Lilith, Imitator, Necromancer, Hypnotist, Kaiju, Agent, Gambler, dan Julius.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -4322,6 +4544,28 @@
         </div>
         <textarea id="cfg-json-io" class="data-json-area" placeholder="Klik &quot;Tampilkan &amp; Salin Preset&quot; untuk melihat preset JSON (beserta Exp &amp; Gold pemain), atau tempel JSON preset di sini lalu klik &quot;Impor Preset dari Teks&quot;..."></textarea>
       </div>
+      <div id="settings-app-download-box" class="data-transfer-box" style="margin-top:1.1rem; border-color:rgba(224,179,65,0.45);">
+        <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
+          <strong class="text-gold" style="font-size:0.9rem;">📲 Unduh Aplikasi — Who's Killer</strong>
+          <span id="app-install-status-badge" class="badge badge-cyan">APLIKASI (PWA)</span>
+        </div>
+        <p class="text-muted" style="font-size:0.78rem; line-height:1.5; margin-bottom:0.65rem;">
+          Pasang <strong>Who's Killer</strong> langsung di HP atau komputer sebagai aplikasi mandiri dengan ikon khusus — cepat dibuka tanpa mengetik alamat web.
+        </p>
+        <div class="flex gap-1 flex-wrap items-center">
+          <button type="button" id="btn-download-app" class="btn-gold" style="padding:0.5rem 1rem; font-size:0.84rem;" onclick="triggerAppInstall()">
+            📲 Unduh Aplikasi Who's Killer
+          </button>
+          <button type="button" class="btn-outline" style="padding:0.5rem 0.85rem; font-size:0.8rem;" onclick="toggleAppInstallGuide()">
+            ❓ Cara Pasang Manual
+          </button>
+        </div>
+        <div id="app-install-manual-guide" class="hidden" style="margin-top:0.7rem; padding:0.65rem 0.8rem; border-radius:10px; background:rgba(11,13,19,0.72); border:1px solid rgba(148,163,184,0.22); font-size:0.77rem; line-height:1.55; color:#cbd5e1;">
+          <div>• <strong>Android:</strong> Buka menu browser (<strong>⋮</strong>) → pilih <strong>Install app / Tambahkan ke layar utama</strong> → nama aplikasi: <strong>Who's Killer</strong>.</div>
+          <div>• <strong>Windows / Mac (Desktop):</strong> Klik ikon <strong>Install (⊕)</strong> di bilah alamat browser atau menu browser → pilih <strong>Install Who's Killer</strong>.</div>
+          <div>• <strong>iPhone / iPad (Safari):</strong> Tekan tombol <strong>Bagikan (Share)</strong> → pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -4748,7 +4992,7 @@
           <strong>👁️ Julius</strong>
           <span class="badge badge-killer">Killer</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mendapatkan kemampuan mereka 1x pakai skill dari pemain yang dibunuh Julius, skill digunakan tergantung situasi pada fase (malam/siang) dan tidak aktif jika tidak sesuai fase tersebut.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Membunuh 1 pemain setiap malam sekaligus mendapatkan 1x pakai skill dari pemain yang dibunuh Julius (aktif sesuai fase: Malam/Siang/Voting/Kapan Saja). Skill yang tidak dapat dipakai Julius: Warga, Mayor, Jester, Phantom, Angel, Investigator, Dementor, Executioner, Oyen, Lawyer, Kaitou, Cupid, Bee, Lilith, Imitator, Necromancer, Hypnotist, Kaiju, Agent, Gambler, dan Julius.</p>
       </div>
     
       <div class="role-card killer-border">
@@ -5105,7 +5349,8 @@ const ROLE_DEFS = {
   Keichiro: { name: "Keichiro", faction: "Killer", icon: "🎯", skill: "Dapat membunuh 1 pemain setiap malam ATAU menebak 1 peran pemain (dari daftar peran yang ada di match) dengan peluang 75% selamat jika salah menebak; tebakan benar target tereliminasi, jika salah Keichiro tereliminasi." },
   Starzi: { name: "Starzi", faction: "Killer", icon: "⭐", skill: "Membunuh 1 pemain setiap malam dan menghentikan diskusi dan voting secara paksa serta mengetahui 1 peran pemain secara acak. Skill aktif di siang hari (3x pakai; pemakaian ke-3 mengungkap identitas Starzi)." },
   Lilith: { name: "Lilith", faction: "Killer", icon: "🦇", skill: "Membunuh 1 pemain setiap malam ATAU merekrut 1 pemain (hanya 1x rekrut) menjadi Familiar Lilith (membunuh tiap malam peluang berhasil 10% dan ada kemungkinan gagal, mati bersama Lilith, tidak bisa voting tapi kebal voting dan terlihat semua pemain)." },
-  Julius: { name: "Julius", faction: "Killer", icon: "👁️", skill: "Membunuh 1 pemain setiap malam sekaligus mendapatkan kemampuan mereka 1x pakai skill dari pemain yang dibunuh Julius, skill digunakan tergantung situasi pada fase (malam/siang) dan tidak aktif jika tidak sesuai fase tersebut." },
+  Julius: { name: "Julius", faction: "Killer", icon: "👁️", skill: "Membunuh 1 pemain setiap malam sekaligus mendapatkan 1x pakai skill dari pemain yang dibunuh Julius (aktif sesuai fase: Malam/Siang/Voting/Kapan Saja). Skill yang tidak dapat dipakai Julius: Warga, Mayor, Jester, Phantom, Angel, Investigator, Dementor, Executioner, Oyen, Lawyer, Kaitou, Cupid, Bee, Lilith, Imitator, Necromancer, Hypnotist, Kaiju, Agent, Gambler, dan Julius." },
+
   Oyen: { name: "Oyen", faction: "Killer", icon: "🐈", skill: "Membunuh 1 pemain setiap malam dengan target peran acak dan berganti setiap target mati (hanya mengetahui peran target). Jika membunuh peran target dengan benar, mendapatkan peluang 45% membunuh 2 pemain berurutan dengan waktu 20 detik tambahan; jika salah membunuh target, peluang berkurang 5% hingga batas maksimal 10% dan tidak dapat berkurang lagi." },
   Warlock: { name: "Warlock", faction: "Killer", icon: "🔮", skill: "Dapat menggunakan skill dalam kondisi apapun: membunuh 1 pemain setiap malam ATAU menandai 1 pemain di malam hari lalu kendalikan 1 pemain kapan saja selama 15 detik, pemain dikendalikan tidak dapat menggunakan skill atau chat. Saat Warlock mengendalikan 1 pemain untuk membunuh 1 pemain lain atau menggunakan skill pemain dikendalikan tapi tidak semua skill bisa digunakan pada siang atau malam hari dan hanya bisa digunakan tergantung situasi." },
   Ninja: { name: "Ninja", faction: "Killer", icon: "🥷", skill: "Membunuh 1 pemain dengan 3x serangan sekaligus sehingga menghancurkan perisai." },
@@ -6159,16 +6404,54 @@ function triggerKingSkinVisual() {
   kingSkinTimeoutId = setTimeout(() => el.classList.add("hidden"), 2100);
 }
 
-function triggerQueenSkinVisual() {
+function triggerQueenSkinVisual(targetName = "") {
   const el = document.getElementById("queen-skin-overlay");
   if (!el) return;
+  const petalLayer = document.getElementById("queen-petal-layer");
+  const banner = document.getElementById("queen-skin-banner");
+
+  if (banner) {
+    banner.textContent = targetName
+      ? `👸🌹💎 TITAH KEBAL RATU — ${targetName.toUpperCase()} KEBAL VOTING!`
+      : "👸🌹💎 TITAH KEBAL RATU — HAK KEBAL VOTING DIBERIKAN!";
+  }
+
+  if (petalLayer) {
+    petalLayer.innerHTML = "";
+    for (let i = 0; i < 20; i++) {
+      const petal = document.createElement("span");
+      petal.className = "queen-petal";
+      petal.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+      petal.style.setProperty("--dur", `${(2.0 + Math.random() * 1.1).toFixed(2)}s`);
+      petal.style.setProperty("--delay", `${(Math.random() * 0.65).toFixed(2)}s`);
+      petal.style.setProperty("--drift", `${((Math.random() - 0.5) * 140).toFixed(0)}px`);
+      petal.style.transform = `scale(${(0.75 + Math.random() * 0.7).toFixed(2)})`;
+      petalLayer.appendChild(petal);
+    }
+    for (let i = 0; i < 14; i++) {
+      const spark = document.createElement("span");
+      spark.className = "queen-sparkle";
+      spark.style.left = `${(12 + Math.random() * 76).toFixed(1)}%`;
+      spark.style.top = `${(12 + Math.random() * 72).toFixed(1)}%`;
+      spark.style.setProperty("--dur", `${(1.1 + Math.random() * 1.0).toFixed(2)}s`);
+      spark.style.setProperty("--delay", `${(Math.random() * 0.8).toFixed(2)}s`);
+      const sparkleSize = 7 + Math.random() * 9;
+      spark.style.width = `${sparkleSize.toFixed(0)}px`;
+      spark.style.height = `${sparkleSize.toFixed(0)}px`;
+      petalLayer.appendChild(spark);
+    }
+  }
+
   clearTimeout(queenSkinTimeoutId);
   el.classList.add("hidden");
   void el.offsetWidth;
   el.classList.remove("hidden");
-  triggerVisualEffect("purple", false);
+  triggerVisualEffect("gold", false);
   playSfx("queen_elegant");
-  queenSkinTimeoutId = setTimeout(() => el.classList.add("hidden"), 2100);
+  queenSkinTimeoutId = setTimeout(() => {
+    el.classList.add("hidden");
+    if (petalLayer) petalLayer.innerHTML = "";
+  }, 2900);
 }
 
 function triggerDragonCoinVisual(isHead = true) {
@@ -6560,10 +6843,14 @@ function playSfx(effectName) {
     playTone(ctx, { freq: 783.99, endFreq: 783.99, type: "sawtooth", duration: 0.62, delay: 0.50, gainPeak: 0.12 });
     playTone(ctx, { freq: 523.25, endFreq: 523.25, type: "triangle", duration: 0.62, delay: 0.50, gainPeak: 0.08 });
   } else if (effectName === "queen_elegant") {
-    playTone(ctx, { freq: 523.25, endFreq: 659.25, type: "sine", duration: 0.28, delay: 0.00, gainPeak: 0.08 });
-    playTone(ctx, { freq: 659.25, endFreq: 783.99, type: "sine", duration: 0.30, delay: 0.14, gainPeak: 0.085 });
-    playTone(ctx, { freq: 987.77, endFreq: 1318.51, type: "triangle", duration: 0.45, delay: 0.28, gainPeak: 0.075 });
-    playTone(ctx, { freq: 1567.98, endFreq: 1975.53, type: "sine", duration: 0.55, delay: 0.42, gainPeak: 0.06 });
+    // Royal harp arpeggio + crystalline bell chime
+    playTone(ctx, { freq: 523.25, endFreq: 523.25, type: "sine", duration: 0.45, delay: 0.00, gainPeak: 0.075 });
+    playTone(ctx, { freq: 659.25, endFreq: 659.25, type: "sine", duration: 0.48, delay: 0.09, gainPeak: 0.075 });
+    playTone(ctx, { freq: 783.99, endFreq: 783.99, type: "triangle", duration: 0.52, delay: 0.18, gainPeak: 0.07 });
+    playTone(ctx, { freq: 987.77, endFreq: 987.77, type: "sine", duration: 0.55, delay: 0.27, gainPeak: 0.068 });
+    playTone(ctx, { freq: 1174.66, endFreq: 1174.66, type: "sine", duration: 0.62, delay: 0.36, gainPeak: 0.065 });
+    playTone(ctx, { freq: 1567.98, endFreq: 1567.98, type: "triangle", duration: 0.85, delay: 0.45, gainPeak: 0.07 });
+    playTone(ctx, { freq: 2093.00, endFreq: 2093.00, type: "sine", duration: 0.90, delay: 0.48, gainPeak: 0.045 });
   } else if (effectName === "end") {
     playTone(ctx, { freq: 523.25, endFreq: 783.99, type: "triangle", duration: 0.28, gainPeak: 0.08 });
   }
@@ -9112,6 +9399,17 @@ function selectLawyerShieldTarget(targetId) {
   playSfx("click");
 }
 
+const JULIUS_UNUSABLE_ROLES = [
+  "Warga", "Mayor", "Jester", "Phantom", "Angel", "Investigator",
+  "Dementor", "Executioner", "Oyen", "Lawyer", "Kaitou", "Cupid",
+  "Bee", "Lilith", "Imitator", "Necromancer", "Hypnotist", "Kaiju",
+  "Agent", "Gambler", "Julius"
+];
+
+function isJuliusSkillUsable(roleName) {
+  return Boolean(roleName && ROLE_DEFS[roleName] && !JULIUS_UNUSABLE_ROLES.includes(roleName));
+}
+
 function useStolenSkillAnytime(forceSelf = false) {
   const me = match.players[0];
   if (!me || !me.alive) return toast("Kamu sudah gugur!");
@@ -9123,8 +9421,14 @@ function useStolenSkillAnytime(forceSelf = false) {
   }
 
   const stolen = me.stolenSkill;
+  if (me.role === "Julius" && !isJuliusSkillUsable(stolen)) {
+    me.stolenSkill = null;
+    refreshGameUI();
+    return toast(`Skill ${stolen} tidak dapat dipakai oleh Julius.`);
+  }
+
   const requiredPhase = getStolenSkillRequiredPhase(stolen);
-  if (requiredPhase && match.phase !== requiredPhase) {
+  if (requiredPhase !== "ANY" && match.phase !== requiredPhase) {
     const label = requiredPhase === "DAY" ? "Siang (Diskusi)" : (requiredPhase === "VOTE" ? "Voting" : "Malam");
     return toast(`Skill curian ${stolen} hanya aktif pada Fase ${label}!`);
   }
@@ -9165,18 +9469,78 @@ function useStolenSkillAnytime(forceSelf = false) {
     return;
   }
 
-  if (stolen === "Hanami") {
-    if (match.lastNightDeaths.length === 0) return toast("Tidak ada kematian semalam untuk diulang!");
-    me.stolenSkill = null;
-    match.lastNightDeaths.forEach(pid => {
-      const p = match.players[pid];
-      if (p && !p.cleanedByJanitor) p.alive = true;
+  if (stolen === "Judge") {
+    const aliveCandidates = match.players.filter(p => p.alive && p.id !== me.id && !p.possessedByBee && !p.isFamiliarOfLilith);
+    if (aliveCandidates.length < 2) return toast("Tidak cukup pemain hidup untuk dijadikan 2 terdakwa!");
+    const opts = aliveCandidates.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+    const extraHtml = `
+      <select id="stolen-judge-1" style="padding:0.35rem 0.6rem;">${opts}</select>
+      <span style="align-self:center; font-weight:700;">&amp;</span>
+      <select id="stolen-judge-2" style="padding:0.35rem 0.6rem;">${opts}</select>
+    `;
+    startUrgentPrompt({
+      type: "STOLEN_JUDGE",
+      badge: `SKILL CURIAN JUDGE (${me.role})`,
+      title: "⚖️ Tetapkan 2 Terdakwa",
+      desc: "Pilih 2 pemain berbeda sebagai terdakwa. Skip Vote akan dikunci!",
+      seconds: 15,
+      canSkip: true,
+      extraHtml,
+      requireTargetSelection: false,
+      onExecute: () => {
+        const id1 = parseInt(document.getElementById("stolen-judge-1").value, 10);
+        const id2 = parseInt(document.getElementById("stolen-judge-2").value, 10);
+        if (id1 === id2) {
+          toast("Pilih 2 terdakwa yang berbeda!");
+          return false;
+        }
+        me.stolenSkill = null;
+        match.judgeDefendants = [id1, id2];
+        postLog(`✨⚖️ <strong>[Skill Curian Judge]</strong> 2 Terdakwa ditetapkan: <strong>${escapeHtml(match.players[id1].name)}</strong> dan <strong>${escapeHtml(match.players[id2].name)}</strong>! Skip Vote dikunci.`, "bubble-alert");
+        refreshGameUI();
+        return true;
+      },
+      onTimeout: () => {}
     });
-    match.lastNightDeaths = [];
+    return;
+  }
+
+  if (stolen === "Hanami") {
+    me.stolenSkill = null;
+    match.secondsLeft = Math.max(0, (match.secondsLeft || 0) + 20);
+    syncClockVisuals();
     triggerVisualEffect("cyan", false);
     playSfx("phase");
-    postLog(`✨🌸 <strong>[Skill Curian Hanami]</strong> Waktu kejadian semalam diputar balik dan korban kembali hidup!`, "bubble-vote");
+    postLog(`✨🌸⏪ <strong>[Skill Curian Hanami]</strong> Waktu fase dimundurkan <strong>+20 detik</strong>! (Sisa waktu: <strong>${match.secondsLeft}s</strong>)`, "bubble-vote");
     refreshGameUI();
+    persistActiveMatchState();
+    return;
+  }
+
+  if (stolen === "Starzi") {
+    me.stolenSkill = null;
+    const pool = match.players.filter(p => p.alive && p.id !== me.id && !p.possessedByBee);
+    if (pool.length > 0) {
+      const pick = pickRandom(pool);
+      postLog(`✨⭐ <strong>[Skill Curian Starzi]</strong> Kamu mengintip peran acak: <strong>${escapeHtml(pick.name)}</strong> adalah <strong>${pick.role} (${pick.faction})</strong>!`, "bubble-info");
+    }
+    triggerVisualEffect("gold", true);
+    playSfx("phase");
+    refreshGameUI();
+    persistActiveMatchState();
+    return;
+  }
+
+  if (stolen === "Nathanael") {
+    me.stolenSkill = null;
+    match.nathanaelEclipseActive = true;
+    document.body.classList.add("nathanael-eclipse");
+    document.getElementById("anon-mode-chip")?.classList.remove("hidden");
+    triggerVisualEffect("purple", true);
+    playSfx("eclipse");
+    postLog(`✨🌑 <strong>[Skill Curian Nathanael]</strong> Gerhana aktif! Identitas disamarkan menjadi <strong>Anonim</strong> dan skill non-Killer terkunci hingga malam berakhir!`, "bubble-alert");
+    refreshGameUI();
+    persistActiveMatchState();
     return;
   }
 
@@ -9263,12 +9627,34 @@ function useStolenSkillAnytime(forceSelf = false) {
     target.swallowedByPedro = false;
     target.swallowedByPedroId = null;
     triggerVisualEffect("cyan", false);
-    postLog(`✨💉 <strong>[Skill Curian Doctor]</strong> <strong>${escapeHtml(target.name)}</strong> dihidupkan kembali ke arena!`, "bubble-vote");
+    if (target.id === 0) {
+      postLog(`✨💉 <strong>[Privat]</strong> Kamu dihidupkan kembali menggunakan skill curian Doctor!`, "bubble-vote");
+    } else {
+      toast(`💉 Berhasil menghidupkan ${target.name}! (Notifikasi hanya terlihat oleh pemain yang dihidupkan)`);
+    }
+  } else if (stolen === "Detective") {
+    postLog(`✨🕵️ <strong>[Skill Curian Detective]</strong> Hasil pemeriksaan mayat <strong>${escapeHtml(target.name)}</strong>: berperan <strong>${ROLE_DEFS[target.role]?.icon || ""} ${target.role} (${target.faction})</strong>.`, "bubble-info");
+  } else if (stolen === "Ghoul") {
+    const gotShield = Math.random() < 0.15;
+    if (gotShield) me.shield += 1;
+    postLog(`✨🧟 <strong>[Skill Curian Ghoul]</strong> Kamu memakan mayat <strong>${escapeHtml(target.name)}</strong>${gotShield ? ' dan berhasil mendapat <strong>+1 Perisai 1x serang</strong> (15%)!' : '.'}`, "bubble-info");
   } else if (stolen === "Janitor") {
     target.cleanedByJanitor = true;
     postLog(`✨🧹 <strong>[Skill Curian Janitor]</strong> Mayat berhasil dibersihkan hingga identitasnya hilang!`, "bubble-info");
+  } else if (stolen === "Dictator") {
+    match.dictatorTargetId = target.id;
+    me.shield += 1;
+    triggerVisualEffect("crimson", true);
+    postLog(`✨🏛️ <strong>[Skill Curian Dictator]</strong> Kamu memaksa eksekusi hasil voting ke <strong>${escapeHtml(target.name)}</strong>!`, "bubble-alert");
+  } else if (stolen === "Bomber") {
+    target.bombed = true;
+    postLog(`✨💣 <strong>[Skill Curian Bomber]</strong> Bom berhasil dipasang pada <strong>${escapeHtml(target.name)}</strong>!`, "bubble-alert");
+  } else if (stolen === "Amnesiac") {
+    me.amnesiacMarkedId = target.id;
+    postLog(`✨❓ <strong>[Skill Curian Amnesiac]</strong> Kamu menandai <strong>${escapeHtml(target.name)}</strong>!`, "bubble-info");
   } else if (stolen === "Queen") {
     target.voteImmuneTonight = true;
+    if (hasRoleSkinEquipped("Queen")) triggerQueenSkinVisual(target.name);
     postLog(`✨👸 <strong>[Skill Curian Queen]</strong> Hak kebal voting diberikan kepada <strong>${escapeHtml(target.name)}</strong>!`, "bubble-info");
   } else if (stolen === "King") {
     target.isKnightOfKing = true;
@@ -9294,8 +9680,6 @@ function useStolenSkillAnytime(forceSelf = false) {
   } else if (stolen === "Ninja") {
     postLog(`✨🥷 <strong>[Skill Curian Ninja]</strong> Tebasan 3x serangan dilancarkan ke <strong>${escapeHtml(target.name)}</strong>!`, "bubble-alert");
     handlePlayerDeath(target.id, `tebasan 3x skill curian ${me.role}`, me.id, 3);
-  } else if (stolen === "Warga" || stolen === "Mayor") {
-    postLog(`✨🎖️ <strong>[Skill Curian ${stolen}]</strong> Tidak memiliki skill malam.`, "bubble-sys");
   } else {
     postLog(`✨⚔️ <strong>[Skill Curian ${stolen}]</strong> <strong>${escapeHtml(me.name)}</strong> mengeksekusi kemampuan <strong>${stolen}</strong> ke <strong>${escapeHtml(target.name)}</strong>!`, "bubble-alert");
     handlePlayerDeath(target.id, `skill curian ${stolen} oleh ${me.role}`, me.id, 1);
@@ -9303,6 +9687,7 @@ function useStolenSkillAnytime(forceSelf = false) {
 
   checkEndConditions();
   refreshGameUI();
+  persistActiveMatchState();
 }
 
 function clearAllPlayerEffectsAlchemist(target) {
@@ -9328,8 +9713,10 @@ function clearAllPlayerEffectsAlchemist(target) {
 }
 
 function getStolenSkillRequiredPhase(roleName) {
-  const dayRoles = ["King", "Warden", "Arsonist", "Agent", "Bomber", "Starzi", "Nathanael", "Hanami", "Detective", "Doctor", "Engineer", "Amnesiac"];
-  const voteRoles = ["Swapper", "Judge", "Dictator", "Mayor"];
+  const anyPhaseRoles = ["Hanami", "Corruptor", "Flashbang", "Bunglon", "Engineer"];
+  const dayRoles = ["King", "Warden", "Arsonist", "Bomber", "Starzi", "Detective", "Doctor", "Amnesiac"];
+  const voteRoles = ["Swapper", "Judge", "Dictator"];
+  if (anyPhaseRoles.includes(roleName)) return "ANY";
   if (dayRoles.includes(roleName)) return "DAY";
   if (voteRoles.includes(roleName)) return "VOTE";
   return "NIGHT";
@@ -9341,21 +9728,25 @@ function renderStolenSkillAnytimeBox(me) {
   const selfTargetable = ["Queen", "Guardian", "Alchemist", "Witch"];
   const canSelf = selfTargetable.includes(stolen);
   const reqPhase = getStolenSkillRequiredPhase(stolen);
-  const phaseLabel = reqPhase === "DAY" ? "SIANG" : (reqPhase === "VOTE" ? "VOTING" : "MALAM");
-  const isPhaseMatch = (match.phase === reqPhase);
+  const phaseLabel = reqPhase === "ANY" ? "KAPAN SAJA" : (reqPhase === "DAY" ? "SIANG" : (reqPhase === "VOTE" ? "VOTING" : "MALAM"));
+  const isPhaseMatch = (reqPhase === "ANY" || match.phase === reqPhase);
+  const noTargetRoles = ["Hanami", "Corruptor", "Flashbang", "Bunglon", "Engineer", "Shadow", "Samurai", "Veteran", "Survivor", "Baiter", "Swapper", "Judge", "Starzi", "Nathanael"];
+  const btnLabel = isPhaseMatch
+    ? (noTargetRoles.includes(stolen) ? `✨ Aktifkan ${stolen}` : "✨ Pakai ke Target")
+    : `🔒 Tunggu Fase ${phaseLabel}`;
 
   return `
     <div class="stolen-box">
       <div class="flex justify-between items-center" style="margin-bottom:0.35rem;">
         <span style="font-size:0.78rem; color:var(--cyan); font-weight:700;">✨ Skill Curian: ${ROLE_DEFS[stolen]?.icon || ""} ${stolen}</span>
-        <span class="badge ${isPhaseMatch ? 'badge-cyan' : 'badge-neutral'}">FASE ${phaseLabel}</span>
+        <span class="badge ${isPhaseMatch ? 'badge-cyan' : 'badge-neutral'}">${reqPhase === 'ANY' ? 'SIAP KAPANPUN' : `FASE ${phaseLabel}`}</span>
       </div>
       <div style="font-size:0.74rem; color:var(--muted); margin-bottom:0.45rem;">
         ${isPhaseMatch ? `Aktif sekarang pada Fase ${phaseLabel} (1x pakai).` : `Tidak aktif sekarang — hanya bisa digunakan pada Fase ${phaseLabel}.`}
       </div>
       <div class="flex gap-1">
         <button class="btn-cyan" style="flex:1; padding:0.42rem;" onclick="useStolenSkillAnytime(false)" ${!isPhaseMatch ? 'disabled' : ''}>
-          ${isPhaseMatch ? '✨ Pakai ke Target' : `🔒 Tunggu Fase ${phaseLabel}`}
+          ${btnLabel}
         </button>
         ${canSelf ? `<button class="btn-outline" style="padding:0.42rem;" onclick="useStolenSkillAnytime(true)" ${!isPhaseMatch ? 'disabled' : ''}>🛡️ Diri Sendiri</button>` : ""}
       </div>
@@ -10446,10 +10837,20 @@ function renderRoleExtraControls() {
   }
 
   if (me.role === "Julius") {
-    if (me.stolenSkill) {
-      box.classList.remove("hidden");
-      box.innerHTML = renderStolenSkillAnytimeBox(me);
-    }
+    box.classList.remove("hidden");
+    const stolenHtml = me.stolenSkill ? renderStolenSkillAnytimeBox(me) : `
+      <div style="font-size:0.74rem; color:var(--muted); margin-bottom:0.45rem;">
+        Belum ada skill terserap. Bunuh pemain di malam hari untuk menyerap <strong>1x pakai</strong> skill mereka (aktif sesuai fase: Malam/Siang/Voting/Kapan Saja).
+      </div>`;
+    box.innerHTML = `
+      ${stolenHtml}
+      <details style="margin-top:0.5rem; font-size:0.72rem; color:var(--muted); background:rgba(11,13,19,0.55); border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:0.4rem 0.55rem;">
+        <summary style="cursor:pointer; color:#fda4af; font-weight:700;">🚫 Skill Tidak Dapat Dipakai Julius (${JULIUS_UNUSABLE_ROLES.length})</summary>
+        <div style="margin-top:0.35rem; line-height:1.45;">
+          ${JULIUS_UNUSABLE_ROLES.join(", ")}
+        </div>
+      </details>
+    `;
     return;
   }
 
@@ -12939,8 +13340,7 @@ function finishNightCycle() {
       actor.charges.queen -= 1;
       target.voteImmuneTonight = true;
       if (actor.id === 0) postLog(`👸 <strong>[Privat]</strong> Kamu memberikan hak kebal voting kepada <strong>${escapeHtml(target.name)}</strong>.`, "bubble-info");
-      if (hasRoleSkinEquipped("Queen")) triggerQueenSkinVisual();
-  if (hasRoleSkinEquipped("Queen")) triggerQueenSkinVisual();
+      if (actor.id === 0 && hasRoleSkinEquipped("Queen")) triggerQueenSkinVisual(target.name);
     } else if (act.role === "King" && actor.charges.kingKnights > 0 && target.alive) {
       actor.charges.kingKnights -= 1;
       target.isKnightOfKing = true;
@@ -13281,11 +13681,17 @@ function finishNightCycle() {
       const currentOyenTargetRole = act.role === "Oyen" ? actor.oyenTargetRole : null;
       const died = handlePlayerDeath(target.id, `serangan ${attackLabel}`, actor.id, atkPower, useTraitorSkin);
       if (died) {
-        // Revamp Julius: Mendapatkan 1x pakai skill dari pemain yang dibunuh Julius
+        // Revamp Julius: Mendapatkan 1x pakai skill dari pemain yang dibunuh Julius (kecuali daftar tidak dapat dipakai)
         if (act.role === "Julius" && actor.alive) {
-          actor.stolenSkill = target.role;
-          if (actor.id === 0) {
-            postLog(`👁️✨ <strong>[Skill Julius]</strong> Kamu menyerap 1x pakai skill <strong>${ROLE_DEFS[target.role]?.icon || ""} ${escapeHtml(target.role)}</strong> dari pemain yang kamu bunuh! (Dapat digunakan kapan saja melalui panel kiri)`, "bubble-info");
+          if (isJuliusSkillUsable(target.role)) {
+            actor.stolenSkill = target.role;
+            if (actor.id === 0) {
+              const reqPh = getStolenSkillRequiredPhase(target.role);
+              const phLbl = reqPh === "ANY" ? "Kapan Saja" : (reqPh === "DAY" ? "Siang" : (reqPh === "VOTE" ? "Voting" : "Malam"));
+              postLog(`👁️✨ <strong>[Skill Julius]</strong> Kamu menyerap 1x pakai skill <strong>${ROLE_DEFS[target.role]?.icon || ""} ${escapeHtml(target.role)}</strong> (Aktif fase: <strong>${phLbl}</strong>)!`, "bubble-info");
+            }
+          } else if (actor.id === 0) {
+            postLog(`👁️🚫 <strong>[Skill Julius]</strong> Peran <strong>${escapeHtml(target.role)}</strong> tidak dapat diserap / dipakai oleh Julius.`, "bubble-sys");
           }
         }
         if (useTraitorSkin) {
@@ -14510,6 +14916,7 @@ function exitToLobby() {
 
 function initApp() {
   syncSettingsFormFromCfg();
+  initAppInstallSupport();
 
   populateLobbyPreferenceSelect();
   filterRoleCatalog();
@@ -14520,6 +14927,108 @@ function initApp() {
   renderShopUI();
   renderMatchHistory();
   updateLobbyResumeBanner();
+}
+
+
+// ==================== UNDUH APLIKASI (PWA) — WHO'S KILLER ====================
+let wkDeferredInstallPrompt = null;
+let wkAppInstalled = false;
+
+function updateAppInstallUI(installed, canPrompt) {
+  wkAppInstalled = Boolean(installed);
+  const badge = document.getElementById("app-install-status-badge");
+  const btn = document.getElementById("btn-download-app");
+  if (!badge || !btn) return;
+  if (wkAppInstalled) {
+    badge.className = "badge badge-human";
+    badge.textContent = "✅ TERPASANG";
+    btn.textContent = "✅ Who's Killer Sudah Terpasang";
+    btn.disabled = true;
+  } else if (canPrompt) {
+    badge.className = "badge badge-gold";
+    badge.textContent = "SIAP DIPASANG";
+    btn.textContent = "📲 Unduh Aplikasi Who's Killer";
+    btn.disabled = false;
+  } else {
+    badge.className = "badge badge-cyan";
+    badge.textContent = "APLIKASI (PWA)";
+    btn.textContent = "📲 Unduh Aplikasi Who's Killer";
+    btn.disabled = false;
+  }
+}
+
+function toggleAppInstallGuide(forceOpen) {
+  const guide = document.getElementById("app-install-manual-guide");
+  if (!guide) return;
+  if (typeof forceOpen === "boolean") {
+    guide.classList.toggle("hidden", !forceOpen);
+  } else {
+    guide.classList.toggle("hidden");
+  }
+}
+
+function initAppInstallSupport() {
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  updateAppInstallUI(isStandalone(), false);
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    wkDeferredInstallPrompt = e;
+    updateAppInstallUI(false, true);
+  });
+
+  window.addEventListener("appinstalled", () => {
+    wkDeferredInstallPrompt = null;
+    updateAppInstallUI(true, false);
+    toast("🎉 Aplikasi Who's Killer berhasil dipasang!");
+  });
+
+  if (window.parent && window.parent !== window) {
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || data.type !== "WK_APP_INSTALL_STATE") return;
+      updateAppInstallUI(data.installed, data.canPrompt);
+      if (data.justInstalled || data.result === "accepted") {
+        toast("🎉 Aplikasi Who's Killer berhasil dipasang!");
+        toggleAppInstallGuide(false);
+      } else if (data.result === "already_installed") {
+        toast("✅ Aplikasi Who's Killer sudah terpasang di perangkat ini.");
+      } else if (data.result === "manual") {
+        toggleAppInstallGuide(true);
+        toast("Ikuti panduan singkat di bawah untuk memasang aplikasi Who's Killer.");
+      }
+    });
+    window.parent.postMessage({ type: "WK_APP_INSTALL_QUERY" }, window.location.origin);
+  }
+}
+
+async function triggerAppInstall() {
+  if (wkAppInstalled) {
+    toast("✅ Aplikasi Who's Killer sudah terpasang!");
+    return;
+  }
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "WK_APP_INSTALL_TRIGGER" }, window.location.origin);
+    return;
+  }
+  if (wkDeferredInstallPrompt) {
+    try {
+      await wkDeferredInstallPrompt.prompt();
+      const choice = await wkDeferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        wkDeferredInstallPrompt = null;
+        updateAppInstallUI(true, false);
+        toast("🎉 Aplikasi Who's Killer berhasil dipasang!");
+        toggleAppInstallGuide(false);
+      }
+      return;
+    } catch (e) {}
+  }
+  toggleAppInstallGuide(true);
+  toast("Ikuti panduan singkat di bawah untuk memasang aplikasi Who's Killer.");
 }
 
 window.addEventListener("DOMContentLoaded", initApp);

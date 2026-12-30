@@ -1,0 +1,25 @@
+{
+  "name": "Who's Killer",
+  "short_name": "Who's Killer",
+  "description": "Game deduksi sosial Who's Killer dengan 66 peran unik, 19 skin, mode Classic/Ranked/Latihan, dan cloud save Neon DB.",
+  "start_url": "/play",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d13",
+  "theme_color": "#0b0d13",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

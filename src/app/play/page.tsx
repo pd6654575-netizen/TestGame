@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { SignOutButton } from "@/components/SignOutButton";
+import { AppInstallBridge } from "@/components/AppInstallBridge";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function PlayPage() {
           <SignOutButton />
         </div>
       </header>
+      <AppInstallBridge />
       <iframe
         src="/api/game/app"
         title="Who's Killer Arena"

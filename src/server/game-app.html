@@ -2255,6 +2255,250 @@
   .wk-driver-skip-btn:hover {
     color: #f8fafc;
   }
+
+  /* ==================== UNIVERSAL CINEMATIC SKIN FX REVAMP (13 SKINS) ==================== */
+  .wk-fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .wk-fx-halo {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 240px;
+    height: 240px;
+    margin-left: -120px;
+    margin-top: -120px;
+    border-radius: 50%;
+    border: 2.5px solid var(--fx-c1, #fde047);
+    box-shadow: 0 0 38px var(--fx-c1, #fde047), inset 0 0 28px var(--fx-c2, rgba(255,255,255,0.25));
+    opacity: 0;
+    animation: wkFxHaloBurst 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .wk-fx-halo.ring-2 {
+    width: 310px;
+    height: 310px;
+    margin-left: -155px;
+    margin-top: -155px;
+    border-style: dashed;
+    border-width: 1.8px;
+    border-color: var(--fx-c2, #ffffff);
+    box-shadow: none;
+    animation: wkFxHaloSpin 2.6s linear forwards;
+  }
+  .wk-fx-sunburst {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 420px;
+    height: 420px;
+    margin-left: -210px;
+    margin-top: -210px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      var(--fx-ray, rgba(253,224,71,0.18)) 0deg 8deg,
+      transparent 8deg 24deg
+    );
+    mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 48%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 48%, transparent 72%);
+    animation: wkFxRaySpin 6s linear infinite;
+  }
+  .wk-fx-particle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .wk-fx-particle.spark {
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--fx-c1, #fde047) 55%, var(--fx-c2, #f43f5e) 100%);
+    box-shadow: 0 0 12px var(--fx-c1, #fde047);
+    animation: wkFxBurstOut var(--dur, 1.1s) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) forwards;
+  }
+  .wk-fx-particle.orb {
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, var(--fx-c1, #67e8f9) 48%, transparent 80%);
+    box-shadow: 0 0 14px var(--fx-c1, #67e8f9);
+    animation: wkFxFloatUp var(--dur, 2.1s) ease-out var(--delay, 0s) forwards;
+  }
+  .wk-fx-particle.confetti {
+    border-radius: 2px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--fx-c1, #38bdf8) 100%);
+    box-shadow: 0 0 10px var(--fx-c1, #38bdf8);
+    animation: wkFxConfettiFall var(--dur, 2.3s) ease-in var(--delay, 0s) forwards;
+  }
+  .wk-fx-particle.bubble {
+    border-radius: 50%;
+    border: 1.5px solid var(--fx-c1, #34d399);
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), rgba(16,185,129,0.18));
+    box-shadow: 0 0 12px rgba(52,211,153,0.45);
+    animation: wkFxFloatUp var(--dur, 2.2s) ease-out var(--delay, 0s) forwards;
+  }
+  @keyframes wkFxHaloBurst {
+    0% { transform: scale(0.32); opacity: 0; }
+    22% { opacity: 0.95; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  @keyframes wkFxHaloSpin {
+    0% { transform: scale(0.75) rotate(0deg); opacity: 0; }
+    18% { opacity: 0.72; }
+    82% { opacity: 0.65; }
+    100% { transform: scale(1.22) rotate(110deg); opacity: 0; }
+  }
+  @keyframes wkFxRaySpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes wkFxBurstOut {
+    0% { transform: translate(0, 0) rotate(var(--ang, 0deg)) scale(0.35); opacity: 0; }
+    18% { opacity: 1; }
+    100% { transform: translate(var(--tx, 120px), var(--ty, -120px)) rotate(var(--ang, 0deg)) scale(1.1); opacity: 0; }
+  }
+  @keyframes wkFxFloatUp {
+    0% { transform: translate3d(0, 0, 0) scale(0.5); opacity: 0; }
+    22% { opacity: 0.95; }
+    100% { transform: translate3d(var(--drift, 35px), -82vh, 0) scale(1.25); opacity: 0; }
+  }
+  @keyframes wkFxConfettiFall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+    18% { opacity: 0.96; }
+    100% { transform: translate3d(var(--drift, 60px), 108vh, 0) rotate(540deg); opacity: 0; }
+  }
+
+  /* Elevate backdrops & glow of all 13 remaining skin overlays */
+  .jack-coin-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(254, 240, 138, 0.32) 0%, rgba(234, 179, 8, 0.16) 34%, rgba(10, 12, 22, 0.9) 76%) !important;
+  }
+  .jack-coin-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 28px rgba(254, 240, 138, 0.85)) drop-shadow(0 0 46px rgba(234, 179, 8, 0.48)) !important;
+  }
+  .traitor-mask-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(244, 63, 94, 0.38) 0%, rgba(127, 29, 29, 0.3) 38%, rgba(8, 5, 14, 0.94) 80%) !important;
+  }
+  .traitor-mask-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 26px rgba(244, 63, 94, 0.82)) drop-shadow(0 0 40px rgba(254, 240, 138, 0.35)) !important;
+  }
+  .kaitou-kid-overlay {
+    background: radial-gradient(circle at 50% 44%, rgba(186, 230, 253, 0.34) 0%, rgba(30, 64, 175, 0.28) 42%, rgba(6, 10, 26, 0.92) 82%) !important;
+  }
+  .kaitou-kid-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.86)) drop-shadow(0 0 44px rgba(255, 255, 255, 0.55)) !important;
+  }
+  .conan-inspect-overlay,
+  .conan-magnifier-overlay {
+    background:
+      linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      radial-gradient(circle at 50% 46%, rgba(56, 189, 248, 0.30) 0%, rgba(14, 116, 144, 0.24) 40%, rgba(6, 12, 24, 0.92) 82%) !important;
+    background-size: 28px 28px, 28px 28px, 100% 100% !important;
+  }
+  .conan-inspect-overlay svg,
+  .conan-magnifier-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.88)) drop-shadow(0 0 40px rgba(254, 240, 138, 0.35)) !important;
+  }
+  .survivor-skin-overlay,
+  .survivor-shield-break-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(34, 211, 238, 0.34) 0%, rgba(14, 116, 144, 0.28) 42%, rgba(6, 12, 22, 0.92) 82%) !important;
+  }
+  .survivor-skin-overlay svg,
+  .survivor-shield-break-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 30px rgba(34, 211, 238, 0.9)) drop-shadow(0 0 48px rgba(165, 243, 252, 0.55)) !important;
+  }
+  .king-skin-overlay {
+    background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.38) 0%, rgba(217, 119, 6, 0.28) 40%, rgba(18, 12, 6, 0.92) 84%) !important;
+  }
+  .king-skin-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 32px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 50px rgba(245, 158, 11, 0.65)) !important;
+  }
+  .swapper-card-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(192, 132, 252, 0.36) 0%, rgba(56, 189, 248, 0.22) 44%, rgba(10, 6, 26, 0.92) 82%) !important;
+  }
+  .swapper-card-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.9)) drop-shadow(0 0 42px rgba(56, 189, 248, 0.55)) !important;
+  }
+  .veteran-gun-overlay {
+    background: radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.36) 0%, rgba(180, 83, 9, 0.28) 38%, rgba(10, 10, 16, 0.92) 82%) !important;
+  }
+  .veteran-gun-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 44px rgba(249, 115, 22, 0.55)) !important;
+  }
+  .sheriff-shot-overlay,
+  .sheriff-explode-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(253, 224, 71, 0.38) 0%, rgba(234, 88, 12, 0.3) 40%, rgba(18, 8, 8, 0.92) 82%) !important;
+  }
+  .sheriff-shot-overlay svg,
+  .sheriff-explode-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 44px rgba(239, 68, 68, 0.55)) !important;
+  }
+  .hunter-shotgun-overlay {
+    background: radial-gradient(circle at 50% 48%, rgba(248, 113, 113, 0.38) 0%, rgba(194, 65, 12, 0.3) 40%, rgba(14, 6, 10, 0.93) 82%) !important;
+  }
+  .hunter-shotgun-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 28px rgba(248, 113, 113, 0.9)) drop-shadow(0 0 44px rgba(251, 191, 36, 0.55)) !important;
+  }
+  .pedro-teeth-overlay {
+    background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.28) 0%, rgba(6, 78, 59, 0.36) 44%, rgba(3, 14, 12, 0.92) 84%) !important;
+  }
+  .pedro-teeth-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 26px rgba(52, 211, 153, 0.72)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.32)) !important;
+  }
+  .hypnotist-eye-overlay {
+    background: radial-gradient(circle at 50% 46%, rgba(217, 70, 239, 0.36) 0%, rgba(88, 28, 135, 0.38) 44%, rgba(8, 2, 18, 0.94) 84%) !important;
+  }
+  .hypnotist-eye-overlay svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 32px rgba(217, 70, 239, 0.92)) drop-shadow(0 0 54px rgba(168, 85, 247, 0.65)) !important;
+  }
+  .corruptor-glitch-overlay {
+    box-shadow: inset 0 0 120px rgba(192, 38, 211, 0.58), inset 0 0 48px rgba(34, 211, 238, 0.42) !important;
+  }
+  /* Glassmorphic crisp polish for banners inside all upgraded overlays */
+  .jack-coin-overlay > div:last-child,
+  .traitor-mask-overlay > div:last-child,
+  .kaitou-kid-overlay > div:last-child,
+  .conan-inspect-overlay > div:last-child,
+  .conan-magnifier-overlay > div:last-child,
+  .survivor-skin-overlay > div:last-child,
+  .survivor-shield-break-overlay > div:last-child,
+  .king-skin-overlay > div:last-child,
+  .swapper-card-overlay > div:last-child,
+  .veteran-gun-overlay > div:last-child,
+  .sheriff-shot-overlay > div:last-child,
+  .sheriff-explode-overlay > div:last-child,
+  .hunter-shotgun-overlay > div:last-child,
+  .hypnotist-eye-overlay > div:last-child {
+    position: relative;
+    z-index: 4;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.58);
+  }
 </style>
 </head>
 <body class="">
@@ -15886,6 +16130,120 @@ async function triggerAppInstall() {
   toggleAppInstallGuide(true);
   toast("Ikuti panduan singkat di bawah untuk memasang aplikasi Who's Killer.");
 }
+
+
+// ==================== UNIVERSAL CINEMATIC SKIN FX ENGINE (13 REMAINING SKINS) ====================
+(function setupUniversalSkinFxObserver() {
+  const FX_CONFIG = {
+    "jack-coin-overlay": { c1: "#fde047", c2: "#f59e0b", ray: "rgba(253,224,71,0.22)", mode: "spark", count: 20, rays: true },
+    "traitor-mask-overlay": { c1: "#fb7185", c2: "#fde047", ray: "rgba(244,63,94,0.20)", mode: "spark", count: 20, rays: true },
+    "kaitou-kid-overlay": { c1: "#bae6fd", c2: "#ffffff", ray: "rgba(186,230,253,0.22)", mode: "confetti", count: 22, rays: true },
+    "conan-inspect-overlay": { c1: "#38bdf8", c2: "#fde047", ray: "rgba(56,189,248,0.16)", mode: "orb", count: 18, rays: false },
+    "conan-magnifier-overlay": { c1: "#38bdf8", c2: "#e0f2fe", ray: "rgba(56,189,248,0.18)", mode: "orb", count: 18, rays: false },
+    "survivor-skin-overlay": { c1: "#22d3ee", c2: "#a5f3fc", ray: "rgba(34,211,238,0.2)", mode: "orb", count: 20, rays: true },
+    "survivor-shield-break-overlay": { c1: "#67e8f9", c2: "#ffffff", ray: "rgba(103,232,249,0.22)", mode: "spark", count: 22, rays: false },
+    "king-skin-overlay": { c1: "#fde047", c2: "#f59e0b", ray: "rgba(254,240,138,0.26)", mode: "orb", count: 22, rays: true },
+    "swapper-card-overlay": { c1: "#c084fc", c2: "#38bdf8", ray: "rgba(192,132,252,0.22)", mode: "confetti", count: 22, rays: true },
+    "veteran-gun-overlay": { c1: "#fbbf24", c2: "#f97316", ray: "rgba(251,191,36,0.20)", mode: "spark", count: 22, rays: false },
+    "sheriff-shot-overlay": { c1: "#fde047", c2: "#ea580c", ray: "rgba(253,224,71,0.24)", mode: "spark", count: 22, rays: true },
+    "sheriff-explode-overlay": { c1: "#fb923c", c2: "#ef4444", ray: "rgba(239,68,68,0.24)", mode: "spark", count: 24, rays: false },
+    "hunter-shotgun-overlay": { c1: "#f87171", c2: "#fbbf24", ray: "rgba(248,113,113,0.22)", mode: "spark", count: 24, rays: false },
+    "pedro-teeth-overlay": { c1: "#34d399", c2: "#a7f3d0", ray: "rgba(52,211,153,0.14)", mode: "bubble", count: 22, rays: false },
+    "hypnotist-eye-overlay": { c1: "#e879f9", c2: "#a855f7", ray: "rgba(217,70,239,0.24)", mode: "orb", count: 22, rays: true }
+  };
+
+  function injectFx(el, cfg) {
+    let layer = el.querySelector(".wk-fx-layer");
+    if (layer) layer.remove();
+    layer = document.createElement("div");
+    layer.className = "wk-fx-layer";
+    layer.style.setProperty("--fx-c1", cfg.c1);
+    layer.style.setProperty("--fx-c2", cfg.c2);
+    layer.style.setProperty("--fx-ray", cfg.ray);
+
+    if (cfg.rays) {
+      const rays = document.createElement("div");
+      rays.className = "wk-fx-sunburst";
+      layer.appendChild(rays);
+    }
+
+    const h1 = document.createElement("div");
+    h1.className = "wk-fx-halo";
+    layer.appendChild(h1);
+
+    const h2 = document.createElement("div");
+    h2.className = "wk-fx-halo ring-2";
+    layer.appendChild(h2);
+
+    const total = cfg.count || 18;
+    for (let i = 0; i < total; i++) {
+      const p = document.createElement("span");
+      p.className = `wk-fx-particle ${cfg.mode}`;
+      if (cfg.mode === "spark") {
+        const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
+        const dist = 110 + Math.random() * 165;
+        p.style.left = "50%";
+        p.style.top = "47%";
+        p.style.width = `${(3 + Math.random() * 3).toFixed(0)}px`;
+        p.style.height = `${(12 + Math.random() * 12).toFixed(0)}px`;
+        p.style.setProperty("--tx", `${(Math.cos(angle) * dist).toFixed(0)}px`);
+        p.style.setProperty("--ty", `${(Math.sin(angle) * dist).toFixed(0)}px`);
+        p.style.setProperty("--ang", `${((angle * 180) / Math.PI + 90).toFixed(0)}deg`);
+        p.style.setProperty("--dur", `${(0.75 + Math.random() * 0.65).toFixed(2)}s`);
+        p.style.setProperty("--delay", `${(Math.random() * 0.25).toFixed(2)}s`);
+      } else if (cfg.mode === "confetti") {
+        p.style.left = `${(6 + Math.random() * 88).toFixed(1)}%`;
+        p.style.top = "0";
+        p.style.width = `${(8 + Math.random() * 8).toFixed(0)}px`;
+        p.style.height = `${(11 + Math.random() * 10).toFixed(0)}px`;
+        p.style.setProperty("--drift", `${((Math.random() - 0.5) * 180).toFixed(0)}px`);
+        p.style.setProperty("--dur", `${(1.8 + Math.random() * 1.1).toFixed(2)}s`);
+        p.style.setProperty("--delay", `${(Math.random() * 0.45).toFixed(2)}s`);
+      } else {
+        const sz = cfg.mode === "bubble" ? 8 + Math.random() * 16 : 6 + Math.random() * 10;
+        p.style.left = `${(8 + Math.random() * 84).toFixed(1)}%`;
+        p.style.bottom = "-20px";
+        p.style.width = `${sz.toFixed(0)}px`;
+        p.style.height = `${sz.toFixed(0)}px`;
+        p.style.setProperty("--drift", `${((Math.random() - 0.5) * 110).toFixed(0)}px`);
+        p.style.setProperty("--dur", `${(1.5 + Math.random() * 1.2).toFixed(2)}s`);
+        p.style.setProperty("--delay", `${(Math.random() * 0.5).toFixed(2)}s`);
+      }
+      layer.appendChild(p);
+    }
+
+    el.insertBefore(layer, el.firstChild);
+  }
+
+  function clearFx(el) {
+    const layer = el.querySelector(".wk-fx-layer");
+    if (layer) layer.remove();
+  }
+
+  function bindObservers() {
+    Object.entries(FX_CONFIG).forEach(([id, cfg]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let wasVisible = !el.classList.contains("hidden");
+      const observer = new MutationObserver(() => {
+        const isVisible = !el.classList.contains("hidden");
+        if (isVisible && !wasVisible) {
+          injectFx(el, cfg);
+        } else if (!isVisible && wasVisible) {
+          clearFx(el);
+        }
+        wasVisible = isVisible;
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindObservers);
+  } else {
+    bindObservers();
+  }
+})();
 
 window.addEventListener("DOMContentLoaded", initApp);
 </script>

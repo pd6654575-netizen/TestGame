@@ -28,6 +28,7 @@ export interface ClientAccountDTO {
   won: number;
   rp: number;
   preferredRole: string;
+  onboardingCompleted: boolean;
   history: Array<{
     won: boolean;
     mode: string;
@@ -70,6 +71,7 @@ export async function getOrCreatePlayerState(userId: string, fallbackName?: stri
       preferredRole: "RANDOM",
       ownedSkins: [],
       equippedSkins: {},
+      onboardingCompleted: false,
     })
     .onConflictDoNothing({ target: playerProfiles.userId });
 
@@ -126,6 +128,7 @@ export async function getOrCreatePlayerState(userId: string, fallbackName?: stri
     won: Math.max(0, profile.won),
     rp: Math.max(0, profile.rp),
     preferredRole: normalizeRoleName(profile.preferredRole),
+    onboardingCompleted: Boolean(profile.onboardingCompleted),
     history: historyRows.map((h) => ({
       won: h.won,
       mode: h.mode,

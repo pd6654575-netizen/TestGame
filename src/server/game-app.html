@@ -10,8 +10,9 @@
 <meta name="application-name" content="Who's Killer">
 <meta name="description" content="Game deduksi sosial Who's Killer dengan 66 peran unik, mode Classic, Ranked, dan Latihan.">
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd972'/%3E%3Cstop offset='100%25' stop-color='%23e63946'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%230b0d13'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ctext x='64' y='82' font-size='64' text-anchor='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E">
-<link id="dynamic-manifest" rel="manifest">
-<title>Who's Killer — Web App</title>
+<title>Who's Killer</title>
+<link rel="stylesheet" href="/vendor/driver/driver.css">
+<script src="/vendor/driver/driver.js.iife.js"></script>
 <style>
   :root {
     --bg-main: #0b0d13;
@@ -1911,6 +1912,103 @@
     animation: samuraiHelmetPop 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
+
+  /* ==================== DRIVER.JS ONBOARDING THEME ==================== */
+  .driver-popover.wk-driver-popover {
+    background: linear-gradient(155deg, #191f2e 0%, #10141e 100%);
+    color: #f1f5f9;
+    border: 1.5px solid rgba(224, 179, 65, 0.72);
+    border-radius: 14px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72), 0 0 24px rgba(224, 179, 65, 0.16);
+    max-width: 340px;
+    padding: 1rem 1.05rem 0.9rem;
+    font-family: inherit;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-title {
+    color: #ffd972;
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    padding-right: 1.4rem;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-description {
+    color: #cbd5e1;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-description strong {
+    color: #f8fafc;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-close-btn {
+    color: #94a3b8;
+    font-size: 1.15rem;
+    transition: color 0.15s ease;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-close-btn:hover {
+    color: #ffd972;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-progress-text {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-footer {
+    margin-top: 0.9rem;
+    gap: 0.5rem;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-navigation-btns button {
+    background: #1e2638;
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 0.38rem 0.75rem;
+    font-size: 0.79rem;
+    font-weight: 700;
+    text-shadow: none;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-navigation-btns button:hover {
+    background: #27324a;
+    border-color: rgba(255, 217, 114, 0.65);
+  }
+  .driver-popover.wk-driver-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+    background: linear-gradient(135deg, #e0b341, #ffd972);
+    color: #0b0d13;
+    border-color: #ffd972;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+    background: linear-gradient(135deg, #f0c451, #ffe494);
+    transform: translateY(-1px);
+  }
+  .driver-popover.wk-driver-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+    border-left-color: #191f2e;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+    border-right-color: #191f2e;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+    border-top-color: #191f2e;
+  }
+  .driver-popover.wk-driver-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+    border-bottom-color: #191f2e;
+  }
+  .wk-driver-skip-row {
+    margin-top: 0.55rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .wk-driver-skip-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.74rem;
+    cursor: pointer;
+    padding: 0.15rem 0.25rem;
+    text-decoration: underline;
+  }
+  .wk-driver-skip-btn:hover {
+    color: #f8fafc;
+  }
 </style>
 </head>
 <body class="">
@@ -2765,19 +2863,18 @@
   <div class="flex items-center gap-1">
     <span style="font-size:1.35rem;">🎭</span>
     <span class="brand-title">WHO'S KILLER</span>
-    <span id="chrome-pwa-badge" class="badge badge-cyan" style="margin-left:0.35rem;">WEB CHROME</span>
   </div>
   <div class="flex gap-1 items-center flex-wrap">
     <span id="header-level-chip" class="badge badge-human">⭐ Lv. 1 (0/100)</span>
     <span id="header-gold-chip" class="badge badge-gold">🪙 0 Gold</span>
     <nav class="flex gap-1 items-center flex-wrap">
-      <button id="btn-install-chrome-app" class="btn-gold hidden" onclick="triggerChromePwaInstall()">📲 Install App Chrome</button>
-      <button class="btn-outline" onclick="switchPage('lobby')">🏠 Lobby</button>
-      <button class="btn-outline" onclick="switchPage('ranked')">🏆 Mode Rank</button>
-      <button class="btn-outline" onclick="switchPage('shop')">🛒 Shop</button>
-      <button class="btn-outline" onclick="switchPage('roles')">📜 Daftar Peran (66)</button>
-      <button class="btn-outline" onclick="switchPage('account')">👤 Account</button>
-      <button class="btn-outline" onclick="switchPage('settings')">⚙️ Settingan</button>
+      <button id="nav-lobby" class="btn-outline" onclick="switchPage('lobby')">🏠 Lobby</button>
+      <button id="nav-ranked" class="btn-outline" onclick="switchPage('ranked')">🏆 Mode Rank</button>
+      <button id="nav-shop" class="btn-outline" onclick="switchPage('shop')">🛒 Shop</button>
+      <button id="nav-roles" class="btn-outline" onclick="switchPage('roles')">📜 Daftar Peran (66)</button>
+      <button id="nav-account" class="btn-outline" onclick="switchPage('account')">👤 Account</button>
+      <button id="nav-settings" class="btn-outline" onclick="switchPage('settings')">⚙️ Settingan</button>
+      <button type="button" id="btn-practice-mode" class="practice-q-btn" style="padding:0.42rem 0.72rem; white-space:nowrap;" onclick="openPracticeModeModal()" title="Buka Cara Bermain" aria-label="Buka Cara Bermain"><span class="practice-q-icon">?</span><span>Cara Bermain</span></button>
     </nav>
   </div>
 </header>
@@ -2785,7 +2882,7 @@
 <div class="wrap">
 
   <!-- ==================== LOBBY ==================== -->
-  <section id="page-lobby" class="hidden">
+  <section id="page-lobby" class="">
     <!-- Banner Migrasi Data Lokal Lama ke Neon Cloud DB -->
     <div id="lobby-migrate-banner" class="resume-banner hidden" style="border-color:rgba(0,229,255,0.55); background:linear-gradient(135deg, rgba(14,116,144,0.22), rgba(19,23,34,0.95));">
       <div>
@@ -2816,7 +2913,7 @@
       </div>
     </div>
 
-    <div class="panel flex justify-between items-center flex-wrap gap-2" style="margin-bottom:1.1rem;">
+    <div id="lobby-profile-card" class="panel flex justify-between items-center flex-wrap gap-2" style="margin-bottom:1.1rem;">
       <div>
         <h2 style="margin-bottom:0.3rem;">Lobby Utama — <span id="lobby-user-label" class="text-gold">🎭 Player_01</span></h2>
         <p class="text-muted" style="font-size:0.86rem;">
@@ -2828,11 +2925,10 @@
       <div class="flex gap-1 flex-wrap">
         <button class="btn-gold" onclick="switchPage('shop')">🛒 Buka Shop (19 Skin)</button>
         <button class="btn-cyan" onclick="switchPage('roles')">📜 Ensiklopedia 66 Peran</button>
-        <button class="btn-outline" onclick="downloadStandaloneWebApp()">⬇️ Unduh Web App (.html)</button>
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom:1.1rem;">
+    <div id="lobby-pref-card" class="panel" style="margin-bottom:1.1rem;">
       <div class="flex justify-between items-center flex-wrap gap-2">
         <div>
           <div class="flex items-center gap-1" style="margin-bottom:0.25rem;">
@@ -2847,7 +2943,7 @@
       </div>
     </div>
 
-    <div class="grid-3">
+    <div id="lobby-modes-grid" class="grid-3">
       <div class="mode-card" style="border-top: 3px solid var(--emerald);">
         <div>
           <div class="flex justify-between items-center" style="margin-bottom:0.4rem;">
@@ -3649,19 +3745,15 @@
         <div id="acc-avatar-box" style="width:68px; height:68px; border-radius:50%; background:var(--bg-card); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:2.1rem;">🎭</div>
         <div style="flex:1; min-width:200px;">
           <label style="font-size:0.82rem; color:var(--muted);">Nama Pemain (Maks. 16 karakter):</label>
-          <div class="flex gap-1" style="margin-top:0.25rem; align-items:flex-start; flex-wrap:nowrap;">
-            <div style="flex:1; min-width:0;">
-              <input type="text" id="acc-name-field" maxlength="16" style="width:100%;" oninput="handleAccountNameInput(this)">
-              <div style="margin-top:0.35rem;">
-                <span id="acc-name-counter" class="text-muted" style="font-size:0.74rem;">0 / 16 karakter</span>
-              </div>
+          <div style="margin-top:0.25rem;">
+            <input type="text" id="acc-name-field" maxlength="16" style="width:100%;" oninput="handleAccountNameInput(this)">
+            <div class="flex items-center justify-between gap-1" style="margin-top:0.42rem; flex-wrap:nowrap;">
+              <button type="button" id="acc-player-id-chip" class="badge badge-cyan" style="cursor:pointer; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.78rem; padding:0.32rem 0.62rem; letter-spacing:0.06em; border:1px solid rgba(0,229,255,0.45); background:rgba(0,229,255,0.1);" onclick="copyPlayerCode()" title="Klik untuk salin ID Pemain">ID: <span id="acc-player-id">------</span></button>
+              <button type="button" class="btn-gold" style="padding:0.36rem 0.85rem; font-size:0.79rem; white-space:nowrap; flex-shrink:0;" onclick="saveAccountProfile()">Simpan</button>
             </div>
-            <div class="flex-col" style="gap:0.42rem; align-items:stretch; flex-shrink:0;">
-              <button type="button" class="btn-gold" style="width:100%; padding:0.42rem 0.7rem; font-size:0.8rem;" onclick="saveAccountProfile()">Simpan</button>
-              <button type="button" id="btn-practice-mode" class="practice-q-btn" style="justify-content:center; white-space:nowrap;" onclick="openPracticeModeModal()" title="Buka Cara Bermain" aria-label="Buka Cara Bermain">
-                <span class="practice-q-icon">?</span>
-                <span>Cara Bermain</span>
-              </button>
+            <div class="flex items-center justify-between gap-1" style="margin-top:0.32rem; flex-wrap:wrap;">
+              <span id="acc-name-counter" class="text-muted" style="font-size:0.74rem;">0 / 16 karakter</span>
+              <button type="button" id="btn-replay-onboarding" class="btn-outline" style="padding:0.24rem 0.55rem; font-size:0.72rem; white-space:nowrap;" onclick="startOnboardingTour(true)" title="Ulangi tur pengenalan driver.js">🧭 Ulangi Tur</button>
             </div>
           </div>
         </div>
@@ -4222,24 +4314,10 @@
     </div>
   </section>
 
-  <!-- ==================== SETTINGAN & CHROME WEB APP ==================== -->
-  <section id="page-settings" class="">
+  <!-- ==================== SETTINGAN ==================== -->
+  <section id="page-settings" class="hidden">
     <div class="panel" style="max-width:680px; margin:0 auto;">
-      <h2 class="text-gold" style="margin-bottom:1rem;">⚙️ Settingan Permainan, Audio &amp; Web Chrome</h2>
-
-      <div class="data-transfer-box" style="margin-top:0; margin-bottom:1.1rem; border-color: rgba(0, 229, 255, 0.35);">
-        <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.4rem;">
-          <strong class="text-cyan" style="font-size:0.9rem;">🌐 Aplikasi Web Google Chrome (PWA Standalone)</strong>
-          <span id="chrome-mode-status" class="badge badge-cyan">BROWSER TAB</span>
-        </div>
-        <p class="text-muted" style="font-size:0.78rem; line-height:1.45; margin-bottom:0.65rem;">
-          Unduh file <strong>whos-killer.html</strong> mandiri untuk dibuka langsung di Google Chrome, atau pasang sebagai aplikasi layar penuh lewat menu Chrome (<strong>⋮ → Cast, save, and share → Install page as app</strong>).
-        </p>
-        <div class="flex gap-1 flex-wrap">
-          <button class="btn-cyan" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="downloadStandaloneWebApp()">⬇️ Unduh File Web Chrome (whos-killer.html)</button>
-          <button id="btn-install-chrome-settings" class="btn-gold hidden" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="triggerChromePwaInstall()">📲 Pasang ke Desktop / Layar Utama</button>
-        </div>
-      </div>
+      <h2 class="text-gold" style="margin-bottom:1rem;">⚙️ Settingan Permainan &amp; Audio</h2>
 
       <div class="data-transfer-box" style="margin-top:0; margin-bottom:1.1rem;">
         <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.45rem;">
@@ -5100,86 +5178,6 @@
 </div>
 
 <script>
-// ==================== INISIALISASI WEB CHROME & PWA MANIFEST ====================
-let deferredInstallPrompt = null;
-
-function setupChromeWebAppManifest() {
-  const iconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd972'/%3E%3Cstop offset='100%25' stop-color='%23e63946'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%230b0d13'/%3E%3Crect x='16' y='16' width='480' height='480' rx='96' fill='none' stroke='url(%23g)' stroke-width='16'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E";
-  const manifestObj = {
-    name: "Who's Killer — 66 Roles Social Deduction",
-    short_name: "Who's Killer",
-    description: "Game deduksi sosial Who's Killer dengan 66 peran unik untuk Google Chrome.",
-    start_url: window.location.href.split("#")[0],
-    display: "standalone",
-    orientation: "any",
-    background_color: "#0b0d13",
-    theme_color: "#0b0d13",
-    icons: [
-      { src: iconDataUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-      { src: iconDataUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-    ]
-  };
-
-  try {
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-    const manifestUrl = URL.createObjectURL(blob);
-    const linkEl = document.getElementById("dynamic-manifest");
-    if (linkEl) linkEl.setAttribute("href", manifestUrl);
-  } catch (err) {}
-
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const badgeEl = document.getElementById("chrome-pwa-badge");
-  const statusEl = document.getElementById("chrome-mode-status");
-  if (isStandalone) {
-    if (badgeEl) badgeEl.textContent = "CHROME APP MODE";
-    if (statusEl) {
-      statusEl.textContent = "✅ APLIKASI TERPASANG (STANDALONE)";
-      statusEl.className = "badge badge-human";
-    }
-  }
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    document.getElementById("btn-install-chrome-app")?.classList.remove("hidden");
-    document.getElementById("btn-install-chrome-settings")?.classList.remove("hidden");
-  });
-
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    document.getElementById("btn-install-chrome-app")?.classList.add("hidden");
-    document.getElementById("btn-install-chrome-settings")?.classList.add("hidden");
-    toast("🎉 Who's Killer berhasil dipasang sebagai Aplikasi Web Chrome!");
-  });
-}
-
-async function triggerChromePwaInstall() {
-  if (!deferredInstallPrompt) {
-    toast("Gunakan menu Chrome (⋮ → Cast, save, and share → Install page as app) untuk memasang.");
-    return;
-  }
-  deferredInstallPrompt.prompt();
-  const choice = await deferredInstallPrompt.userChoice;
-  if (choice && choice.outcome === "accepted") {
-    deferredInstallPrompt = null;
-  }
-}
-
-function downloadStandaloneWebApp() {
-  const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "whos-killer.html";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  playSfx("lock");
-  toast("⬇️ File whos-killer.html berhasil diunduh! Klik ganda file tersebut untuk membukanya di Google Chrome.");
-}
-
 // ==================== DATABASE LENGKAP 66 PERAN ====================
 const ROLE_DEFS = {
   // --- FRAKSI HUMAN (29 PERAN) ---
@@ -5626,6 +5624,7 @@ async function hydrateFromNeonCloud() {
     renderMatchHistory();
     updateLobbyResumeBanner();
     maybeShowLegacyMigrationBanner();
+    maybeStartFirstTimeOnboarding();
   } catch (err) {
     if (err.message !== "Unauthorized") {
       toast("Gagal memuat data dari Neon DB: " + (err.message || "Error"));
@@ -7786,6 +7785,16 @@ function switchPage(page) {
   playSfx("click");
 }
 
+function copyPlayerCode() {
+  const code = (account && account.playerCode && /^\d{6}$/.test(String(account.playerCode))) ? String(account.playerCode) : "";
+  if (!code) return toast("ID pemain belum tersedia.");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => toast(`ID Pemain ${code} disalin!`)).catch(() => toast(`ID Pemain: ${code}`));
+  } else {
+    toast(`ID Pemain: ${code}`);
+  }
+}
+
 function refreshHeaderAndProfile() {
   const tier = getRankTierDetails(account.rp);
   const clampedExp = Math.min(MAX_EXP, Math.max(0, account.exp || 0));
@@ -7809,6 +7818,10 @@ function refreshHeaderAndProfile() {
 
   document.getElementById("acc-name-field").value = account.name;
   updateAccountNameCounter(account.name);
+  const playerIdEl = document.getElementById("acc-player-id");
+  if (playerIdEl) {
+    playerIdEl.textContent = (account.playerCode && /^\d{6}$/.test(String(account.playerCode))) ? String(account.playerCode) : "------";
+  }
   document.getElementById("acc-avatar-box").textContent = account.avatar;
   document.getElementById("acc-level-title").textContent = `⭐ Level ${account.level}`;
   document.getElementById("acc-exp-text").textContent = expDisplayStr;
@@ -14824,7 +14837,6 @@ function exitToLobby() {
 }
 
 async function initApp() {
-  setupChromeWebAppManifest();
   syncSettingsFormFromCfg();
 
   populateLobbyPreferenceSelect();
@@ -14839,6 +14851,194 @@ async function initApp() {
 
   await hydrateFromNeonCloud();
   rebuildTrainingSlots();
+}
+
+
+// ==================== ONBOARDING TUR PEMAIN BARU (DRIVER.JS) ====================
+let activeOnboardingDriver = null;
+let onboardingSavingFlag = false;
+
+function markOnboardingCompleted() {
+  if (account) account.onboardingCompleted = true;
+  if (onboardingSavingFlag) return;
+  onboardingSavingFlag = true;
+  cloudApiFetch("/api/game/profile", {
+    method: "PATCH",
+    body: JSON.stringify({ onboardingCompleted: true })
+  }).catch(() => {}).finally(() => {
+    onboardingSavingFlag = false;
+  });
+}
+
+function maybeStartFirstTimeOnboarding() {
+  if (!account) return;
+  if (account.onboardingCompleted) return;
+  if ((account.played || 0) > 0) {
+    // Akun lama yang sudah pernah bermain dianggap selesai onboarding
+    markOnboardingCompleted();
+    return;
+  }
+  if (cloudSavedMatch) return;
+  if (match && !match.ended) return;
+
+  setTimeout(() => {
+    if (!account || account.onboardingCompleted) return;
+    if (match && !match.ended) return;
+    startOnboardingTour(false);
+  }, 550);
+}
+
+function startOnboardingTour(isReplay = false) {
+  const driverFactory = window.driver && window.driver.js && window.driver.js.driver;
+  if (typeof driverFactory !== "function") {
+    if (isReplay) toast("Komponen tur onboarding belum termuat. Muat ulang halaman.");
+    return;
+  }
+
+  if (match && !match.ended) {
+    if (isReplay) toast("Tur onboarding hanya bisa dibuka saat di luar pertandingan.");
+    return;
+  }
+
+  // Pastikan halaman Lobby aktif agar semua target highlight terlihat
+  if (typeof switchPage === "function") {
+    switchPage("lobby");
+  }
+
+  if (activeOnboardingDriver && typeof activeOnboardingDriver.destroy === "function") {
+    try { activeOnboardingDriver.destroy(); } catch (e) {}
+  }
+
+  const rawSteps = [
+    {
+      popover: {
+        title: "🎭 Selamat Datang di Who's Killer!",
+        description: "Ini tur singkat untuk pemain baru. Game deduksi sosial ini punya <strong>66 peran unik</strong>, <strong>19 skin</strong>, AI NPC natural, dan progres yang otomatis tersimpan di <strong>Neon DB</strong>.",
+        align: "center"
+      }
+    },
+    {
+      element: "#lobby-profile-card",
+      popover: {
+        title: "📊 Profil, Level, Gold & Rank",
+        description: "Pantau nama pemain, Level EXP, Gold, dan Rank kamu di sini. Semua progres tersinkronisasi otomatis ke akunmu.",
+        side: "bottom",
+        align: "start"
+      }
+    },
+    {
+      element: "#lobby-pref-card",
+      popover: {
+        title: "🎲 Preferensi Peran (40%)",
+        description: "Pilih peran favoritmu untuk mendapatkan <strong>peluang 40%</strong> memainkannya di mode Classic maupun Ranked, atau pilih <strong>Acak Penuh</strong>.",
+        side: "bottom",
+        align: "center"
+      }
+    },
+    {
+      element: "#lobby-modes-grid",
+      popover: {
+        title: "⚔️ Pilih Mode Bermain",
+        description: "Mulai dari <strong>Classic</strong> (santai 10 pemain), <strong>Ranked</strong> (kompetitif +RP), atau <strong>Custom &amp; Latihan</strong> (10/15/20 bot &amp; intip peran).",
+        side: "top",
+        align: "center"
+      }
+    },
+    {
+      element: "#nav-shop",
+      popover: {
+        title: "🛒 Shop (19 Skin Peran)",
+        description: "Gunakan Gold hasil bermain untuk membuka <strong>19 skin peran</strong> dengan efek visual dan audio khusus.",
+        side: "bottom",
+        align: "center"
+      }
+    },
+    {
+      element: "#nav-roles",
+      popover: {
+        title: "📜 Daftar 66 Peran",
+        description: "Pelajari skill seluruh fraksi <strong>Human (29)</strong>, <strong>Killer (18)</strong>, dan <strong>Netral (19)</strong>. Tab kuning <strong>Semua (66)</strong> aktif secara default.",
+        side: "bottom",
+        align: "center"
+      }
+    },
+    {
+      element: "#nav-account",
+      popover: {
+        title: "👤 Account &amp; ID Pemain",
+        description: "Lihat <strong>ID Pemain 6 digit</strong>, ubah nama (maks. 16 karakter), pilih avatar, cek riwayat match, atau tekan <strong>Ulangi Tur</strong> kapan saja.",
+        side: "bottom",
+        align: "center"
+      }
+    },
+    {
+      element: "#nav-settings",
+      popover: {
+        title: "⚙️ Settingan Permainan",
+        description: "Sesuaikan efek suara, volume, serta durasi fase <strong>Malam</strong>, <strong>Diskusi Siang</strong>, dan <strong>Voting</strong>.",
+        side: "bottom",
+        align: "end"
+      }
+    },
+    {
+      element: "#btn-practice-mode",
+      popover: {
+        title: "❓ Cara Bermain",
+        description: "Buka panduan lengkap fase <strong>Malam</strong>, <strong>Diskusi Siang</strong>, <strong>Voting</strong>, dan cara bermain seluruh <strong>66 peran</strong> kapan saja. Selamat bermain!",
+        side: "bottom",
+        align: "end"
+      }
+    }
+  ];
+
+  const steps = rawSteps.filter(step => {
+    if (!step.element) return true;
+    const el = document.querySelector(step.element);
+    return Boolean(el && el.getClientRects().length > 0);
+  });
+
+  if (steps.length === 0) return;
+
+  activeOnboardingDriver = driverFactory({
+    showProgress: true,
+    allowClose: true,
+    animate: true,
+    smoothScroll: true,
+    stagePadding: 6,
+    stageRadius: 10,
+    overlayOpacity: 0.72,
+    popoverClass: "wk-driver-popover",
+    progressText: "{{current}} dari {{total}}",
+    nextBtnText: "Lanjut →",
+    prevBtnText: "← Kembali",
+    doneBtnText: "🚀 Mulai Main!",
+    steps,
+    onPopoverRender: (popover, { state }) => {
+      if (!popover || !popover.footer) return;
+      if (state.activeIndex >= steps.length - 1) return;
+      const existing = popover.wrapper?.querySelector(".wk-driver-skip-row");
+      if (existing) existing.remove();
+      const row = document.createElement("div");
+      row.className = "wk-driver-skip-row";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wk-driver-skip-btn";
+      btn.textContent = "Lewati tur";
+      btn.onclick = () => {
+        if (activeOnboardingDriver) activeOnboardingDriver.destroy();
+      };
+      row.appendChild(btn);
+      popover.footer.insertAdjacentElement("afterend", row);
+    },
+    onDestroyed: () => {
+      activeOnboardingDriver = null;
+      if (!isReplay || (account && !account.onboardingCompleted)) {
+        markOnboardingCompleted();
+      }
+    }
+  });
+
+  activeOnboardingDriver.drive();
 }
 
 window.addEventListener("DOMContentLoaded", initApp);

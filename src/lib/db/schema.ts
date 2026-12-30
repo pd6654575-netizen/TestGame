@@ -23,6 +23,7 @@ export const playerProfiles = pgTable("player_profiles", {
   preferredRole: varchar("preferred_role", { length: 32 }).notNull().default("RANDOM"),
   ownedSkins: jsonb("owned_skins").$type<string[]>().notNull().default([]),
   equippedSkins: jsonb("equipped_skins").$type<Record<string, string>>().notNull().default({}),
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

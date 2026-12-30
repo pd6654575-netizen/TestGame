@@ -15,6 +15,7 @@ const profilePatchSchema = z.object({
   name: z.string().trim().min(1).max(MAX_PLAYER_NAME_LENGTH).optional(),
   avatar: z.enum(ALLOWED_AVATARS).optional(),
   preferredRole: z.string().max(40).optional(),
+  onboardingCompleted: z.boolean().optional(),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -47,6 +48,9 @@ export async function PATCH(req: NextRequest) {
   if (parsed.data.avatar !== undefined) updates.avatar = parsed.data.avatar;
   if (parsed.data.preferredRole !== undefined) {
     updates.preferredRole = normalizeRoleName(parsed.data.preferredRole);
+  }
+  if (parsed.data.onboardingCompleted !== undefined) {
+    updates.onboardingCompleted = parsed.data.onboardingCompleted;
   }
 
   await db

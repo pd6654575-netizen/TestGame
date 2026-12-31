@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MP_ALL_ROLES, MpRole } from "@/lib/multiplayer/roles";
@@ -49,8 +49,12 @@ export function MultiplayerLobbyClient() {
   const [targetNeutrals, setTargetNeutrals] = useState<number | null>(null);
   const [showRoleSetup, setShowRoleSetup] = useState(false);
   const [busy, setBusy] = useState(false);
+  const inFlightRef = useRef(false);
 
-  const loadRooms = useCallback(async () => {
+  const loadRooms = useCallback(async (force = false) => {
+    if (inFlightRef.current) return;
+    if (!force && typeof document !== "undefined" && document.hidden) return;
+    inFlightRef.current = true;
     try {
       const res = await fetch("/api/multiplayer/rooms", { cache: "no-store" });
       if (!res.ok) return;
@@ -58,14 +62,22 @@ export function MultiplayerLobbyClient() {
       setRooms(data.rooms || []);
       setMyRooms(data.myRooms || []);
     } finally {
+      inFlightRef.current = false;
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadRooms();
-    const id = setInterval(loadRooms, 4000);
-    return () => clearInterval(id);
+    loadRooms(true);
+    const id = setInterval(() => loadRooms(false), 5000);
+    const onVis = () => {
+      if (!document.hidden) loadRooms(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [loadRooms]);
 
   async function handleCreate(e: FormEvent) {
@@ -356,7 +368,7 @@ export function MultiplayerLobbyClient() {
       <section className="wk-panel" style={{ padding: "1.25rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.8rem" }}>
           <h2 style={{ color: "var(--gold-bright)", fontSize: "1.1rem" }}>🌍 Room Terbuka ({rooms.length})</h2>
-          <button type="button" className="wk-btn wk-btn-outline wk-btn-sm" onClick={loadRooms}>
+          <button type="button" className="wk-btn wk-btn-outline wk-btn-sm" onClick={() => loadRooms(true)}>
             🔄 Muat Ulang
           </button>
         </div>

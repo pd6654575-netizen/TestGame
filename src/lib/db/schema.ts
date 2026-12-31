@@ -132,7 +132,10 @@ export const mpRoomPlayers = pgTable(
     won: boolean("won"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("mp_room_players_room_idx").on(table.roomId, table.seat)]
+  (table) => [
+    index("mp_room_players_room_idx").on(table.roomId, table.seat),
+    index("mp_room_players_room_user_idx").on(table.roomId, table.userId),
+  ]
 );
 
 export const mpRoomMessages = pgTable(
@@ -152,7 +155,10 @@ export const mpRoomMessages = pgTable(
     body: text("body").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("mp_room_messages_room_id_idx").on(table.roomId, table.id)]
+  (table) => [
+    index("mp_room_messages_room_id_idx").on(table.roomId, table.id),
+    index("mp_room_messages_room_recip_id_idx").on(table.roomId, table.recipientUserId, table.id),
+  ]
 );
 
 export const mpRoomActions = pgTable(
@@ -168,7 +174,10 @@ export const mpRoomActions = pgTable(
     targetUserId: text("target_user_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("mp_room_actions_room_round_idx").on(table.roomId, table.round)]
+  (table) => [
+    index("mp_room_actions_room_round_idx").on(table.roomId, table.round),
+    index("mp_room_actions_room_round_actor_idx").on(table.roomId, table.round, table.actorUserId),
+  ]
 );
 
 export const mpRoomVotes = pgTable(
@@ -186,5 +195,8 @@ export const mpRoomVotes = pgTable(
     isSaveVote: boolean("is_save_vote").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("mp_room_votes_room_round_idx").on(table.roomId, table.round)]
+  (table) => [
+    index("mp_room_votes_room_round_idx").on(table.roomId, table.round),
+    index("mp_room_votes_room_round_voter_idx").on(table.roomId, table.round, table.voterUserId),
+  ]
 );

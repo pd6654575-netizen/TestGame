@@ -1590,6 +1590,27 @@ export async function maybeAdvanceRoomPhase(code: string, forceEarlyCheck = fals
   const cleanCode = normalizeRoomCode(code);
   if (!cleanCode) return false;
 
+  // Fast read-only pre-check avoids opening a FOR UPDATE transaction on every idle poll
+  if (!forceEarlyCheck) {
+    const [probe] = await db
+      .select({
+        status: mpRooms.status,
+        phase: mpRooms.phase,
+        phaseEndsAt: mpRooms.phaseEndsAt,
+        nightSec: mpRooms.nightSec,
+      })
+      .from(mpRooms)
+      .where(eq(mpRooms.code, cleanCode))
+      .limit(1);
+
+    if (!probe || probe.status !== "PLAYING" || !probe.phaseEndsAt) return false;
+    const now = Date.now();
+    const expired = now >= probe.phaseEndsAt.getTime();
+    const mightAutoSkipNight =
+      probe.phase === "NIGHT" && now - (probe.phaseEndsAt.getTime() - probe.nightSec * 1000) >= 4000;
+    if (!expired && !mightAutoSkipNight) return false;
+  }
+
   return db.transaction(async (tx) => {
     const locked = await tx.execute(sql`SELECT id FROM mp_rooms WHERE code = ${cleanCode} FOR UPDATE`);
     if (locked.rows.length === 0) return false;
@@ -1709,40 +1730,42 @@ export async function buildRoomSnapshotForUser(code: string, userId: string) {
     };
   }
 
-  const messages = await db
-    .select()
-    .from(mpRoomMessages)
-    .where(
-      and(
-        eq(mpRoomMessages.roomId, room.id),
-        or(isNull(mpRoomMessages.recipientUserId), eq(mpRoomMessages.recipientUserId, userId))
+  // Fetch messages, myAction, and myVotes in parallel for lower snapshot latency
+  const [messages, actionRows, myVotes] = await Promise.all([
+    db
+      .select()
+      .from(mpRoomMessages)
+      .where(
+        and(
+          eq(mpRoomMessages.roomId, room.id),
+          or(isNull(mpRoomMessages.recipientUserId), eq(mpRoomMessages.recipientUserId, userId))
+        )
       )
-    )
-    .orderBy(desc(mpRoomMessages.id))
-    .limit(90);
-
-  const [myAction] = await db
-    .select()
-    .from(mpRoomActions)
-    .where(
-      and(
-        eq(mpRoomActions.roomId, room.id),
-        eq(mpRoomActions.round, room.round),
-        eq(mpRoomActions.actorUserId, userId)
+      .orderBy(desc(mpRoomMessages.id))
+      .limit(60),
+    db
+      .select()
+      .from(mpRoomActions)
+      .where(
+        and(
+          eq(mpRoomActions.roomId, room.id),
+          eq(mpRoomActions.round, room.round),
+          eq(mpRoomActions.actorUserId, userId)
+        )
       )
-    )
-    .limit(1);
-
-  const myVotes = await db
-    .select()
-    .from(mpRoomVotes)
-    .where(
-      and(
-        eq(mpRoomVotes.roomId, room.id),
-        eq(mpRoomVotes.round, room.round),
-        eq(mpRoomVotes.voterUserId, userId)
-      )
-    );
+      .limit(1),
+    db
+      .select()
+      .from(mpRoomVotes)
+      .where(
+        and(
+          eq(mpRoomVotes.roomId, room.id),
+          eq(mpRoomVotes.round, room.round),
+          eq(mpRoomVotes.voterUserId, userId)
+        )
+      ),
+  ]);
+  const myAction = actionRows[0];
 
   const isEnded = room.status === "ENDED";
   const canSeeRole = (p: PlayerRow) => {

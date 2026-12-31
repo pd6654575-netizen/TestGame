@@ -19,15 +19,16 @@ function getPool(): Pool {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not configured in environment variables.");
   }
+  // Cache pool across warm serverless invocations in BOTH dev and production
+  // to avoid repeated TCP/TLS handshakes and connection leaks on Neon.
   const created = new Pool({
     connectionString,
-    max: 10,
-    idleTimeoutMillis: 30_000,
+    max: process.env.NODE_ENV === "production" ? 5 : 10,
+    idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
   });
-  if (process.env.NODE_ENV !== "production") {
-    globalThis.__wkPgPool = created;
-  }
+  globalThis.__wkPgPool = created;
   return created;
 }
 
@@ -36,9 +37,7 @@ function getDb(): AppDatabase {
     return globalThis.__wkDrizzleDb;
   }
   const created = drizzle(getPool(), { schema });
-  if (process.env.NODE_ENV !== "production") {
-    globalThis.__wkDrizzleDb = created;
-  }
+  globalThis.__wkDrizzleDb = created;
   return created;
 }
 

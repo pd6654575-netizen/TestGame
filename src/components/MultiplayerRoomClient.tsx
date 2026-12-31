@@ -177,9 +177,13 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const lastAdvancePingRef = useRef<number>(0);
   const inFlightRef = useRef<boolean>(false);
   const wasMemberRef = useRef<boolean>(false);
+  const lastSigRef = useRef<string>("");
+  const lastMsgIdRef = useRef<number>(0);
+  const roomStatusRef = useRef<string>("WAITING");
 
-  const fetchState = useCallback(async () => {
+  const fetchState = useCallback(async (force = false) => {
     if (inFlightRef.current) return;
+    if (!force && typeof document !== "undefined" && document.hidden) return;
     inFlightRef.current = true;
     try {
       const res = await fetch(`/api/multiplayer/rooms/${code}`, { cache: "no-store" });
@@ -194,6 +198,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
           setWasKicked(true);
           wasMemberRef.current = false;
         }
+        lastSigRef.current = "";
         setNotMember(data.room);
         setSnap(null);
         phaseEndsAtRef.current = null;
@@ -201,19 +206,32 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
         wasMemberRef.current = true;
         setWasKicked(false);
         setNotMember(null);
-        setSnap(data);
+        roomStatusRef.current = data.room.status;
+
         if (typeof data.serverNow === "number") {
           clockOffsetRef.current = data.serverNow - Date.now();
         }
         const endsMs = data.room.phaseEndsAt ? Date.parse(data.room.phaseEndsAt) : null;
         phaseEndsAtRef.current = Number.isFinite(endsMs) ? endsMs : null;
+
+        // Avoid redundant React re-renders on unchanged polls
+        const msgs = Array.isArray(data.messages) ? data.messages : [];
+        const newestMsgId = msgs.length > 0 ? msgs[msgs.length - 1].id : 0;
+        const sig = `${data.room.stateVersion}|${data.room.status}|${data.room.phase}|${data.room.round}|${data.room.phaseEndsAt || ""}|${newestMsgId}|${msgs.length}|${data.me?.myActionTargetUserId || ""}|${data.me?.myHasMainVoted ? 1 : 0}|${data.me?.myExtraVoteCount || 0}|${data.me?.mayorExtraVotes || 0}|${data.players?.length || 0}`;
+        if (sig !== lastSigRef.current || force) {
+          lastSigRef.current = sig;
+          setSnap(data);
+        }
+
         if (endsMs && data.room.status === "PLAYING") {
           const remMs = endsMs - (Date.now() + clockOffsetRef.current);
-          setLocalSec(Math.max(0, Math.ceil(remMs / 1000)));
-          setPhaseExpired(remMs <= 0);
+          const secVal = Math.max(0, Math.ceil(remMs / 1000));
+          const expVal = remMs <= 0;
+          setLocalSec((prev) => (prev === secVal ? prev : secVal));
+          setPhaseExpired((prev) => (prev === expVal ? prev : expVal));
         } else {
-          setLocalSec(0);
-          setPhaseExpired(false);
+          setLocalSec((prev) => (prev === 0 ? prev : 0));
+          setPhaseExpired((prev) => (prev === false ? prev : false));
         }
       }
     } catch {
@@ -224,37 +242,68 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   }, [code]);
 
   useEffect(() => {
-    fetchState();
-    const poll = setInterval(fetchState, 1500);
+    fetchState(true);
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
+
+    // Adaptive polling: faster during active PLAYING, calmer in WAITING, stop on ENDED
+    const scheduleNextPoll = () => {
+      if (cancelled) return;
+      const st = roomStatusRef.current;
+      const delay = st === "ENDED" ? 15000 : st === "PLAYING" ? 1400 : 3000;
+      pollTimer = setTimeout(async () => {
+        if (cancelled) return;
+        await fetchState(false);
+        scheduleNextPoll();
+      }, delay);
+    };
+    scheduleNextPoll();
+
     // High-frequency real-time countdown synced to server phaseEndsAt
     const tick = setInterval(() => {
       const endsMs = phaseEndsAtRef.current;
       if (!endsMs) return;
       const remMs = endsMs - (Date.now() + clockOffsetRef.current);
       const nextSec = Math.max(0, Math.ceil(remMs / 1000));
-      setLocalSec(nextSec);
+      setLocalSec((prev) => (prev === nextSec ? prev : nextSec));
       if (remMs <= 0) {
-        setPhaseExpired(true);
+        setPhaseExpired((prev) => (prev === true ? prev : true));
         const now = Date.now();
         if (now - lastAdvancePingRef.current >= 550) {
           lastAdvancePingRef.current = now;
-          fetchState();
+          fetchState(true);
         }
       } else {
-        setPhaseExpired(false);
+        setPhaseExpired((prev) => (prev === false ? prev : false));
       }
     }, 250);
+
+    const onVis = () => {
+      if (!document.hidden) fetchState(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
+
     return () => {
-      clearInterval(poll);
+      cancelled = true;
+      if (pollTimer) clearTimeout(pollTimer);
       clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [fetchState]);
 
   useEffect(() => {
-    if (feedRef.current) {
-      feedRef.current.scrollTop = feedRef.current.scrollHeight;
+    const el = feedRef.current;
+    const msgs = snap?.messages;
+    if (!el || !msgs || msgs.length === 0) return;
+    const newestId = msgs[msgs.length - 1].id;
+    if (newestId === lastMsgIdRef.current) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+    const isFirstLoad = lastMsgIdRef.current === 0;
+    lastMsgIdRef.current = newestId;
+    if (isFirstLoad || nearBottom) {
+      el.scrollTop = el.scrollHeight;
     }
-  }, [snap?.messages.length]);
+  }, [snap?.messages]);
 
   useEffect(() => {
     setPendingVoteUserId(null);
@@ -288,7 +337,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
         setError(data.error || "Terjadi kesalahan.");
         return false;
       }
-      await fetchState();
+      await fetchState(true);
       return true;
     } finally {
       setBusy(false);

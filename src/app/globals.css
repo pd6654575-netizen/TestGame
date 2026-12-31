@@ -234,6 +234,19 @@ a {
   background: var(--bg-main);
 }
 
+.wk-mp-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(260px, 1fr) minmax(250px, 320px);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .wk-mp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 780px) {
   .wk-grid-3 {
     grid-template-columns: 1fr;

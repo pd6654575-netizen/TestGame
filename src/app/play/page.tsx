@@ -24,6 +24,9 @@ export default async function PlayPage() {
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", minWidth: 0 }}>
+          <Link href="/multiplayer" className="wk-btn wk-btn-outline wk-btn-sm" style={{ whiteSpace: "nowrap" }}>
+            🌐 Multiplayer
+          </Link>
           <span
             style={{
               color: "var(--muted)",

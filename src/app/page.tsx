@@ -75,9 +75,14 @@ export default async function HomePage() {
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", flexWrap: "wrap" }}>
             {user ? (
-              <Link href="/play" className="wk-btn wk-btn-gold">
-                ▶ Lanjut Bermain
-              </Link>
+              <>
+                <Link href="/play" className="wk-btn wk-btn-gold">
+                  ▶ Mode Solo (66 Peran AI)
+                </Link>
+                <Link href="/multiplayer" className="wk-btn wk-btn-outline">
+                  🌐 Multiplayer Asli (Online)
+                </Link>
+              </>
             ) : (
               <>
                 <Link href="/auth/sign-up" className="wk-btn wk-btn-gold">

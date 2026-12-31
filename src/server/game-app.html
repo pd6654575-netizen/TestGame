@@ -4459,22 +4459,19 @@
         </div>
       </div>
 
-      <div class="data-transfer-box">
+      <div class="data-transfer-box" style="border-color:rgba(224,179,65,0.45);">
         <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
-          <strong class="text-gold" style="font-size:0.9rem;">💾 Ekspor &amp; Impor Data Akun</strong>
-          <span class="badge badge-cyan">JSON SAVE DATA</span>
+          <strong class="text-gold" style="font-size:0.9rem;">🎁 Kode Redeem Hadiah</strong>
+          <span class="badge badge-gold">EXP • GOLD • SKIN ACAK</span>
         </div>
         <p class="text-muted" style="font-size:0.78rem; margin-bottom:0.65rem;">
-          Cadangkan profil, Level, EXP (Maks 1000), Gold, Skin Peran, RP Ranked, preferensi peran, dan riwayat pertandingan ke file/teks JSON.
+          Masukkan kode redeem untuk mendapatkan hadiah spesial (<strong>EXP</strong>, <strong>Gold</strong>, atau <strong>Skin Shop acak</strong>) langsung ke akunmu. Setiap kode hanya dapat diklaim 1x per akun.
         </p>
-        <div class="flex gap-1 flex-wrap">
-          <button class="btn-cyan" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="exportAccountToTextarea()">📋 Tampilkan &amp; Salin JSON</button>
-          <button class="btn-gold" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="downloadAccountJsonFile()">⬇️ Unduh File (.json)</button>
-          <button class="btn-emerald" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="importAccountFromTextarea()">📥 Impor dari Teks JSON</button>
-          <button class="btn-outline" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="document.getElementById('acc-import-file').click()">📂 Pilih File (.json)</button>
-          <input type="file" id="acc-import-file" accept=".json,application/json" class="hidden" onchange="handleAccountFileUpload(event)">
+        <div class="flex gap-1 flex-wrap items-center">
+          <input id="acc-redeem-input" type="text" maxlength="40" placeholder="Masukkan kode redeem..." style="flex:1; min-width:180px; padding:0.48rem 0.7rem; border-radius:8px; border:1px solid rgba(255,255,255,0.16); background:rgba(11,13,19,0.75); color:#f8fafc; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;" onkeydown="if(event.key==='Enter') redeemGiftCode('acc')">
+          <button type="button" class="btn-gold" style="padding:0.48rem 0.95rem; font-size:0.82rem;" onclick="redeemGiftCode('acc')">🎉 Klaim Kode</button>
         </div>
-        <textarea id="acc-json-io" class="data-json-area" placeholder="Klik &quot;Tampilkan &amp; Salin JSON&quot; untuk melihat data akun, atau tempel JSON save data di sini lalu klik &quot;Impor dari Teks JSON&quot;..."></textarea>
+        <div id="acc-redeem-status" class="text-muted" style="font-size:0.76rem; margin-top:0.5rem;"></div>
       </div>
     </div>
 
@@ -5081,22 +5078,19 @@
         <button class="btn-gold" onclick="saveConfig()">Simpan Settingan</button>
       </div>
 
-      <div class="data-transfer-box">
+      <div class="data-transfer-box" style="border-color:rgba(224,179,65,0.45);">
         <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
-          <strong class="text-gold" style="font-size:0.9rem;">📦 Ekspor &amp; Impor Preset Pengaturan, EXP &amp; Gold</strong>
-          <span class="badge badge-neutral">SETTING, EXP &amp; GOLD</span>
+          <strong class="text-gold" style="font-size:0.9rem;">🎁 Kode Redeem Hadiah</strong>
+          <span class="badge badge-gold">EXP • GOLD • SKIN ACAK</span>
         </div>
         <p class="text-muted" style="font-size:0.78rem; margin-bottom:0.65rem;">
-          Simpan atau muat preset pengaturan durasi fase, audio, susunan peran latihan, serta <strong>EXP (Maks 1000) &amp; Gold</strong> pemain dalam format JSON.
+          Masukkan kode redeem untuk mendapatkan hadiah spesial (<strong>EXP</strong>, <strong>Gold</strong>, atau <strong>Skin Shop acak</strong>) langsung ke akunmu. Setiap kode hanya dapat diklaim 1x per akun.
         </p>
-        <div class="flex gap-1 flex-wrap">
-          <button class="btn-cyan" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="exportSettingsPresetToTextarea()">📋 Tampilkan &amp; Salin Preset</button>
-          <button class="btn-gold" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="downloadSettingsPresetFile()">⬇️ Unduh Preset (.json)</button>
-          <button class="btn-emerald" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="importSettingsPresetFromTextarea()">📥 Impor Preset dari Teks</button>
-          <button class="btn-outline" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="document.getElementById('cfg-import-file').click()">📂 Pilih File Preset</button>
-          <input type="file" id="cfg-import-file" accept=".json,application/json" class="hidden" onchange="handleSettingsFileUpload(event)">
+        <div class="flex gap-1 flex-wrap items-center">
+          <input id="cfg-redeem-input" type="text" maxlength="40" placeholder="Masukkan kode redeem..." style="flex:1; min-width:180px; padding:0.48rem 0.7rem; border-radius:8px; border:1px solid rgba(255,255,255,0.16); background:rgba(11,13,19,0.75); color:#f8fafc; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;" onkeydown="if(event.key==='Enter') redeemGiftCode('cfg')">
+          <button type="button" class="btn-gold" style="padding:0.48rem 0.95rem; font-size:0.82rem;" onclick="redeemGiftCode('cfg')">🎉 Klaim Kode</button>
         </div>
-        <textarea id="cfg-json-io" class="data-json-area" placeholder="Klik &quot;Tampilkan &amp; Salin Preset&quot; untuk melihat preset JSON (beserta Exp &amp; Gold pemain), atau tempel JSON preset di sini lalu klik &quot;Impor Preset dari Teks&quot;..."></textarea>
+        <div id="cfg-redeem-status" class="text-muted" style="font-size:0.76rem; margin-top:0.5rem;"></div>
       </div>
       <div id="settings-app-download-box" class="data-transfer-box" style="margin-top:1.1rem; border-color:rgba(224,179,65,0.45);">
         <div class="flex justify-between items-center flex-wrap gap-1" style="margin-bottom:0.35rem;">
@@ -6401,6 +6395,61 @@ async function buyOrToggleShopSkin(skinId) {
     renderShopUI();
   } catch (err) {
     toast(err.message || "Gagal memproses pembelian skin.");
+  }
+}
+
+async function redeemGiftCode(source) {
+  const input = document.getElementById(source === "acc" ? "acc-redeem-input" : "cfg-redeem-input");
+  const statusEl = document.getElementById(source === "acc" ? "acc-redeem-status" : "cfg-redeem-status");
+  if (!input) return;
+  const code = (input.value || "").trim().toUpperCase();
+  if (!code) {
+    if (statusEl) {
+      statusEl.textContent = "Masukkan kode redeem terlebih dahulu.";
+      statusEl.style.color = "#fda4af";
+    }
+    return toast("Masukkan kode redeem terlebih dahulu!");
+  }
+  if (statusEl) {
+    statusEl.textContent = "Memverifikasi kode redeem...";
+    statusEl.style.color = "#94a3b8";
+  }
+  try {
+    const res = await cloudApiFetch("/api/game/redeem", {
+      method: "POST",
+      body: JSON.stringify({ code })
+    });
+    if (res && res.account) {
+      account.exp = res.account.exp;
+      account.level = res.account.level;
+      account.gold = res.account.gold;
+      if (Array.isArray(res.account.ownedSkins)) account.ownedSkins = res.account.ownedSkins;
+      account.redeemedCodes = res.account.redeemedCodes || [];
+    }
+    input.value = "";
+    let msg = "";
+    if (res && res.reward && res.reward.kind === "RANDOM_SKIN") {
+      const skinObj = (typeof SHOP_SKINS !== "undefined" ? SHOP_SKINS : []).find(s => s.id === res.reward.skinId);
+      const skinLabel = skinObj ? `${skinObj.icon} ${skinObj.role} — ${skinObj.name}` : `Peran ${res.reward.skinRole}`;
+      msg = `🎉 Berhasil! Kamu mendapatkan Skin Shop acak: ${skinLabel}!`;
+    } else {
+      msg = `🎉 Berhasil! +${res.reward.expGain} EXP & +${Number(res.reward.goldGain).toLocaleString("id-ID")} Gold telah masuk ke akunmu!`;
+    }
+    if (statusEl) {
+      statusEl.textContent = msg;
+      statusEl.style.color = "#86efac";
+    }
+    playSfx("coin");
+    toast(msg);
+    if (typeof refreshHeaderAndProfile === "function") refreshHeaderAndProfile();
+    if (typeof renderShopUI === "function") renderShopUI();
+  } catch (err) {
+    const errMsg = (err && err.message) || "Kode redeem tidak valid.";
+    if (statusEl) {
+      statusEl.textContent = `❌ ${errMsg}`;
+      statusEl.style.color = "#fda4af";
+    }
+    toast(errMsg);
   }
 }
 

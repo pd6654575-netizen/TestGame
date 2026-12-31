@@ -78,6 +78,43 @@ export function sanitizeOwnedSkins(raw: unknown): string[] {
   return [...new Set(raw.filter((s): s is string => typeof s === "string" && s in SKIN_CATALOG))];
 }
 
+export type RedeemRewardConfig =
+  | { kind: "CURRENCY"; exp: number; gold: number }
+  | { kind: "RANDOM_SKIN" };
+
+export const REDEEM_REWARD = {
+  exp: 100,
+  gold: 100000,
+} as const;
+
+export const DEFAULT_REDEEM_CODES: Record<string, RedeemRewardConfig> = {
+  WHOKILLER2026: { kind: "CURRENCY", exp: 100, gold: 100000 },
+  WHOKILLER2027: { kind: "CURRENCY", exp: 100, gold: 999999 },
+  AYOMAINWHOKILLER: { kind: "RANDOM_SKIN" },
+};
+
+export function getRedeemReward(rawCode: string): ({ code: string } & RedeemRewardConfig) | null {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return null;
+
+  if (Object.prototype.hasOwnProperty.call(DEFAULT_REDEEM_CODES, code)) {
+    return { code, ...DEFAULT_REDEEM_CODES[code] };
+  }
+
+  const extraEnv = process.env.REDEEM_CODES || "";
+  if (extraEnv) {
+    const extras = extraEnv
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
+    if (extras.includes(code)) {
+      return { code, kind: "CURRENCY", ...REDEEM_REWARD };
+    }
+  }
+
+  return null;
+}
+
 export function sanitizeEquippedSkins(raw: unknown, ownedSkins: string[]): Record<string, string> {
   if (!raw || typeof raw !== "object") return {};
   const ownedSet = new Set(ownedSkins);

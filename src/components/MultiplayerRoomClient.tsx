@@ -155,6 +155,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [chatText, setChatText] = useState("");
   const [pendingVoteUserId, setPendingVoteUserId] = useState<string | null>(null);
   const [selectedNightTarget, setSelectedNightTarget] = useState<string | null>(null);
+  const [swapFirstUserId, setSwapFirstUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [localSec, setLocalSec] = useState(0);
@@ -258,6 +259,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   useEffect(() => {
     setPendingVoteUserId(null);
     setSelectedNightTarget(null);
+    setSwapFirstUserId(null);
   }, [snap?.room.phase, snap?.room.round]);
 
   function openSettingsDrawer() {
@@ -350,6 +352,32 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
   async function handleJudgePick(targetUserId: string) {
     await postJson(`/api/multiplayer/rooms/${code}/action`, { kind: "JUDGE", targetUserId });
+  }
+
+  async function handleHanamiRewind() {
+    await postJson(`/api/multiplayer/rooms/${code}/action`, { kind: "HANAMI" });
+  }
+
+  async function handleDictatorPick(targetUserId: string, targetName: string) {
+    if (!window.confirm(`Gunakan hak mutlak Diktator untuk mengeliminasi ${targetName}? (1x pakai)`)) return;
+    await postJson(`/api/multiplayer/rooms/${code}/action`, { kind: "DICTATOR", targetUserId });
+  }
+
+  async function handleSwapperPick(targetUserId: string) {
+    if (!swapFirstUserId) {
+      setSwapFirstUserId(targetUserId);
+      return;
+    }
+    if (swapFirstUserId === targetUserId) {
+      setSwapFirstUserId(null);
+      return;
+    }
+    const ok = await postJson(`/api/multiplayer/rooms/${code}/action`, {
+      kind: "SWAP_VOTE",
+      targetUserId: swapFirstUserId,
+      secondTargetUserId: targetUserId,
+    });
+    if (ok) setSwapFirstUserId(null);
   }
 
   async function handleVote(mode: "VOTE" | "SKIP" | "MAYOR_EXTRA" | "MAYOR_SAVE", targetUserId?: string) {
@@ -445,9 +473,29 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const ghoulEaten = typeof me.extraState?.ghoulEaten === "number" ? me.extraState.ghoulEaten : 0;
   const parryPoints = typeof me.extraState?.parryPoints === "number" ? me.extraState.parryPoints : 0;
   const usesLeft = typeof me.extraState?.usesLeft === "number" ? me.extraState.usesLeft : 1;
-  const isPostDeathActor = !me.alive && (me.role === "Angel" || me.role === "Dementor");
+  const hanamiUses = typeof me.extraState?.hanamiUses === "number" ? me.extraState.hanamiUses : 3;
+  const swapperUses = typeof me.extraState?.swapperUses === "number" ? me.extraState.swapperUses : 2;
+  const dictatorUsed = Boolean(me.extraState?.dictatorUsed);
+  const isPostDeathActor =
+    !me.alive && (me.role === "Angel" || me.role === "Dementor" || me.role === "Hunter");
 
   const hasJudgeTrial = room.judgeDefendants.length >= 2;
+  const canDictatorAct =
+    room.status === "PLAYING" &&
+    room.phase === "VOTE" &&
+    !phaseExpired &&
+    me.alive &&
+    !isTrapped &&
+    me.role === "Dictator" &&
+    !dictatorUsed;
+  const canSwapperAct =
+    room.status === "PLAYING" &&
+    room.phase === "VOTE" &&
+    !phaseExpired &&
+    me.alive &&
+    !isTrapped &&
+    me.role === "Swapper" &&
+    swapperUses > 0;
   const canChat = room.status !== "PLAYING" || (!phaseExpired && me.alive && room.phase !== "NIGHT");
   const canVoteNow =
     room.status === "PLAYING" &&
@@ -896,6 +944,39 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   👼 Pilih pemain hidup di malam hari untuk diberi perisai permanen.
                 </div>
               )}
+              {me.role === "Hunter" && !me.alive && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🏹 Balas dendam! Pilih 1 pemain hidup di malam hari untuk ditembak ({me.shieldCharges}/1).
+                </div>
+              )}
+              {me.role === "Hanami" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                  <div className="wk-feature-card" style={{ padding: "0.6rem", fontSize: "0.8rem" }}>
+                    🌸 Mundurkan Waktu (+20s): <strong style={{ color: "var(--gold-bright)" }}>{hanamiUses}/3</strong>
+                  </div>
+                  {room.status === "PLAYING" && me.alive && hanamiUses > 0 && !phaseExpired && (
+                    <button
+                      type="button"
+                      className="wk-btn wk-btn-gold wk-btn-sm"
+                      disabled={busy}
+                      onClick={handleHanamiRewind}
+                    >
+                      🌸 Mundurkan Waktu +20s
+                    </button>
+                  )}
+                </div>
+              )}
+              {me.role === "Dictator" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🏛️ Hak Diktator: <strong>{dictatorUsed ? "Sudah dipakai" : "1x Siap (saat Voting)"}</strong>
+                </div>
+              )}
+              {me.role === "Swapper" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🔄 Tukar Vote: <strong style={{ color: "var(--cyan)" }}>{swapperUses}/2</strong>
+                  {swapFirstUserId && <div style={{ fontSize: "0.7rem", color: "var(--gold-bright)", marginTop: "0.2rem" }}>Pilih pemain ke-2 untuk ditukar suaranya!</div>}
+                </div>
+              )}
               {me.role === "Dragon Master" && (
                 <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
                   🐉 Peluang Serang Naga:{" "}
@@ -1048,7 +1129,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
               const targetMode =
                 !me.alive && me.role === "Dementor"
                   ? "DEAD_UN_CLEANED"
-                  : !me.alive && me.role === "Angel"
+                  : !me.alive && (me.role === "Angel" || me.role === "Hunter")
                     ? "ALIVE_OTHER"
                     : me.roleInfo?.targetMode || "NONE";
               const eligibleNightTarget =
@@ -1156,6 +1237,37 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                         onClick={() => handleJudgePick(p.userId)}
                       >
                         ⚖️
+                      </button>
+                    )}
+
+                    {canDictatorAct && p.alive && !isMe && (
+                      <button
+                        type="button"
+                        className="wk-btn wk-btn-gold wk-btn-sm"
+                        style={{ padding: "0.28rem 0.5rem", fontSize: "0.7rem" }}
+                        disabled={busy}
+                        title="Hak Diktator: eliminasi langsung target (1x)"
+                        onClick={() => handleDictatorPick(p.userId, p.name)}
+                      >
+                        🏛️
+                      </button>
+                    )}
+
+                    {canSwapperAct && p.alive && (
+                      <button
+                        type="button"
+                        className="wk-btn wk-btn-outline wk-btn-sm"
+                        style={{
+                          padding: "0.28rem 0.5rem",
+                          fontSize: "0.7rem",
+                          borderColor: swapFirstUserId === p.userId ? "rgba(0,229,255,0.8)" : undefined,
+                          color: swapFirstUserId === p.userId ? "var(--cyan)" : undefined,
+                        }}
+                        disabled={busy}
+                        title="Swapper: tukar suara antara 2 pemain"
+                        onClick={() => handleSwapperPick(p.userId)}
+                      >
+                        🔄
                       </button>
                     )}
 

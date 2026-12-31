@@ -3,10 +3,11 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { mpRoomActions, mpRoomMessages, mpRoomPlayers, mpRooms } from "@/lib/db/schema";
+import { mpRoomActions, mpRoomMessages, mpRoomPlayers, mpRooms, mpRoomVotes } from "@/lib/db/schema";
 import {
   MP_ROLE_INFO,
   MpRole,
+  checkWinnerAfterLeave,
   maybeAdvanceRoomPhase,
   normalizeRoomCode,
   playerCanActAtNight,
@@ -15,8 +16,9 @@ import {
 export const dynamic = "force-dynamic";
 
 const actionSchema = z.object({
-  targetUserId: z.string().min(1).max(128),
-  kind: z.enum(["NIGHT", "JUDGE"]).default("NIGHT"),
+  targetUserId: z.string().min(1).max(128).optional(),
+  secondTargetUserId: z.string().min(1).max(128).optional(),
+  kind: z.enum(["NIGHT", "JUDGE", "DICTATOR", "HANAMI", "SWAP_VOTE"]).default("NIGHT"),
 });
 
 export async function POST(
@@ -43,8 +45,9 @@ export async function POST(
   const { code: rawCode } = await context.params;
   const code = normalizeRoomCode(rawCode);
 
-  // Advance expired phase immediately before checking action eligibility
   await maybeAdvanceRoomPhase(code, false);
+
+  let checkWinAfter = false;
 
   const result = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT id FROM mp_rooms WHERE code = ${code} FOR UPDATE`);
@@ -65,15 +68,150 @@ export async function POST(
     if (!me) {
       return { status: 403 as const, error: "Kamu bukan anggota room ini." };
     }
-    const canPostDeathNight =
-      parsed.data.kind === "NIGHT" && (me.role === "Angel" || me.role === "Dementor");
-    if (!me.alive && !canPostDeathNight) {
-      return { status: 403 as const, error: "Kamu tidak dapat memakai skill saat sudah gugur." };
+
+    const extra = me.extraState && typeof me.extraState === "object" ? { ...me.extraState } : {};
+
+    // HANAMI: rewind timer +20s anytime while alive (3x per match)
+    if (parsed.data.kind === "HANAMI") {
+      if (!me.alive || me.role !== "Hanami") {
+        return { status: 403 as const, error: "Hanya Hanami yang hidup dapat memundurkan waktu." };
+      }
+      const uses = typeof extra.hanamiUses === "number" ? extra.hanamiUses : 3;
+      if (uses <= 0) {
+        return { status: 409 as const, error: "Skill Hanami sudah habis (0/3)." };
+      }
+      if (!room.phaseEndsAt) {
+        return { status: 409 as const, error: "Timer tidak sedang aktif." };
+      }
+      const nextEndsAt = new Date(room.phaseEndsAt.getTime() + 20_000);
+      extra.hanamiUses = uses - 1;
+      await tx.update(mpRoomPlayers).set({ extraState: extra }).where(eq(mpRoomPlayers.id, me.id));
+      await tx
+        .update(mpRooms)
+        .set({ phaseEndsAt: nextEndsAt, stateVersion: room.stateVersion + 1, updatedAt: new Date() })
+        .where(eq(mpRooms.id, room.id));
+      await tx.insert(mpRoomMessages).values({
+        roomId: room.id,
+        round: room.round,
+        phase: room.phase,
+        senderName: "Sistem",
+        senderAvatar: "🌸",
+        kind: "ALERT",
+        body: `🌸 Hanami memundurkan waktu +20 detik! (Sisa ${uses - 1}/3)`,
+      });
+      return { status: 200 as const };
     }
 
-    const target = allPlayers.find((p) => p.userId === parsed.data.targetUserId);
+    const target = parsed.data.targetUserId
+      ? allPlayers.find((p) => p.userId === parsed.data.targetUserId)
+      : undefined;
     if (!target) {
       return { status: 404 as const, error: "Target tidak ditemukan." };
+    }
+
+    // DICTATOR: 1x during VOTE — immediately eliminates target and gains 1-hit shield
+    if (parsed.data.kind === "DICTATOR") {
+      if (!me.alive || me.role !== "Dictator") {
+        return { status: 403 as const, error: "Hanya Dictator yang hidup dapat memakai hak diktator." };
+      }
+      if (room.phase !== "VOTE") {
+        return { status: 409 as const, error: "Skill Dictator hanya aktif saat Voting." };
+      }
+      if (Boolean(extra.dictatorUsed)) {
+        return { status: 409 as const, error: "Skill Dictator hanya dapat dipakai 1x per permainan." };
+      }
+      if (!target.alive || target.userId === me.userId) {
+        return { status: 400 as const, error: "Pilih pemain hidup lain sebagai target diktator." };
+      }
+      extra.dictatorUsed = true;
+      await tx.update(mpRoomPlayers).set({ extraState: extra, hasShield: true }).where(eq(mpRoomPlayers.id, me.id));
+      await tx.update(mpRoomPlayers).set({ alive: false }).where(eq(mpRoomPlayers.id, target.id));
+      await tx.insert(mpRoomMessages).values({
+        roomId: room.id,
+        round: room.round,
+        phase: "VOTE",
+        senderName: "Sistem",
+        senderAvatar: "🏛️",
+        kind: "ALERT",
+        body: `🏛️ Diktator (${me.name}) mengeksekusi ${target.name} langsung (Peran: ${target.role} • ${target.faction}) dan mendapat perisai 1x serang!`,
+      });
+      const nextRound = room.round + 1;
+      await tx
+        .update(mpRooms)
+        .set({
+          round: nextRound,
+          phase: "NIGHT",
+          phaseEndsAt: new Date(Date.now() + room.nightSec * 1000),
+          judgeDefendants: [],
+          lastVoteResult: {
+            round: room.round,
+            outcome: "ELIMINATED",
+            victimUserId: target.userId,
+            victimName: target.name,
+            victimRole: target.role,
+            victimFaction: target.faction,
+            skipVotes: 0,
+            topVotes: 1,
+            entries: [{ userId: target.userId, name: target.name, avatar: target.avatar, votes: 1, isTop: true }],
+            message: `🏛️ Keputusan mutlak Dictator mengeliminasi ${target.name} (${target.role} • ${target.faction}).`,
+            createdAt: new Date().toISOString(),
+          },
+          stateVersion: room.stateVersion + 1,
+          updatedAt: new Date(),
+        })
+        .where(eq(mpRooms.id, room.id));
+      checkWinAfter = true;
+      return { status: 200 as const };
+    }
+
+    // SWAP_VOTE: 2x during VOTE — swaps all votes between 2 players
+    if (parsed.data.kind === "SWAP_VOTE") {
+      if (!me.alive || me.role !== "Swapper") {
+        return { status: 403 as const, error: "Hanya Swapper yang hidup dapat menukar vote." };
+      }
+      if (room.phase !== "VOTE") {
+        return { status: 409 as const, error: "Skill Swapper hanya aktif saat Voting." };
+      }
+      const uses = typeof extra.swapperUses === "number" ? extra.swapperUses : 2;
+      if (uses <= 0) {
+        return { status: 409 as const, error: "Skill Swapper sudah habis (0/2)." };
+      }
+      const target2 = parsed.data.secondTargetUserId
+        ? allPlayers.find((p) => p.userId === parsed.data.secondTargetUserId)
+        : undefined;
+      if (!target2 || target.userId === target2.userId) {
+        return { status: 400 as const, error: "Pilih 2 pemain berbeda untuk ditukar suaranya." };
+      }
+      const roundVotes = await tx
+        .select()
+        .from(mpRoomVotes)
+        .where(and(eq(mpRoomVotes.roomId, room.id), eq(mpRoomVotes.round, room.round)));
+      for (const v of roundVotes) {
+        if (v.targetUserId === target.userId) {
+          await tx.update(mpRoomVotes).set({ targetUserId: target2.userId }).where(eq(mpRoomVotes.id, v.id));
+        } else if (v.targetUserId === target2.userId) {
+          await tx.update(mpRoomVotes).set({ targetUserId: target.userId }).where(eq(mpRoomVotes.id, v.id));
+        }
+      }
+      extra.swapperUses = uses - 1;
+      await tx.update(mpRoomPlayers).set({ extraState: extra }).where(eq(mpRoomPlayers.id, me.id));
+      await tx.insert(mpRoomMessages).values({
+        roomId: room.id,
+        round: room.round,
+        phase: "VOTE",
+        senderName: "Sistem",
+        senderAvatar: "🔄",
+        kind: "ALERT",
+        body: `🔄 Swapper menukar seluruh suara antara ${target.name} dan ${target2.name}! (Sisa ${uses - 1}/2)`,
+      });
+      return { status: 200 as const };
+    }
+
+    const canPostDeathNight =
+      parsed.data.kind === "NIGHT" &&
+      (me.role === "Angel" || me.role === "Dementor" || me.role === "Hunter");
+    if (!me.alive && !canPostDeathNight) {
+      return { status: 403 as const, error: "Kamu tidak dapat memakai skill saat sudah gugur." };
     }
 
     if (parsed.data.kind === "JUDGE") {
@@ -115,7 +253,7 @@ export async function POST(
       return { status: 200 as const };
     }
 
-    // Night action (single-source-of-truth across all 66 roles)
+    // Night action
     if (room.phase !== "NIGHT") {
       return { status: 409 as const, error: "Skill malam hanya aktif saat Fase Malam." };
     }
@@ -128,13 +266,7 @@ export async function POST(
       const existingDead = await tx
         .select()
         .from(mpRoomActions)
-        .where(
-          and(
-            eq(mpRoomActions.roomId, room.id),
-            eq(mpRoomActions.round, room.round),
-            eq(mpRoomActions.actorUserId, me.userId)
-          )
-        )
+        .where(and(eq(mpRoomActions.roomId, room.id), eq(mpRoomActions.round, room.round), eq(mpRoomActions.actorUserId, me.userId)))
         .limit(1);
       if (existingDead.length > 0) {
         return { status: 409 as const, error: "Aksi malam kamu sudah terkunci pada ronde ini." };
@@ -149,8 +281,8 @@ export async function POST(
       return { status: 200 as const };
     }
 
-    if (me.role === "Angel" && me.alive) {
-      return { status: 403 as const, error: "Skill Angel hanya aktif setelah tereliminasi." };
+    if ((me.role === "Angel" || me.role === "Hunter") && me.alive) {
+      return { status: 403 as const, error: `Skill ${me.role} hanya aktif setelah tereliminasi.` };
     }
 
     const roleDef = me.role ? MP_ROLE_INFO[me.role as MpRole] : null;
@@ -181,13 +313,7 @@ export async function POST(
     const existing = await tx
       .select()
       .from(mpRoomActions)
-      .where(
-        and(
-          eq(mpRoomActions.roomId, room.id),
-          eq(mpRoomActions.round, room.round),
-          eq(mpRoomActions.actorUserId, me.userId)
-        )
-      )
+      .where(and(eq(mpRoomActions.roomId, room.id), eq(mpRoomActions.round, room.round), eq(mpRoomActions.actorUserId, me.userId)))
       .limit(1);
 
     if (existing.length > 0) {
@@ -209,6 +335,10 @@ export async function POST(
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  await maybeAdvanceRoomPhase(code, true);
+  if (checkWinAfter) {
+    await checkWinnerAfterLeave(code);
+  } else {
+    await maybeAdvanceRoomPhase(code, true);
+  }
   return NextResponse.json({ ok: true });
 }

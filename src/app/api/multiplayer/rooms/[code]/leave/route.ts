@@ -45,6 +45,22 @@ export async function POST(
         kind: "ALERT",
         body: `${leaving.name} meninggalkan pertandingan.`,
       });
+      // Cancel Judge trial if one of the defendants left mid-vote so Skip unlocks cleanly
+      if (Array.isArray(room.judgeDefendants) && room.judgeDefendants.includes(leaving.userId)) {
+        await tx
+          .update(mpRooms)
+          .set({ judgeDefendants: [], stateVersion: room.stateVersion + 1, updatedAt: new Date() })
+          .where(eq(mpRooms.id, room.id));
+        await tx.insert(mpRoomMessages).values({
+          roomId: room.id,
+          round: room.round,
+          phase: room.phase,
+          senderName: "Sistem",
+          senderAvatar: "⚖️",
+          kind: "ALERT",
+          body: `⚖️ Sidang Judge dibatalkan karena terdakwa (${leaving.name}) meninggalkan pertandingan.`,
+        });
+      }
       return;
     }
 

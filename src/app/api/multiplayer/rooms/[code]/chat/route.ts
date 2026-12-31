@@ -8,6 +8,9 @@ import { maybeAdvanceRoomPhase, normalizeRoomCode } from "@/lib/multiplayer/engi
 
 export const dynamic = "force-dynamic";
 
+const CHAT_COOLDOWN_MS = 1000;
+const chatRateMap = new Map<string, number>();
+
 const chatSchema = z.object({
   body: z.string().trim().min(1).max(260),
 });
@@ -59,6 +62,23 @@ export async function POST(
   }
   if (room.status === "PLAYING" && room.phase === "NIGHT") {
     return NextResponse.json({ error: "Chat diskusi ditutup saat Fase Malam." }, { status: 403 });
+  }
+
+  // Lightweight per-user anti-spam cooldown (1s) with pruning
+  const rateKey = `${code}:${session.user.id}`;
+  const now = Date.now();
+  const prev = chatRateMap.get(rateKey) || 0;
+  if (now - prev < CHAT_COOLDOWN_MS) {
+    return NextResponse.json(
+      { error: "Terlalu cepat! Tunggu 1 detik sebelum mengirim pesan lagi." },
+      { status: 429 }
+    );
+  }
+  chatRateMap.set(rateKey, now);
+  if (chatRateMap.size > 500) {
+    for (const [k, ts] of chatRateMap.entries()) {
+      if (now - ts > 60_000) chatRateMap.delete(k);
+    }
   }
 
   await db.insert(mpRoomMessages).values({

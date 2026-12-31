@@ -189,14 +189,27 @@ async function grantRewardsAndEndTx(
 
   if (room.rewardsGranted) return;
 
+  const baseWonMap = new Map<string, boolean>();
   for (const p of players) {
     const survivorWon = p.role === "Survivor" && p.alive;
     const traitorWon =
       p.role === "Traitor" &&
       (Boolean(getExtra(p).traitorKilled) ? winningFaction === "Killer" : winningFaction === "Human");
-    const won = soloWinnerUserId
+    const baseWon = soloWinnerUserId
       ? p.userId === soloWinnerUserId || survivorWon
       : p.faction === winningFaction || survivorWon || traitorWon;
+    baseWonMap.set(p.userId, baseWon);
+  }
+
+  for (const p of players) {
+    let won = baseWonMap.get(p.userId) ?? false;
+    // Bee wins alongside the player they possessed!
+    if (p.role === "Bee") {
+      const pid = getExtra(p).possessedId;
+      if (typeof pid === "string" && baseWonMap.get(pid)) {
+        won = true;
+      }
+    }
 
     await tx.update(mpRoomPlayers).set({ won }).where(eq(mpRoomPlayers.id, p.id));
 
@@ -403,13 +416,22 @@ export async function checkWinnerAfterLeave(code: string): Promise<void> {
 
 export function playerCanActAtNight(p: PlayerRow, allPlayers: PlayerRow[]): boolean {
   if (!p.role) return false;
-  // Post-death active skills: Angel (shield) & Dementor (1x self-revive by possessing corpse)
+  // Post-death active skills: Angel (shield), Dementor (1x self-revive), & Hunter (1x revenge shot)
   if (!p.alive) {
     if (p.role === "Angel") return allPlayers.some((x) => x.alive);
     if (p.role === "Dementor") {
       return !Boolean(getExtra(p).dementorRevived) && allPlayers.some((x) => !x.alive && !x.cleaned && x.userId !== p.userId);
     }
+    if (p.role === "Hunter") {
+      return p.shieldCharges > 0 && allPlayers.some((x) => x.alive);
+    }
     return false;
+  }
+  // Hunter only shoots after death (not while alive)
+  if (p.role === "Hunter") return false;
+  // Hero only unlocks kill at <= 4 living players
+  if (p.role === "Hero") {
+    return allPlayers.filter((x) => x.alive).length <= 4;
   }
   // Trapped by Baiter cannot act at night
   if (numExtra(p, "trappedRounds", 0) > 0) return false;
@@ -447,7 +469,7 @@ function getBotNightActionForPlayer(bot: PlayerRow, players: PlayerRow[]): { act
   const aliveNonKillers = aliveOthers.filter((p) => p.faction !== "Killer");
   const deadRevivable = players.filter((p) => !p.alive && !p.cleaned && p.userId !== bot.userId);
 
-  // Post-death Bot Angel & Bot Dementor actions
+  // Post-death Bot Angel, Bot Dementor, & Bot Hunter actions
   if (!bot.alive) {
     if (bot.role === "Angel") {
       const t = randomPick(aliveOthers);
@@ -456,6 +478,10 @@ function getBotNightActionForPlayer(bot: PlayerRow, players: PlayerRow[]): { act
     if (bot.role === "Dementor" && !Boolean(getExtra(bot).dementorRevived)) {
       const t = randomPick(deadRevivable);
       return t ? { actionType: "POSSESS", targetUserId: t.userId } : null;
+    }
+    if (bot.role === "Hunter" && bot.shieldCharges > 0) {
+      const t = randomPick(aliveOthers);
+      return t ? { actionType: "SHOOT", targetUserId: t.userId } : null;
     }
     return null;
   }
@@ -492,7 +518,7 @@ async function runBotNightActionsTx(tx: DbTx, room: RoomRow, players: PlayerRow[
   const actedSet = new Set(existing.map((a) => a.actorUserId));
 
   for (const p of players) {
-    const canPostDeathBot = !p.alive && (p.role === "Angel" || p.role === "Dementor");
+    const canPostDeathBot = !p.alive && (p.role === "Angel" || p.role === "Dementor" || p.role === "Hunter");
     if (!p.isBot || (!p.alive && !canPostDeathBot) || actedSet.has(p.userId)) continue;
     const move = getBotNightActionForPlayer(p, players);
     if (!move) continue;
@@ -580,6 +606,42 @@ async function runBotVotesTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
 
     const shouldSkip = defs.length < 2 && (candidates.length === 0 || Math.random() < 0.25);
     const target = shouldSkip ? null : randomPick(candidates);
+
+    // Bot Mayor uses Simpan Vote (+1) or spends extra votes smartly
+    if (bot.role === "Mayor") {
+      if (shouldSkip && defs.length < 2 && Math.random() < 0.4) {
+        const nextExtra = bot.mayorExtraVotes + 1;
+        await tx
+          .update(mpRoomPlayers)
+          .set({ mayorExtraVotes: nextExtra, mayorSavedRound: room.round })
+          .where(eq(mpRoomPlayers.id, bot.id));
+        await tx.insert(mpRoomVotes).values({
+          roomId: room.id,
+          round: room.round,
+          voterUserId: bot.userId,
+          targetUserId: null,
+          weight: 1,
+          isExtra: false,
+          isSaveVote: true,
+        });
+        continue;
+      }
+      if (target && bot.mayorExtraVotes > 0 && Math.random() < 0.5) {
+        await tx
+          .update(mpRoomPlayers)
+          .set({ mayorExtraVotes: bot.mayorExtraVotes - 1 })
+          .where(eq(mpRoomPlayers.id, bot.id));
+        await tx.insert(mpRoomVotes).values({
+          roomId: room.id,
+          round: room.round,
+          voterUserId: bot.userId,
+          targetUserId: target.userId,
+          weight: 1,
+          isExtra: true,
+          isSaveVote: false,
+        });
+      }
+    }
 
     await tx.insert(mpRoomVotes).values({
       roomId: room.id,
@@ -679,7 +741,22 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     }
   }
 
-  // Post-death Angel shield & Dementor silent self-revive by possessing a corpse
+  // Hero scaling by total living players (info at <=8, immune at <=6, kill unlocked at <=4)
+  const aliveTotalAtNightStart = players.filter((p) => p.alive).length;
+  for (const h of players) {
+    if (!h.alive || h.role !== "Hero") continue;
+    if (aliveTotalAtNightStart <= 8 && aliveTotalAtNightStart > 6 && !h.isBot) {
+      const remHumans = players.filter((x) => x.alive && x.faction === "Human").length;
+      await postSystemMessage(tx, room, `🦸 [Info Hero] Saat ini tersisa ${remHumans} pemain Fraksi Human yang hidup.`, "PRIVATE", h.userId);
+    } else if (aliveTotalAtNightStart <= 6 && aliveTotalAtNightStart > 4) {
+      tempShieldIds.add(h.userId);
+      if (!h.isBot) {
+        await postSystemMessage(tx, room, `🦸 [Hero] Kekebalan serangan aktif malam ini (tersisa ${aliveTotalAtNightStart} pemain).`, "PRIVATE", h.userId);
+      }
+    }
+  }
+
+  // Post-death Angel shield, Dementor silent self-revive, & Hunter revenge shot
   for (const act of actions) {
     const actor = playerMap.get(act.actorUserId);
     const target = playerMap.get(act.targetUserId);
@@ -701,6 +778,12 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
       if (!actor.isBot) {
         await postSystemMessage(tx, room, `👻 [Privat] Kamu merasuki jasad ${target.name} dan bangkit kembali (tanpa notifikasi publik). Kamu hanya dapat membunuh 1x malam!`, "PRIVATE", actor.userId);
       }
+    } else if (actor.role === "Hunter" && act.actionType === "SHOOT" && target.alive && actor.shieldCharges > 0) {
+      actor.shieldCharges -= 1;
+      if (!isProtectedByShield(target, false)) {
+        markDeath(target, "tembakan balas dendam Hunter");
+      }
+      await postSystemMessage(tx, room, `🏹 Hunter (${actor.name}) melepaskan tembakan balas dendam ke ${target.name}!`, "ALERT");
     }
   }
 
@@ -819,6 +902,17 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         saveExtra(actor, { lovers });
         if (!actor.isBot) {
           await postSystemMessage(tx, room, `💘 ${target.name} ditandai sebagai pasangan (${lovers.length}/2).`, "PRIVATE", actor.userId);
+        }
+        // Notify both lovers privately once pair is complete
+        if (lovers.length === 2) {
+          const l1 = playerMap.get(lovers[0]);
+          const l2 = playerMap.get(lovers[1]);
+          if (l1 && !l1.isBot && l2) {
+            await postSystemMessage(tx, room, `💘 [Privat] Kamu telah dipasangkan Cupid dengan ${l2.name}! Jika salah satu gugur, pasanganmu ikut gugur.`, "PRIVATE", l1.userId);
+          }
+          if (l2 && !l2.isBot && l1) {
+            await postSystemMessage(tx, room, `💘 [Privat] Kamu telah dipasangkan Cupid dengan ${l1.name}! Jika salah satu gugur, pasanganmu ikut gugur.`, "PRIVATE", l2.userId);
+          }
         }
       }
     } else if (act.actionType === "TASK") {
@@ -1074,6 +1168,30 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     }
   }
 
+  // Propagate Cupid lover deaths (if one lover died tonight, the other dies with them)
+  const deadSet = new Set(deaths.map((d) => d.victim.userId));
+  for (const cupid of players) {
+    if (cupid.role !== "Cupid") continue;
+    const lovers = arrExtra(cupid, "lovers");
+    if (lovers.length !== 2) continue;
+    const [aId, bId] = lovers;
+    const aDied = deadSet.has(aId);
+    const bDied = deadSet.has(bId);
+    if (aDied && !bDied) {
+      const b = playerMap.get(bId);
+      if (b && b.alive) {
+        markDeath(b, "ikatan cinta Cupid (pasangannya gugur)");
+        deadSet.add(b.userId);
+      }
+    } else if (bDied && !aDied) {
+      const a = playerMap.get(aId);
+      if (a && a.alive) {
+        markDeath(a, "ikatan cinta Cupid (pasangannya gugur)");
+        deadSet.add(a.userId);
+      }
+    }
+  }
+
   // Decrement Baiter trappedRounds counter after night passes (skip newly trapped players tonight!)
   for (const p of players) {
     if (newlyTrappedIds.has(p.userId)) continue;
@@ -1162,13 +1280,23 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
   const counts = new Map<string, number>();
   let skipVotes = 0;
 
+  // Bee passive bonus: possessed player's non-skip votes carry +1 bonus weight!
+  const beePossessedIds = new Set<string>();
+  for (const p of players) {
+    if (p.role === "Bee") {
+      const pid = getExtra(p).possessedId;
+      if (typeof pid === "string") beePossessedIds.add(pid);
+    }
+  }
+
   for (const v of votes) {
+    const bonus = v.targetUserId !== null && !v.isExtra && beePossessedIds.has(v.voterUserId) ? 1 : 0;
     if (v.targetUserId === null) {
       skipVotes += Math.max(1, v.weight);
     } else {
       const target = playerMap.get(v.targetUserId);
       if (target && target.alive) {
-        counts.set(v.targetUserId, (counts.get(v.targetUserId) || 0) + Math.max(1, v.weight));
+        counts.set(v.targetUserId, (counts.get(v.targetUserId) || 0) + Math.max(1, v.weight) + bonus);
       }
     }
   }
@@ -1276,6 +1404,40 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         createdAt: new Date().toISOString(),
       };
       await postSystemMessage(tx, room, `⚖️ ${msg}`, "ALERT");
+
+      // Nezha revenge burn: burns the living voter with most votes against Nezha!
+      if (victim.role === "Nezha") {
+        const voterCounts = new Map<string, number>();
+        for (const v of votes) {
+          if (v.targetUserId !== victim.userId) continue;
+          const voter = playerMap.get(v.voterUserId);
+          if (!voter || !voter.alive || voter.userId === victim.userId) continue;
+          voterCounts.set(voter.userId, (voterCounts.get(voter.userId) || 0) + Math.max(1, v.weight));
+        }
+        const topVoterEntry = [...voterCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+        if (topVoterEntry) {
+          const burned = playerMap.get(topVoterEntry[0]);
+          if (burned && burned.alive) {
+            burned.alive = false;
+            await tx.update(mpRoomPlayers).set({ alive: false }).where(eq(mpRoomPlayers.id, burned.id));
+            await postSystemMessage(tx, room, `🔥 Balas dendam Nezha! ${burned.name} ikut terbakar bersama ${victim.name} (Peran: ${burned.role} • ${burned.faction}).`, "ALERT");
+          }
+        }
+      }
+
+      // Cupid lovers death link on vote elimination
+      for (const cupid of players) {
+        if (cupid.role !== "Cupid") continue;
+        const lovers = arrExtra(cupid, "lovers");
+        if (lovers.length !== 2 || !lovers.includes(victim.userId)) continue;
+        const partnerId = lovers[0] === victim.userId ? lovers[1] : lovers[0];
+        const partner = playerMap.get(partnerId);
+        if (partner && partner.alive) {
+          partner.alive = false;
+          await tx.update(mpRoomPlayers).set({ alive: false }).where(eq(mpRoomPlayers.id, partner.id));
+          await postSystemMessage(tx, room, `💘 ${partner.name} gugur menyusul pasangan Cupid (${victim.name})! (Peran: ${partner.role} • ${partner.faction})`, "ALERT");
+        }
+      }
 
       if (victim.role === "Jester") {
         await tx

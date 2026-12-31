@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MP_ALL_ROLES, MpRole } from "@/lib/multiplayer/roles";
+import { MultiplayerRolePicker } from "@/components/MultiplayerRolePicker";
 
 interface OpenRoom {
   id: number;
@@ -15,6 +17,8 @@ interface OpenRoom {
   daySec: number;
   voteSec: number;
   playerCount: number;
+  humanCount: number;
+  botCount: number;
 }
 
 interface MyRoom {
@@ -34,10 +38,15 @@ export function MultiplayerLobbyClient() {
 
   const [joinCode, setJoinCode] = useState("");
   const [title, setTitle] = useState("");
-  const [maxPlayers, setMaxPlayers] = useState(10);
+  const [maxPlayers, setMaxPlayers] = useState(8);
+  const [botCount, setBotCount] = useState(2);
   const [nightSec, setNightSec] = useState(25);
   const [daySec, setDaySec] = useState(40);
   const [voteSec, setVoteSec] = useState(20);
+  const [enabledRoles, setEnabledRoles] = useState<MpRole[]>([...MP_ALL_ROLES]);
+  const [targetKillers, setTargetKillers] = useState<number | null>(null);
+  const [targetNeutrals, setTargetNeutrals] = useState<number | null>(null);
+  const [showRoleSetup, setShowRoleSetup] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const loadRooms = useCallback(async () => {
@@ -69,9 +78,13 @@ export function MultiplayerLobbyClient() {
         body: JSON.stringify({
           title: title.trim() || undefined,
           maxPlayers,
+          botCount: Math.min(botCount, Math.max(0, maxPlayers - 1)),
           nightSec,
           daySec,
           voteSec,
+          enabledRoles,
+          targetKillers,
+          targetNeutrals,
         }),
       });
       const data = await res.json();
@@ -112,6 +125,8 @@ export function MultiplayerLobbyClient() {
     }
   }
 
+  const maxInitialBots = Math.max(0, maxPlayers - 1);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
       <section className="wk-panel" style={{ padding: "1.4rem" }}>
@@ -122,7 +137,7 @@ export function MultiplayerLobbyClient() {
               Lobby Multiplayer Asli
             </h1>
             <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginTop: "0.25rem" }}>
-              Bermain langsung dengan pemain asli (4–16 pemain). Peran diacak &amp; diverifikasi di server Neon DB — bebas curang.
+              Minimal <strong>2 pemain asli</strong> (bisa tambah/kurang <strong>Bot</strong> kapan saja di lobby) • 19 peran Human, Killer &amp; Netral bisa diatur &amp; diseimbangkan otomatis!
             </p>
           </div>
           <Link href="/play" className="wk-btn wk-btn-outline wk-btn-sm">
@@ -155,7 +170,7 @@ export function MultiplayerLobbyClient() {
         </section>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.1rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "1.1rem" }}>
         {/* Buat Room Baru */}
         <form onSubmit={handleCreate} className="wk-panel" style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           <h2 style={{ color: "var(--gold-bright)", fontSize: "1.15rem" }}>➕ Buat Room Baru</h2>
@@ -174,17 +189,49 @@ export function MultiplayerLobbyClient() {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.65rem" }}>
             <div className="wk-field" style={{ marginBottom: 0 }}>
-              <label className="wk-label" htmlFor="mp-max">Maks. Pemain</label>
+              <label className="wk-label" htmlFor="mp-max">Kapasitas Maks.</label>
               <select
                 id="mp-max"
                 className="wk-input"
                 value={maxPlayers}
-                onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setMaxPlayers(next);
+                  if (botCount > next - 1) setBotCount(Math.max(0, next - 1));
+                }}
               >
-                {[4, 6, 8, 10, 12, 16].map((n) => (
+                {[3, 4, 6, 8, 10, 12, 16].map((n) => (
                   <option key={n} value={n}>{n} Pemain</option>
                 ))}
               </select>
+            </div>
+            <div className="wk-field" style={{ marginBottom: 0 }}>
+              <label className="wk-label" htmlFor="mp-bots">Jumlah Bot Awal</label>
+              <div style={{ display: "flex", gap: "0.35rem", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  onClick={() => setBotCount((b) => Math.max(0, b - 1))}
+                  disabled={botCount <= 0}
+                >
+                  −
+                </button>
+                <div
+                  id="mp-bots"
+                  className="wk-input"
+                  style={{ flex: 1, textAlign: "center", fontWeight: 800, color: "var(--cyan)" }}
+                >
+                  🤖 {botCount}
+                </div>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  onClick={() => setBotCount((b) => Math.min(maxInitialBots, b + 1))}
+                  disabled={botCount >= maxInitialBots}
+                >
+                  +
+                </button>
+              </div>
             </div>
             <div className="wk-field" style={{ marginBottom: 0 }}>
               <label className="wk-label" htmlFor="mp-night">Fase Malam</label>
@@ -212,8 +259,8 @@ export function MultiplayerLobbyClient() {
                 <option value={60}>60 Detik</option>
               </select>
             </div>
-            <div className="wk-field" style={{ marginBottom: 0 }}>
-              <label className="wk-label" htmlFor="mp-vote">Voting</label>
+            <div className="wk-field" style={{ marginBottom: 0, gridColumn: "1 / -1" }}>
+              <label className="wk-label" htmlFor="mp-vote">Durasi Voting</label>
               <select
                 id="mp-vote"
                 className="wk-input"
@@ -226,6 +273,27 @@ export function MultiplayerLobbyClient() {
               </select>
             </div>
           </div>
+
+          <button
+            type="button"
+            className="wk-btn wk-btn-outline wk-btn-sm"
+            onClick={() => setShowRoleSetup((s) => !s)}
+          >
+            {showRoleSetup ? "▲ Sembunyikan Pengaturan Peran" : `⚙️ Atur Peran & Keseimbangan (${enabledRoles.length}/${MP_ALL_ROLES.length} aktif)`}
+          </button>
+
+          {showRoleSetup && (
+            <MultiplayerRolePicker
+              compact
+              totalPlayers={maxPlayers}
+              enabledRoles={enabledRoles}
+              onChangeEnabledRoles={setEnabledRoles}
+              targetKillers={targetKillers}
+              onChangeTargetKillers={setTargetKillers}
+              targetNeutrals={targetNeutrals}
+              onChangeTargetNeutrals={setTargetNeutrals}
+            />
+          )}
 
           <button type="submit" className="wk-btn wk-btn-gold" disabled={busy} style={{ marginTop: "0.25rem" }}>
             {busy ? "Membuat..." : "🚀 Buat Room & Masuk"}
@@ -259,10 +327,12 @@ export function MultiplayerLobbyClient() {
 
           <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.8rem" }}>
             <div style={{ fontSize: "0.82rem", color: "var(--gold-bright)", fontWeight: 700, marginBottom: "0.35rem" }}>
-              📜 Peran Aktif di MVP Multiplayer (8 Peran)
+              📜 Peran Multiplayer ({MP_ALL_ROLES.length} Peran Server-Side)
             </div>
-            <div style={{ fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.55 }}>
-              🔪 <strong>Killer</strong> • 💉 <strong>Doctor</strong> (2x revive privat) • 🤠 <strong>Sheriff</strong> • 🧿 <strong>Seer</strong> (3x ramal) • 🎖️ <strong>Mayor</strong> (2 vote ekstra + Simpan Vote) • ⚖️ <strong>Judge</strong> (2 terdakwa) • 🤡 <strong>Jester</strong> • 🧑 <strong>Warga</strong>
+            <div style={{ fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.6 }}>
+              <div><strong style={{ color: "#86efac" }}>Human (9):</strong> Warga, Doctor, Sheriff, Seer, Mayor, Judge, Guardian, Police, Veteran</div>
+              <div><strong style={{ color: "#fda4af" }}>Killer (5):</strong> Killer, Ninja, Shadow, Janitor, Starzi</div>
+              <div><strong style={{ color: "#d8b4fe" }}>Netral (5):</strong> Jester, Survivor, Serial Killer, Dragon Master, Executioner</div>
             </div>
           </div>
         </div>
@@ -296,7 +366,7 @@ export function MultiplayerLobbyClient() {
                     <span className="wk-badge" style={{ fontFamily: "ui-monospace, monospace" }}>{r.code}</span>
                   </div>
                   <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.3rem" }}>
-                    👥 {r.playerCount}/{r.maxPlayers} Pemain • 🌙 {r.nightSec}s • ☀️ {r.daySec}s • ⚖️ {r.voteSec}s
+                    👥 {r.playerCount}/{r.maxPlayers} ({r.humanCount} Asli{r.botCount > 0 ? ` + ${r.botCount} Bot` : ""}) • 🌙 {r.nightSec}s • ☀️ {r.daySec}s • ⚖️ {r.voteSec}s
                   </div>
                 </div>
                 <button

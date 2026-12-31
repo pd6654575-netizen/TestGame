@@ -53,13 +53,14 @@ export async function POST(
       .where(eq(mpRoomPlayers.roomId, room.id))
       .orderBy(asc(mpRoomPlayers.seat));
 
-    if (remaining.length === 0) {
+    const remainingHumans = remaining.filter((p) => !p.isBot);
+    if (remainingHumans.length === 0) {
       await tx.delete(mpRooms).where(eq(mpRooms.id, room.id));
       return;
     }
 
     if (leaving.isHost) {
-      const nextHost = remaining[0];
+      const nextHost = remainingHumans[0];
       await tx.update(mpRoomPlayers).set({ isHost: true }).where(eq(mpRoomPlayers.id, nextHost.id));
       await tx
         .update(mpRooms)

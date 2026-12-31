@@ -3,6 +3,14 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  MP_ALL_ROLES,
+  MP_MIN_REAL_PLAYERS,
+  MP_MIN_TOTAL_PLAYERS,
+  MpRole,
+  computeBalancedComposition,
+} from "@/lib/multiplayer/roles";
+import { MultiplayerRolePicker } from "@/components/MultiplayerRolePicker";
 
 interface RoomPlayer {
   userId: string;
@@ -11,6 +19,8 @@ interface RoomPlayer {
   seat: number;
   alive: boolean;
   isHost: boolean;
+  isBot: boolean;
+  cleaned: boolean;
   role: string | null;
   faction: string | null;
   won: boolean | null;
@@ -45,6 +55,11 @@ interface RoomSnapshot {
     daySec: number;
     voteSec: number;
     maxPlayers: number;
+    humanCount: number;
+    botCount: number;
+    enabledRoles: MpRole[];
+    targetKillers: number | null;
+    targetNeutrals: number | null;
     winningFaction: string | null;
     soloWinnerUserId: string | null;
     winnerSummary: string | null;
@@ -56,7 +71,13 @@ interface RoomSnapshot {
     name: string;
     avatar: string;
     role: string | null;
-    roleInfo: { icon: string; faction: string; summary: string; nightAction: string | null } | null;
+    roleInfo: {
+      icon: string;
+      faction: string;
+      summary: string;
+      nightAction: string | null;
+      targetMode: string;
+    } | null;
     faction: string | null;
     alive: boolean;
     isHost: boolean;
@@ -64,6 +85,11 @@ interface RoomSnapshot {
     mayorSavedThisRound: boolean;
     doctorCharges: number;
     seerCharges: number;
+    shieldCharges: number;
+    hasShield: boolean;
+    dragonStreak: number;
+    execTargetRole: string | null;
+    execMistakes: number;
     judgeUsed: boolean;
     won: boolean | null;
     myActionTargetUserId: string | null;
@@ -79,7 +105,15 @@ interface RoomSnapshot {
 
 interface NotMemberSnapshot {
   notMember: true;
-  room: { code: string; title: string; status: string; playerCount: number; maxPlayers: number };
+  room: {
+    code: string;
+    title: string;
+    status: string;
+    playerCount: number;
+    humanCount: number;
+    botCount: number;
+    maxPlayers: number;
+  };
 }
 
 export function MultiplayerRoomClient({ code }: { code: string }) {
@@ -93,6 +127,14 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [localSec, setLocalSec] = useState(0);
+  const [showHostSettings, setShowHostSettings] = useState(false);
+
+  // Draft host role/capacity settings synced when opening drawer
+  const [draftMaxPlayers, setDraftMaxPlayers] = useState(10);
+  const [draftRoles, setDraftRoles] = useState<MpRole[]>([...MP_ALL_ROLES]);
+  const [draftKillers, setDraftKillers] = useState<number | null>(null);
+  const [draftNeutrals, setDraftNeutrals] = useState<number | null>(null);
+
   const feedRef = useRef<HTMLDivElement>(null);
 
   const fetchState = useCallback(async () => {
@@ -138,6 +180,15 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     setSelectedNightTarget(null);
   }, [snap?.room.phase, snap?.room.round]);
 
+  function openSettingsDrawer() {
+    if (!snap) return;
+    setDraftMaxPlayers(snap.room.maxPlayers);
+    setDraftRoles([...(snap.room.enabledRoles || MP_ALL_ROLES)]);
+    setDraftKillers(snap.room.targetKillers);
+    setDraftNeutrals(snap.room.targetNeutrals);
+    setShowHostSettings(true);
+  }
+
   async function postJson(url: string, body?: Record<string, unknown>) {
     setError(null);
     setBusy(true);
@@ -170,6 +221,20 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
   async function handleStart() {
     await postJson(`/api/multiplayer/rooms/${code}/start`);
+  }
+
+  async function handleBotAction(action: "ADD" | "REMOVE") {
+    await postJson(`/api/multiplayer/rooms/${code}/bots`, { action, count: 1 });
+  }
+
+  async function handleSaveSettings() {
+    const ok = await postJson(`/api/multiplayer/rooms/${code}/settings`, {
+      maxPlayers: draftMaxPlayers,
+      enabledRoles: draftRoles,
+      targetKillers: draftKillers,
+      targetNeutrals: draftNeutrals,
+    });
+    if (ok) setShowHostSettings(false);
   }
 
   async function handleSendChat(e: FormEvent) {
@@ -209,12 +274,21 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
         <span className="wk-badge wk-badge-gold">{notMember.code}</span>
         <h2 style={{ color: "var(--gold-bright)", marginTop: "0.6rem" }}>{notMember.title}</h2>
         <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.5rem 0 1.25rem" }}>
-          👥 {notMember.playerCount}/{notMember.maxPlayers} Pemain • Status: {notMember.status}
+          👥 {notMember.playerCount}/{notMember.maxPlayers} Pemain ({notMember.humanCount} Asli{notMember.botCount > 0 ? ` + ${notMember.botCount} Bot` : ""}) • Status: {notMember.status}
         </p>
         {error && <div className="wk-alert wk-alert-error" style={{ marginBottom: "0.8rem" }}>{error}</div>}
         <div style={{ display: "flex", gap: "0.65rem", justifyContent: "center" }}>
-          <button type="button" className="wk-btn wk-btn-gold" disabled={busy || notMember.status !== "WAITING"} onClick={handleJoin}>
-            {notMember.status === "WAITING" ? "▶ Gabung Room" : "Permainan Sedang Berjalan"}
+          <button
+            type="button"
+            className="wk-btn wk-btn-gold"
+            disabled={busy || notMember.status !== "WAITING" || notMember.playerCount >= notMember.maxPlayers}
+            onClick={handleJoin}
+          >
+            {notMember.status !== "WAITING"
+              ? "Permainan Sedang Berjalan"
+              : notMember.playerCount >= notMember.maxPlayers
+                ? "Room Penuh"
+                : "▶ Gabung Room"}
           </button>
           <Link href="/multiplayer" className="wk-btn wk-btn-outline">Kembali</Link>
         </div>
@@ -238,6 +312,13 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   }
 
   const { room, me, players, messages } = snap;
+  const liveComp = computeBalancedComposition(
+    players.length,
+    room.enabledRoles,
+    room.targetKillers,
+    room.targetNeutrals
+  );
+
   const phaseLabel =
     room.phase === "NIGHT"
       ? `🌙 MALAM KE-${room.round}`
@@ -253,8 +334,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const canChat = room.status !== "PLAYING" || (me.alive && room.phase !== "NIGHT");
   const canVoteNow = room.status === "PLAYING" && room.phase === "VOTE" && me.alive && !me.myHasMainVoted;
   const canSkip = canVoteNow && !hasJudgeTrial;
-  const canMayorSave =
-    canVoteNow && me.role === "Mayor" && !hasJudgeTrial && me.myExtraVoteCount === 0;
+  const canMayorSave = canVoteNow && me.role === "Mayor" && !hasJudgeTrial && me.myExtraVoteCount === 0;
   const canMayorExtra =
     room.status === "PLAYING" &&
     room.phase === "VOTE" &&
@@ -269,13 +349,24 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     me.role === "Judge" &&
     !me.judgeUsed &&
     room.judgeDefendants.length < 2;
+
   const hasNightSkill =
     room.status === "PLAYING" &&
     room.phase === "NIGHT" &&
     me.alive &&
     Boolean(me.roleInfo?.nightAction) &&
     (me.role !== "Doctor" || me.doctorCharges > 0) &&
-    (me.role !== "Seer" || me.seerCharges > 0);
+    (me.role !== "Seer" || me.seerCharges > 0) &&
+    (me.role !== "Veteran" || me.shieldCharges > 0) &&
+    (me.role !== "Survivor" || me.shieldCharges > 0);
+
+  const canStartNow = room.humanCount >= MP_MIN_REAL_PLAYERS && players.length >= MP_MIN_TOTAL_PLAYERS;
+  const startLabel =
+    room.humanCount < MP_MIN_REAL_PLAYERS
+      ? `⏳ Butuh ${MP_MIN_REAL_PLAYERS - room.humanCount} Pemain Asli`
+      : players.length < MP_MIN_TOTAL_PLAYERS
+        ? `⏳ Tambah ${MP_MIN_TOTAL_PLAYERS - players.length} Bot/Pemain`
+        : "▶ Mulai Permainan";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -293,7 +384,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
             >
               {copied ? "✅ DISALIN" : `KODE: ${room.code}`}
             </button>
-            <span className="wk-badge">👥 {players.filter((p) => p.alive).length}/{players.length} Hidup</span>
+            <span className="wk-badge">
+              👥 {players.filter((p) => p.alive).length}/{players.length} ({room.humanCount} Asli{room.botCount > 0 ? ` + ${room.botCount} Bot` : ""})
+            </span>
           </div>
           <h2 style={{ color: "var(--gold-bright)", fontSize: "1.2rem", marginTop: "0.35rem" }}>{room.title}</h2>
         </div>
@@ -315,26 +408,117 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
       {error && <div className="wk-alert wk-alert-error">{error}</div>}
 
-      {/* Waiting lobby controls */}
+      {/* Waiting lobby controls: Bots + Role Balance Settings + Start */}
       {room.status === "WAITING" && (
-        <div className="wk-panel" style={{ padding: "1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", borderColor: "rgba(224,179,65,0.45)" }}>
-          <div>
-            <strong style={{ color: "var(--gold-bright)" }}>Bagikan kode room <code>{room.code}</code> ke temanmu!</strong>
-            <div style={{ fontSize: "0.84rem", color: "var(--muted)", marginTop: "0.2rem" }}>
-              Minimal 4 pemain asli untuk memulai (saat ini {players.length}/{room.maxPlayers}).
+        <div className="wk-panel" style={{ padding: "1.15rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.9rem", borderColor: "rgba(224,179,65,0.45)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+            <div>
+              <strong style={{ color: "var(--gold-bright)" }}>
+                Bagikan kode <code>{room.code}</code> — minimal {MP_MIN_REAL_PLAYERS} pemain asli &amp; total {MP_MIN_TOTAL_PLAYERS}+ pemain!
+              </strong>
+              <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: "0.25rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                <span>Saat ini: {room.humanCount} Asli + {room.botCount} Bot / {room.maxPlayers} Slot</span>
+                <span className="wk-badge" style={{ color: "#86efac", fontSize: "0.68rem" }}>Human: {liveComp.humans}</span>
+                <span className="wk-badge" style={{ color: "#fda4af", fontSize: "0.68rem" }}>Killer: {liveComp.killers}</span>
+                <span className="wk-badge" style={{ color: "#d8b4fe", fontSize: "0.68rem" }}>Netral: {liveComp.neutrals}</span>
+                <span className="wk-badge" style={{ fontSize: "0.68rem" }}>Peran: {room.enabledRoles.length}/{MP_ALL_ROLES.length}</span>
+              </div>
             </div>
+
+            {me.isHost ? (
+              <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  disabled={busy || room.botCount <= 0}
+                  onClick={() => handleBotAction("REMOVE")}
+                  title="Kurangi 1 Bot"
+                >
+                  − Bot
+                </button>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  disabled={busy || players.length >= room.maxPlayers}
+                  onClick={() => handleBotAction("ADD")}
+                  title="Tambahkan 1 Bot"
+                >
+                  + Bot
+                </button>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  disabled={busy}
+                  onClick={() => (showHostSettings ? setShowHostSettings(false) : openSettingsDrawer())}
+                >
+                  {showHostSettings ? "✖ Tutup Peran" : "⚙️ Atur Peran"}
+                </button>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-gold"
+                  disabled={busy || !canStartNow}
+                  onClick={handleStart}
+                >
+                  {startLabel}
+                </button>
+              </div>
+            ) : (
+              <span className="wk-badge">Menunggu host memulai...</span>
+            )}
           </div>
-          {me.isHost ? (
-            <button
-              type="button"
-              className="wk-btn wk-btn-gold"
-              disabled={busy || players.length < 4}
-              onClick={handleStart}
-            >
-              {players.length < 4 ? `⏳ Butuh ${4 - players.length} Pemain Lagi` : "▶ Mulai Permainan"}
-            </button>
-          ) : (
-            <span className="wk-badge">Menunggu host memulai...</span>
+
+          {/* Expandable Host Role & Capacity Settings */}
+          {me.isHost && showHostSettings && (
+            <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                <label style={{ fontSize: "0.8rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                  Kapasitas Maksimal:
+                  <select
+                    className="wk-input"
+                    value={draftMaxPlayers}
+                    onChange={(e) => setDraftMaxPlayers(Number(e.target.value))}
+                    style={{ width: "auto", padding: "0.3rem 0.5rem", fontSize: "0.8rem" }}
+                  >
+                    {[3, 4, 6, 8, 10, 12, 16]
+                      .filter((n) => n >= room.humanCount)
+                      .map((n) => (
+                        <option key={n} value={n}>{n} Pemain</option>
+                      ))}
+                  </select>
+                </label>
+                <span style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
+                  (Jika kapasitas dikecilkan, kelebihan Bot otomatis disesuaikan)
+                </span>
+              </div>
+
+              <MultiplayerRolePicker
+                totalPlayers={Math.max(draftMaxPlayers, players.length)}
+                enabledRoles={draftRoles}
+                onChangeEnabledRoles={setDraftRoles}
+                targetKillers={draftKillers}
+                onChangeTargetKillers={setDraftKillers}
+                targetNeutrals={draftNeutrals}
+                onChangeTargetNeutrals={setDraftNeutrals}
+              />
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  onClick={() => setShowHostSettings(false)}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-gold wk-btn-sm"
+                  disabled={busy}
+                  onClick={handleSaveSettings}
+                >
+                  💾 Simpan Pengaturan
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -347,7 +531,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
           </h2>
           <p style={{ color: "#e2e8f0", marginTop: "0.4rem", fontSize: "0.92rem" }}>{room.winnerSummary}</p>
           <p style={{ color: "var(--muted)", fontSize: "0.8rem", marginTop: "0.35rem" }}>
-            Hadiah EXP &amp; Gold otomatis dihitung dan disimpan ke Neon DB oleh server.
+            Hadiah EXP &amp; Gold pemain asli otomatis dihitung dan disimpan ke Neon DB oleh server.
           </p>
           <div style={{ marginTop: "1rem" }}>
             <Link href="/multiplayer" className="wk-btn wk-btn-gold wk-btn-sm">
@@ -374,8 +558,12 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                 <span className="wk-badge" style={{ color: me.alive ? "#86efac" : "#fda4af" }}>
                   {me.alive ? "Hidup" : "Gugur"}
                 </span>
+                {me.hasShield && (
+                  <span className="wk-badge" style={{ color: "var(--cyan)" }}>🛡️ Perisai</span>
+                )}
               </div>
               <p style={{ fontSize: "0.82rem", color: "var(--muted)", lineHeight: 1.5 }}>{me.roleInfo.summary}</p>
+
               {me.role === "Mayor" && (
                 <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
                   🎖️ Vote Tambahan Tersisa: <strong style={{ color: "var(--gold-bright)" }}>{me.mayorExtraVotes}x</strong>
@@ -391,22 +579,73 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   🧿 Sisa Ramalan: <strong style={{ color: "var(--cyan)" }}>{me.seerCharges}/3</strong>
                 </div>
               )}
+              {(me.role === "Veteran" || me.role === "Survivor") && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  {me.role === "Veteran" ? "🪖 Sisa Siaga" : "🎒 Sisa Rompi"}:{" "}
+                  <strong style={{ color: "var(--cyan)" }}>{me.shieldCharges}/3</strong>
+                </div>
+              )}
+              {me.role === "Dragon Master" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🐉 Peluang Serang Naga:{" "}
+                  <strong style={{ color: "var(--gold-bright)" }}>
+                    {Math.min(100, 50 + me.dragonStreak * 5)}%
+                  </strong>
+                </div>
+              )}
+              {me.role === "Executioner" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🪓 Target Peran: <strong style={{ color: "var(--gold-bright)" }}>{me.execTargetRole || "-"}</strong>
+                  <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.2rem" }}>
+                    Peluang selamat jika salah: {Math.max(15, 90 - me.execMistakes * 15)}%
+                  </div>
+                </div>
+              )}
               {me.role === "Judge" && (
                 <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
                   ⚖️ Sidang 2 Terdakwa: <strong>{me.judgeUsed ? "Sudah dipakai" : "1x Siap"}</strong>
                 </div>
               )}
+
+              {/* Self-target night button for Veteran / Survivor */}
+              {hasNightSkill && !me.myActionTargetUserId && me.roleInfo.targetMode === "SELF" && (
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-gold wk-btn-sm"
+                  disabled={busy}
+                  onClick={() => handleNightAction(me.userId)}
+                >
+                  {me.role === "Veteran" ? "🪖 Aktifkan Siaga Malam Ini" : "🎒 Pakai Rompi Perisai"}
+                </button>
+              )}
+
               {hasNightSkill && (
                 <div style={{ fontSize: "0.78rem", color: me.myActionTargetUserId ? "#86efac" : "var(--gold-bright)" }}>
                   {me.myActionTargetUserId
                     ? "✅ Aksi malam sudah terkunci!"
-                    : `🌙 Pilih target di daftar pemain untuk ${me.roleInfo.nightAction === "REVIVE" ? "dihidupkan" : me.roleInfo.nightAction === "INSPECT" ? "diramal" : me.roleInfo.nightAction === "SHOOT" ? "ditembak" : "dibunuh"}.`}
+                    : me.roleInfo.targetMode === "SELF"
+                      ? "🌙 Klik tombol di atas untuk mengaktifkan skill malam."
+                      : `🌙 Pilih target di daftar pemain untuk ${
+                          me.roleInfo.nightAction === "REVIVE"
+                            ? "dihidupkan"
+                            : me.roleInfo.nightAction === "INSPECT"
+                              ? "diramal"
+                              : me.roleInfo.nightAction === "SHOOT"
+                                ? "ditembak"
+                                : me.roleInfo.nightAction === "SHIELD"
+                                  ? "dilindungi"
+                                  : me.roleInfo.nightAction === "BLOCK"
+                                    ? "diblokir"
+                                    : me.roleInfo.nightAction === "DRAGON"
+                                      ? "target flip koin Naga"
+                                      : "dibunuh"
+                        }.`}
                 </div>
               )}
             </>
           ) : (
             <p style={{ color: "var(--muted)", fontSize: "0.84rem" }}>
-              Peran akan dibagikan secara acak dan rahasia oleh server saat host memulai permainan.
+              Peran akan diacak dan diseimbangkan secara rahasia oleh server dari {room.enabledRoles.length} peran aktif saat host memulai permainan.
             </p>
           )}
         </aside>
@@ -494,14 +733,20 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
               const isDefendant = room.judgeDefendants.includes(p.userId);
               const eligibleJudgeTarget = canJudgeAct && p.alive && !isMe && !isDefendant;
               const eligibleVoteTarget = canVoteNow && p.alive && (!hasJudgeTrial || isDefendant);
+
+              const targetMode = me.roleInfo?.targetMode || "NONE";
               const eligibleNightTarget =
                 hasNightSkill &&
                 !me.myActionTargetUserId &&
-                (me.role === "Doctor"
-                  ? !p.alive
-                  : me.role === "Killer"
+                (targetMode === "DEAD_UN_CLEANED"
+                  ? !p.alive && !p.cleaned
+                  : targetMode === "ALIVE_NON_KILLER"
                     ? p.alive && !isMe && p.faction !== "Killer"
-                    : p.alive && !isMe);
+                    : targetMode === "ALIVE_ANY"
+                      ? p.alive
+                      : targetMode === "ALIVE_OTHER"
+                        ? p.alive && !isMe
+                        : false);
 
               return (
                 <div
@@ -513,7 +758,10 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   style={{
                     padding: "0.55rem 0.7rem",
                     borderRadius: 10,
-                    background: selectedNightTarget === p.userId || pendingVoteUserId === p.userId ? "rgba(224,179,65,0.18)" : "rgba(11,13,19,0.6)",
+                    background:
+                      selectedNightTarget === p.userId || pendingVoteUserId === p.userId
+                        ? "rgba(224,179,65,0.18)"
+                        : "rgba(11,13,19,0.6)",
                     border: isDefendant
                       ? "1px solid rgba(230,57,70,0.65)"
                       : selectedNightTarget === p.userId || pendingVoteUserId === p.userId
@@ -534,7 +782,8 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                     <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap", marginTop: "0.2rem" }}>
                       {isMe && <span className="wk-badge" style={{ fontSize: "0.62rem" }}>KAMU</span>}
                       {p.isHost && <span className="wk-badge wk-badge-gold" style={{ fontSize: "0.62rem" }}>HOST</span>}
-                      {!p.alive && <span className="wk-badge" style={{ fontSize: "0.62rem", color: "#fda4af" }}>GUGUR</span>}
+                      {p.isBot && <span className="wk-badge" style={{ fontSize: "0.62rem", color: "var(--cyan)" }}>BOT</span>}
+                      {!p.alive && <span className="wk-badge" style={{ fontSize: "0.62rem", color: "#fda4af" }}>{p.cleaned ? "DIBERSIHKAN" : "GUGUR"}</span>}
                       {isDefendant && <span className="wk-badge" style={{ fontSize: "0.62rem", color: "#fda4af" }}>TERDAKWA</span>}
                       {p.role && (
                         <span className="wk-badge" style={{ fontSize: "0.62rem", color: p.faction === "Killer" ? "#fda4af" : p.faction === "Human" ? "#86efac" : "#d8b4fe" }}>
@@ -554,7 +803,18 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                         disabled={busy}
                         onClick={() => handleNightAction(p.userId)}
                       >
-                        {me.role === "Doctor" ? "💉" : me.role === "Seer" ? "🧿" : "🎯"} Pilih
+                        {me.role === "Doctor"
+                          ? "💉"
+                          : me.role === "Seer"
+                            ? "🧿"
+                            : me.role === "Guardian"
+                              ? "🛡️"
+                              : me.role === "Police"
+                                ? "🚓"
+                                : me.role === "Dragon Master"
+                                  ? "🐉"
+                                  : "🎯"}{" "}
+                        Pilih
                       </button>
                     )}
 

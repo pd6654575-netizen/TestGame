@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -6,16 +7,27 @@ import { db } from "@/lib/db";
 import { mpRoomMessages, mpRoomPlayers, mpRooms } from "@/lib/db/schema";
 import { ALLOWED_DAY_SECS, ALLOWED_NIGHT_SECS, ALLOWED_VOTE_SECS } from "@/lib/game/catalog";
 import { getOrCreatePlayerState } from "@/lib/game/server-state";
-import { MP_MAX_PLAYERS, MP_MIN_PLAYERS, generateRoomCode } from "@/lib/multiplayer/engine";
+import {
+  MP_MAX_PLAYERS,
+  MP_MIN_REAL_PLAYERS,
+  MP_MIN_TOTAL_PLAYERS,
+  generateRoomCode,
+  pickRandomBotProfile,
+} from "@/lib/multiplayer/engine";
+import { validateRoleSelection } from "@/lib/multiplayer/roles";
 
 export const dynamic = "force-dynamic";
 
 const createRoomSchema = z.object({
   title: z.string().trim().min(2).max(40).optional(),
-  maxPlayers: z.number().int().min(MP_MIN_PLAYERS).max(MP_MAX_PLAYERS).default(10),
+  maxPlayers: z.number().int().min(MP_MIN_TOTAL_PLAYERS).max(MP_MAX_PLAYERS).default(10),
+  botCount: z.number().int().min(0).max(MP_MAX_PLAYERS - 1).default(0),
   nightSec: z.number().int().refine((v) => (ALLOWED_NIGHT_SECS as readonly number[]).includes(v)).default(25),
   daySec: z.number().int().refine((v) => (ALLOWED_DAY_SECS as readonly number[]).includes(v)).default(40),
   voteSec: z.number().int().refine((v) => (ALLOWED_VOTE_SECS as readonly number[]).includes(v)).default(20),
+  enabledRoles: z.array(z.string().min(1).max(32)).min(2).max(32).optional(),
+  targetKillers: z.number().int().min(1).max(7).nullable().optional(),
+  targetNeutrals: z.number().int().min(0).max(5).nullable().optional(),
 });
 
 export async function GET() {
@@ -37,6 +49,8 @@ export async function GET() {
       voteSec: mpRooms.voteSec,
       createdAt: mpRooms.createdAt,
       playerCount: sql<number>`(SELECT count(*)::int FROM mp_room_players WHERE mp_room_players.room_id = ${mpRooms.id})`,
+      humanCount: sql<number>`(SELECT count(*)::int FROM mp_room_players WHERE mp_room_players.room_id = ${mpRooms.id} AND mp_room_players.is_bot = false)`,
+      botCount: sql<number>`(SELECT count(*)::int FROM mp_room_players WHERE mp_room_players.room_id = ${mpRooms.id} AND mp_room_players.is_bot = true)`,
     })
     .from(mpRooms)
     .where(eq(mpRooms.status, "WAITING"))
@@ -86,8 +100,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Konfigurasi room tidak valid." }, { status: 400 });
   }
 
+  let enabledRoles: string[] = [];
+  if (parsed.data.enabledRoles && parsed.data.enabledRoles.length > 0) {
+    const check = validateRoleSelection(parsed.data.enabledRoles);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+    enabledRoles = check.roles;
+  }
+
   const playerState = await getOrCreatePlayerState(session.user.id, session.user.name);
   const title = parsed.data.title || `Room ${playerState.account.name}`;
+  const clampedBots = Math.min(parsed.data.botCount, Math.max(0, parsed.data.maxPlayers - 1));
 
   let createdCode = "";
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -116,6 +140,9 @@ export async function POST(req: NextRequest) {
         daySec: parsed.data.daySec,
         voteSec: parsed.data.voteSec,
         maxPlayers: parsed.data.maxPlayers,
+        enabledRoles,
+        targetKillers: parsed.data.targetKillers ?? null,
+        targetNeutrals: parsed.data.targetNeutrals ?? null,
       })
       .returning();
 
@@ -126,8 +153,25 @@ export async function POST(req: NextRequest) {
       avatar: playerState.account.avatar,
       seat: 0,
       isHost: true,
+      isBot: false,
       alive: true,
     });
+
+    const usedNames = new Set<string>([playerState.account.name]);
+    for (let i = 0; i < clampedBots; i++) {
+      const botProf = pickRandomBotProfile(usedNames, i);
+      usedNames.add(botProf.name);
+      await tx.insert(mpRoomPlayers).values({
+        roomId: room.id,
+        userId: `bot_${createdCode}_${crypto.randomUUID().slice(0, 8)}`,
+        name: botProf.name,
+        avatar: botProf.avatar,
+        seat: i + 1,
+        isHost: false,
+        isBot: true,
+        alive: true,
+      });
+    }
 
     await tx.insert(mpRoomMessages).values({
       roomId: room.id,
@@ -136,7 +180,7 @@ export async function POST(req: NextRequest) {
       senderName: "Sistem",
       senderAvatar: "🎭",
       kind: "SYS",
-      body: `Room ${createdCode} dibuat oleh ${playerState.account.name}. Bagikan kode ${createdCode} agar pemain lain dapat bergabung (minimal ${MP_MIN_PLAYERS} pemain untuk mulai).`,
+      body: `Room ${createdCode} dibuat oleh ${playerState.account.name} (${clampedBots} Bot). Bagikan kode ${createdCode} agar pemain lain dapat bergabung (minimal ${MP_MIN_REAL_PLAYERS} pemain asli & total ${MP_MIN_TOTAL_PLAYERS} pemain).`,
     });
   });
 

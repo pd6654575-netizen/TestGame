@@ -107,11 +107,21 @@ export async function POST(
     }
 
     let actionType: string | null = null;
-    if (me.role === "Killer") {
+    if (me.faction === "Killer") {
       if (!target.alive || target.userId === me.userId || target.faction === "Killer") {
         return { status: 400 as const, error: "Pilih pemain hidup non-Killer sebagai target." };
       }
       actionType = "KILL";
+    } else if (me.role === "Serial Killer" || me.role === "Executioner") {
+      if (!target.alive || target.userId === me.userId) {
+        return { status: 400 as const, error: "Pilih pemain hidup lain sebagai target." };
+      }
+      actionType = "KILL";
+    } else if (me.role === "Dragon Master") {
+      if (!target.alive || target.userId === me.userId) {
+        return { status: 400 as const, error: "Pilih pemain hidup lain untuk target flip koin Naga." };
+      }
+      actionType = "DRAGON";
     } else if (me.role === "Sheriff") {
       if (!target.alive || target.userId === me.userId) {
         return { status: 400 as const, error: "Pilih pemain hidup lain sebagai target tembak." };
@@ -126,7 +136,24 @@ export async function POST(
     } else if (me.role === "Doctor") {
       if (me.doctorCharges <= 0) return { status: 409 as const, error: "Skill Doctor sudah habis (0/2)." };
       if (target.alive) return { status: 400 as const, error: "Doctor hanya dapat menghidupkan pemain yang sudah gugur." };
+      if (target.cleaned) return { status: 400 as const, error: "Jasad ini sudah dibersihkan Janitor dan tidak bisa dihidupkan." };
       actionType = "REVIVE";
+    } else if (me.role === "Guardian") {
+      if (!target.alive) return { status: 400 as const, error: "Pilih pemain hidup untuk diberi perisai." };
+      actionType = "SHIELD";
+    } else if (me.role === "Police") {
+      if (!target.alive || target.userId === me.userId) {
+        return { status: 400 as const, error: "Pilih pemain hidup lain untuk diblokir." };
+      }
+      actionType = "BLOCK";
+    } else if (me.role === "Veteran") {
+      if (me.shieldCharges <= 0) return { status: 409 as const, error: "Siaga Veteran sudah habis (0/3)." };
+      if (target.userId !== me.userId) return { status: 400 as const, error: "Skill Siaga Veteran hanya menargetkan diri sendiri." };
+      actionType = "ALERT";
+    } else if (me.role === "Survivor") {
+      if (me.shieldCharges <= 0) return { status: 409 as const, error: "Rompi Survivor sudah habis (0/3)." };
+      if (target.userId !== me.userId) return { status: 400 as const, error: "Rompi Survivor hanya menargetkan diri sendiri." };
+      actionType = "VEST";
     } else {
       return { status: 403 as const, error: "Peranmu tidak memiliki aksi malam." };
     }

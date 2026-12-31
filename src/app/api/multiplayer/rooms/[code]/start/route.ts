@@ -4,10 +4,12 @@ import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { mpRoomMessages, mpRoomPlayers, mpRooms } from "@/lib/db/schema";
 import {
-  MP_MIN_PLAYERS,
+  MP_MIN_REAL_PLAYERS,
+  MP_MIN_TOTAL_PLAYERS,
   MP_ROLE_INFO,
-  assignRolesForCount,
+  assignBalancedRoles,
   normalizeRoomCode,
+  pickExecutionerTargetRole,
 } from "@/lib/multiplayer/engine";
 
 export const dynamic = "force-dynamic";
@@ -41,17 +43,51 @@ export async function POST(
       .where(eq(mpRoomPlayers.roomId, room.id))
       .orderBy(asc(mpRoomPlayers.seat));
 
-    if (players.length < MP_MIN_PLAYERS) {
+    const humans = players.filter((p) => !p.isBot);
+    const bots = players.filter((p) => p.isBot);
+
+    if (humans.length < MP_MIN_REAL_PLAYERS) {
       return {
         status: 400 as const,
-        error: `Minimal ${MP_MIN_PLAYERS} pemain asli untuk memulai room (saat ini ${players.length}).`,
+        error: `Minimal ${MP_MIN_REAL_PLAYERS} pemain asli untuk memulai room (saat ini ${humans.length} pemain asli).`,
       };
     }
 
-    const roles = assignRolesForCount(players.length);
-    for (let i = 0; i < players.length; i++) {
-      const role = roles[i];
+    if (players.length < MP_MIN_TOTAL_PLAYERS) {
+      return {
+        status: 400 as const,
+        error: `Total pemain minimal ${MP_MIN_TOTAL_PLAYERS} (saat ini ${players.length}). Tambahkan Bot terlebih dahulu agar peran seimbang!`,
+      };
+    }
+
+    const roles = assignBalancedRoles(
+      players.length,
+      room.enabledRoles,
+      room.targetKillers,
+      room.targetNeutrals
+    );
+
+    const assignedPlayers = players.map((p, idx) => ({
+      ...p,
+      assignedRole: roles[idx],
+      assignedFaction: MP_ROLE_INFO[roles[idx]].faction,
+    }));
+
+    const humanCountRole = assignedPlayers.filter((x) => x.assignedFaction === "Human").length;
+    const killerCountRole = assignedPlayers.filter((x) => x.assignedFaction === "Killer").length;
+    const neutralCountRole = assignedPlayers.filter((x) => x.assignedFaction === "Neutral").length;
+
+    for (const p of assignedPlayers) {
+      const role = p.assignedRole;
       const info = MP_ROLE_INFO[role];
+      const execTargetRole =
+        role === "Executioner"
+          ? pickExecutionerTargetRole(
+              assignedPlayers.map((x) => ({ userId: x.userId, alive: true, role: x.assignedRole })),
+              p.userId
+            )
+          : null;
+
       await tx
         .update(mpRoomPlayers)
         .set({
@@ -59,25 +95,36 @@ export async function POST(
           faction: info.faction,
           alive: true,
           voteImmune: false,
+          hasShield: false,
+          cleaned: false,
+          dragonStreak: 0,
+          execTargetRole,
+          execMistakes: 0,
           mayorExtraVotes: role === "Mayor" ? 2 : 0,
           mayorSavedRound: -1,
           doctorCharges: role === "Doctor" ? 2 : 0,
           seerCharges: role === "Seer" ? 3 : 0,
+          shieldCharges: role === "Veteran" || role === "Survivor" ? 3 : 0,
           judgeUsed: false,
           won: null,
         })
-        .where(eq(mpRoomPlayers.id, players[i].id));
+        .where(eq(mpRoomPlayers.id, p.id));
 
-      await tx.insert(mpRoomMessages).values({
-        roomId: room.id,
-        round: 1,
-        phase: "NIGHT",
-        senderName: "Sistem",
-        senderAvatar: "🔒",
-        kind: "PRIVATE",
-        recipientUserId: players[i].userId,
-        body: `Peran kamu adalah ${info.icon} ${role} (Fraksi ${info.faction}). ${info.summary}`,
-      });
+      if (!p.isBot) {
+        const extraNote = execTargetRole
+          ? ` Target peranmu saat ini: ${execTargetRole}.`
+          : "";
+        await tx.insert(mpRoomMessages).values({
+          roomId: room.id,
+          round: 1,
+          phase: "NIGHT",
+          senderName: "Sistem",
+          senderAvatar: "🔒",
+          kind: "PRIVATE",
+          recipientUserId: p.userId,
+          body: `Peran kamu adalah ${info.icon} ${role} (Fraksi ${info.faction}). ${info.summary}${extraNote}`,
+        });
+      }
     }
 
     const now = new Date();
@@ -102,7 +149,7 @@ export async function POST(
       senderName: "Sistem",
       senderAvatar: "🌙",
       kind: "SYS",
-      body: `🌙 Permainan dimulai (${players.length} pemain asli)! Malam ke-1 dimulai (${room.nightSec} detik).`,
+      body: `🌙 Permainan dimulai (${humans.length} Asli + ${bots.length} Bot = ${players.length} Pemain)! Komposisi seimbang: ${humanCountRole} Human • ${killerCountRole} Killer • ${neutralCountRole} Netral. Malam ke-1 dimulai (${room.nightSec} detik).`,
     });
 
     return { status: 200 as const };

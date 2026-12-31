@@ -40,6 +40,13 @@ export async function POST(
       return { status: 200 as const, code: room.code };
     }
 
+    if (Array.isArray(room.kickedUserIds) && room.kickedUserIds.includes(session.user.id)) {
+      return {
+        status: 403 as const,
+        error: "Kamu telah dikeluarkan dari room ini oleh host dan tidak dapat masuk kembali.",
+      };
+    }
+
     if (room.status !== "WAITING") {
       return { status: 409 as const, error: "Permainan sudah dimulai atau berakhir." };
     }

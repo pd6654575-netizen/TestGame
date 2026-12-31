@@ -445,7 +445,20 @@ function getBotNightActionForPlayer(bot: PlayerRow, players: PlayerRow[]): { act
   const aliveAny = players.filter((p) => p.alive);
   const aliveOthers = players.filter((p) => p.alive && p.userId !== bot.userId);
   const aliveNonKillers = aliveOthers.filter((p) => p.faction !== "Killer");
-  const deadRevivable = players.filter((p) => !p.alive && !p.cleaned);
+  const deadRevivable = players.filter((p) => !p.alive && !p.cleaned && p.userId !== bot.userId);
+
+  // Post-death Bot Angel & Bot Dementor actions
+  if (!bot.alive) {
+    if (bot.role === "Angel") {
+      const t = randomPick(aliveOthers);
+      return t ? { actionType: "SHIELD", targetUserId: t.userId } : null;
+    }
+    if (bot.role === "Dementor" && !Boolean(getExtra(bot).dementorRevived)) {
+      const t = randomPick(deadRevivable);
+      return t ? { actionType: "POSSESS", targetUserId: t.userId } : null;
+    }
+    return null;
+  }
 
   if (def.targetMode === "SELF") {
     if (bot.role !== "Agent" && bot.role !== "Phantom" && Math.random() > 0.55) return null;
@@ -479,7 +492,8 @@ async function runBotNightActionsTx(tx: DbTx, room: RoomRow, players: PlayerRow[
   const actedSet = new Set(existing.map((a) => a.actorUserId));
 
   for (const p of players) {
-    if (!p.isBot || !p.alive || actedSet.has(p.userId)) continue;
+    const canPostDeathBot = !p.alive && (p.role === "Angel" || p.role === "Dementor");
+    if (!p.isBot || (!p.alive && !canPostDeathBot) || actedSet.has(p.userId)) continue;
     const move = getBotNightActionForPlayer(p, players);
     if (!move) continue;
     await tx.insert(mpRoomActions).values({
@@ -589,6 +603,7 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
 
   const playerMap = new Map(players.map((p) => [p.userId, p]));
   const blockedIds = new Set<string>();
+  const newlyTrappedIds = new Set<string>();
   const alertIds = new Set<string>();
   const tempShieldIds = new Set<string>();
   const deaths: Array<{ victim: PlayerRow; reason: string; hiddenRole?: boolean; cleaned?: boolean }> = [];
@@ -699,8 +714,9 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     if (defender.role === "Veteran") {
       markDeath(actor, "jebakan Siaga Veteran");
     } else if (defender.role === "Baiter") {
-      // Baiter sacrifices self & traps attacker for 2 rounds (no night skill & no vote) + public reveal
+      // Baiter sacrifices self & traps attacker for 2 full rounds (no night skill & no vote) + public reveal
       saveExtra(actor, { trappedRounds: 2 });
+      newlyTrappedIds.add(actor.userId);
       markDeath(defender, `jebakan Baiter yang menangkap ${actor.name}`);
       if (!actor.isBot) {
         await postSystemMessage(tx, room, `🪤 Kamu terjebak Baiter (${defender.name})! Skill & voting dikunci selama 2 ronde.`, "PRIVATE", actor.userId);
@@ -1010,6 +1026,11 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     const target = playerMap.get(act.targetUserId);
     if (!actor || !actor.alive || actor.faction !== "Killer" || !target || !target.alive || target.faction === "Killer" || blockedIds.has(actor.userId)) continue;
 
+    // Consume revived Dementor's 1-time kill even if blocked by shield
+    if (actor.role === "Dementor" && Boolean(getExtra(actor).dementorRevived)) {
+      saveExtra(actor, { dementorKillUsed: true });
+    }
+
     const pierce = actor.role === "Ninja";
     if (isProtectedByShield(target, pierce)) {
       if (!actor.isBot) await postSystemMessage(tx, room, `🛡️ Seranganmu pada ${target.name} tertahan perisai!`, "PRIVATE", actor.userId);
@@ -1037,8 +1058,6 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         tempShieldIds.add(actor.userId);
         saveExtra(actor, { lastCamoRound: room.round });
       }
-    } else if (actor.role === "Dementor" && Boolean(getExtra(actor).dementorRevived)) {
-      saveExtra(actor, { dementorKillUsed: true });
     }
   }
 
@@ -1055,8 +1074,9 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     }
   }
 
-  // Decrement Baiter trappedRounds counter after night passes
+  // Decrement Baiter trappedRounds counter after night passes (skip newly trapped players tonight!)
   for (const p of players) {
+    if (newlyTrappedIds.has(p.userId)) continue;
     const tr = numExtra(p, "trappedRounds", 0);
     if (tr > 0) saveExtra(p, { trappedRounds: Math.max(0, tr - 1) });
   }
@@ -1345,6 +1365,17 @@ export async function maybeAdvanceRoomPhase(code: string, forceEarlyCheck = fals
     const expired = now >= room.phaseEndsAt.getTime();
     let shouldAdvance = expired;
 
+    // Auto-skip night cleanly after 4s if NO living/post-death real human has a night action
+    if (!shouldAdvance && room.phase === "NIGHT") {
+      const eligibleHumans = players.filter((p) => !p.isBot && playerCanActAtNight(p, players));
+      if (eligibleHumans.length === 0) {
+        const elapsedMs = now - (room.phaseEndsAt.getTime() - room.nightSec * 1000);
+        if (forceEarlyCheck || elapsedMs >= 4000) {
+          shouldAdvance = true;
+        }
+      }
+    }
+
     if (!shouldAdvance && forceEarlyCheck) {
       if (room.phase === "NIGHT") {
         const eligibleHumans = players.filter((p) => !p.isBot && playerCanActAtNight(p, players));
@@ -1431,6 +1462,7 @@ export async function buildRoomSnapshotForUser(code: string, userId: string) {
         botCount: players.filter((p) => p.isBot).length,
         maxPlayers: room.maxPlayers,
         isPrivate: room.isPrivate,
+        isKicked: Array.isArray(room.kickedUserIds) && room.kickedUserIds.includes(userId),
       },
     };
   }

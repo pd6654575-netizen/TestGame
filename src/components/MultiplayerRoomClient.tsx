@@ -142,6 +142,7 @@ interface NotMemberSnapshot {
     botCount: number;
     maxPlayers: number;
     isPrivate: boolean;
+    isKicked?: boolean;
   };
 }
 
@@ -160,8 +161,11 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [phaseExpired, setPhaseExpired] = useState(false);
   const [showHostSettings, setShowHostSettings] = useState(false);
 
-  // Draft host role/capacity settings synced when opening drawer
+  // Draft host role/capacity/timer settings synced when opening drawer
   const [draftMaxPlayers, setDraftMaxPlayers] = useState(10);
+  const [draftNightSec, setDraftNightSec] = useState(25);
+  const [draftDaySec, setDraftDaySec] = useState(40);
+  const [draftVoteSec, setDraftVoteSec] = useState(20);
   const [draftRoles, setDraftRoles] = useState<MpRole[]>([...MP_ALL_ROLES]);
   const [draftKillers, setDraftKillers] = useState<number | null>(null);
   const [draftNeutrals, setDraftNeutrals] = useState<number | null>(null);
@@ -259,6 +263,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   function openSettingsDrawer() {
     if (!snap) return;
     setDraftMaxPlayers(snap.room.maxPlayers);
+    setDraftNightSec(snap.room.nightSec);
+    setDraftDaySec(snap.room.daySec);
+    setDraftVoteSec(snap.room.voteSec);
     setDraftRoles([...(snap.room.enabledRoles || MP_ALL_ROLES)]);
     setDraftKillers(snap.room.targetKillers);
     setDraftNeutrals(snap.room.targetNeutrals);
@@ -318,6 +325,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   async function handleSaveSettings() {
     const ok = await postJson(`/api/multiplayer/rooms/${code}/settings`, {
       maxPlayers: draftMaxPlayers,
+      nightSec: draftNightSec,
+      daySec: draftDaySec,
+      voteSec: draftVoteSec,
       enabledRoles: draftRoles,
       targetKillers: draftKillers,
       targetNeutrals: draftNeutrals,
@@ -364,9 +374,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
           {notMember.isPrivate ? "🔒 PRIVAT" : "🌍 PUBLIK"}
         </span>
         <h2 style={{ color: "var(--gold-bright)", marginTop: "0.6rem" }}>{notMember.title}</h2>
-        {wasKicked && (
+        {(wasKicked || notMember.isKicked) && (
           <div className="wk-alert wk-alert-error" style={{ margin: "0.75rem 0" }}>
-            👢 Kamu telah dikeluarkan dari room ini oleh host.
+            👢 Kamu telah dikeluarkan dari room ini oleh host dan tidak dapat masuk kembali.
           </div>
         )}
         <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.5rem 0 1.25rem" }}>
@@ -374,18 +384,20 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
         </p>
         {error && <div className="wk-alert wk-alert-error" style={{ marginBottom: "0.8rem" }}>{error}</div>}
         <div style={{ display: "flex", gap: "0.65rem", justifyContent: "center" }}>
-          <button
-            type="button"
-            className="wk-btn wk-btn-gold"
-            disabled={busy || notMember.status !== "WAITING" || notMember.playerCount >= notMember.maxPlayers}
-            onClick={handleJoin}
-          >
-            {notMember.status !== "WAITING"
-              ? "Permainan Sedang Berjalan"
-              : notMember.playerCount >= notMember.maxPlayers
-                ? "Room Penuh"
-                : "▶ Gabung Room"}
-          </button>
+          {!(wasKicked || notMember.isKicked) && (
+            <button
+              type="button"
+              className="wk-btn wk-btn-gold"
+              disabled={busy || notMember.status !== "WAITING" || notMember.playerCount >= notMember.maxPlayers}
+              onClick={handleJoin}
+            >
+              {notMember.status !== "WAITING"
+                ? "Permainan Sedang Berjalan"
+                : notMember.playerCount >= notMember.maxPlayers
+                  ? "Room Penuh"
+                  : "▶ Gabung Room"}
+            </button>
+          )}
           <Link href="/multiplayer" className="wk-btn wk-btn-outline">Kembali</Link>
         </div>
       </div>
@@ -684,14 +696,14 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
           {/* Expandable Host Role & Capacity Settings */}
           {me.isHost && showHostSettings && (
             <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.9rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-                <label style={{ fontSize: "0.8rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.45rem" }}>
-                  Kapasitas Maksimal:
+              <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+                <label style={{ fontSize: "0.78rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  Kapasitas:
                   <select
                     className="wk-input"
                     value={draftMaxPlayers}
                     onChange={(e) => setDraftMaxPlayers(Number(e.target.value))}
-                    style={{ width: "auto", padding: "0.3rem 0.5rem", fontSize: "0.8rem" }}
+                    style={{ width: "auto", padding: "0.28rem 0.45rem", fontSize: "0.78rem" }}
                   >
                     {[3, 4, 6, 8, 10, 12, 16]
                       .filter((n) => n >= room.humanCount)
@@ -700,9 +712,45 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                       ))}
                   </select>
                 </label>
-                <span style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
-                  (Jika kapasitas dikecilkan, kelebihan Bot otomatis disesuaikan)
-                </span>
+                <label style={{ fontSize: "0.78rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  🌙 Malam:
+                  <select
+                    className="wk-input"
+                    value={draftNightSec}
+                    onChange={(e) => setDraftNightSec(Number(e.target.value))}
+                    style={{ width: "auto", padding: "0.28rem 0.45rem", fontSize: "0.78rem" }}
+                  >
+                    <option value={15}>15s</option>
+                    <option value={25}>25s</option>
+                    <option value={35}>35s</option>
+                  </select>
+                </label>
+                <label style={{ fontSize: "0.78rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  ☀️ Siang:
+                  <select
+                    className="wk-input"
+                    value={draftDaySec}
+                    onChange={(e) => setDraftDaySec(Number(e.target.value))}
+                    style={{ width: "auto", padding: "0.28rem 0.45rem", fontSize: "0.78rem" }}
+                  >
+                    <option value={25}>25s</option>
+                    <option value={40}>40s</option>
+                    <option value={60}>60s</option>
+                  </select>
+                </label>
+                <label style={{ fontSize: "0.78rem", color: "var(--muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  ⚖️ Vote:
+                  <select
+                    className="wk-input"
+                    value={draftVoteSec}
+                    onChange={(e) => setDraftVoteSec(Number(e.target.value))}
+                    style={{ width: "auto", padding: "0.28rem 0.45rem", fontSize: "0.78rem" }}
+                  >
+                    <option value={15}>15s</option>
+                    <option value={20}>20s</option>
+                    <option value={30}>30s</option>
+                  </select>
+                </label>
               </div>
 
               <MultiplayerRolePicker

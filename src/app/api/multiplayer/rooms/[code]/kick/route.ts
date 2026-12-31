@@ -61,9 +61,17 @@ export async function POST(
     }
 
     await tx.delete(mpRoomPlayers).where(eq(mpRoomPlayers.id, target.id));
+    const nextKicked = Array.isArray(room.kickedUserIds) ? [...room.kickedUserIds] : [];
+    if (!target.isBot && !nextKicked.includes(target.userId)) {
+      nextKicked.push(target.userId);
+    }
     await tx
       .update(mpRooms)
-      .set({ stateVersion: room.stateVersion + 1, updatedAt: new Date() })
+      .set({
+        kickedUserIds: nextKicked,
+        stateVersion: room.stateVersion + 1,
+        updatedAt: new Date(),
+      })
       .where(eq(mpRooms.id, room.id));
 
     await tx.insert(mpRoomMessages).values({

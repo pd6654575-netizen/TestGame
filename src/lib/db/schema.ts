@@ -90,6 +90,7 @@ export const mpRooms = pgTable(
     soloWinnerUserId: text("solo_winner_user_id"),
     winnerSummary: text("winner_summary"),
     judgeDefendants: jsonb("judge_defendants").$type<string[]>().notNull().default([]),
+    kickedUserIds: jsonb("kicked_user_ids").$type<string[]>().notNull().default([]),
     stateVersion: integer("state_version").notNull().default(1),
     rewardsGranted: boolean("rewards_granted").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

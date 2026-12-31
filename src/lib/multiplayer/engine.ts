@@ -341,8 +341,82 @@ async function ensureExecutionerTargetsTx(tx: DbTx, room: RoomRow, players: Play
   }
 }
 
+export function getInitialChargesForRole(role: MpRole) {
+  return {
+    mayorExtraVotes: role === "Mayor" ? 2 : 0,
+    doctorCharges: role === "Doctor" ? 2 : 0,
+    seerCharges: role === "Seer" || role === "Detective" ? 3 : role === "Jester" ? 2 : 0,
+    shieldCharges:
+      role === "Veteran" ||
+      role === "Survivor" ||
+      role === "Baiter" ||
+      role === "Queen" ||
+      role === "Alchemist"
+        ? 3
+        : role === "Engineer" || role === "Witch" || role === "King"
+          ? 2
+          : role === "Hunter"
+            ? 1
+            : 0,
+    judgeUsed: false,
+  };
+}
+
+function applyInheritedRoleState(
+  p: PlayerRow,
+  newRole: MpRole,
+  newFaction: MpFaction,
+  allPlayers: PlayerRow[]
+) {
+  const charges = getInitialChargesForRole(newRole);
+  p.role = newRole;
+  p.faction = newFaction;
+  p.mayorExtraVotes = charges.mayorExtraVotes;
+  p.doctorCharges = charges.doctorCharges;
+  p.seerCharges = charges.seerCharges;
+  p.shieldCharges = charges.shieldCharges;
+  p.judgeUsed = false;
+  p.execMistakes = 0;
+  p.execTargetRole =
+    newRole === "Executioner"
+      ? pickExecutionerTargetRole(allPlayers, p.userId)
+      : null;
+  p.extraState = {};
+}
+
+export async function checkWinnerAfterLeave(code: string): Promise<void> {
+  const cleanCode = normalizeRoomCode(code);
+  if (!cleanCode) return;
+  await db.transaction(async (tx) => {
+    const locked = await tx.execute(sql`SELECT id FROM mp_rooms WHERE code = ${cleanCode} FOR UPDATE`);
+    if (locked.rows.length === 0) return;
+    const [room] = await tx.select().from(mpRooms).where(eq(mpRooms.code, cleanCode)).limit(1);
+    if (!room || room.status !== "PLAYING") return;
+    const players = await tx
+      .select()
+      .from(mpRoomPlayers)
+      .where(eq(mpRoomPlayers.roomId, room.id))
+      .orderBy(asc(mpRoomPlayers.seat));
+    await checkStandardWinnerTx(tx, room, players);
+  });
+}
+
 export function playerCanActAtNight(p: PlayerRow, allPlayers: PlayerRow[]): boolean {
-  if (!p.alive || !p.role) return false;
+  if (!p.role) return false;
+  // Post-death active skills: Angel (shield) & Dementor (1x self-revive by possessing corpse)
+  if (!p.alive) {
+    if (p.role === "Angel") return allPlayers.some((x) => x.alive);
+    if (p.role === "Dementor") {
+      return !Boolean(getExtra(p).dementorRevived) && allPlayers.some((x) => !x.alive && !x.cleaned && x.userId !== p.userId);
+    }
+    return false;
+  }
+  // Trapped by Baiter cannot act at night
+  if (numExtra(p, "trappedRounds", 0) > 0) return false;
+  // Revived Dementor has 1 final kill only
+  if (p.role === "Dementor" && Boolean(getExtra(p).dementorRevived) && Boolean(getExtra(p).dementorKillUsed)) {
+    return false;
+  }
   const def = MP_ROLE_INFO[p.role as MpRole];
   if (!def || !def.nightAction) return false;
   if (p.role === "Doctor") return p.doctorCharges > 0 && allPlayers.some((x) => !x.alive && !x.cleaned);
@@ -479,6 +553,8 @@ async function runBotVotesTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
 
   for (const bot of players) {
     if (!bot.isBot || !bot.alive || votedMain.has(bot.userId)) continue;
+    // Players trapped by Baiter cannot vote
+    if (numExtra(bot, "trappedRounds", 0) > 0) continue;
 
     let candidates = players.filter((p) => p.alive && p.userId !== bot.userId);
     if (defs.length >= 2) {
@@ -581,6 +657,38 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     tempShieldIds.add(actor.userId);
   }
 
+  // Decrement Baiter trap timers at start of night resolution (after blocking this night's action)
+  for (const p of players) {
+    if (numExtra(p, "trappedRounds", 0) > 0) {
+      blockedIds.add(p.userId);
+    }
+  }
+
+  // Post-death Angel shield & Dementor silent self-revive by possessing a corpse
+  for (const act of actions) {
+    const actor = playerMap.get(act.actorUserId);
+    const target = playerMap.get(act.targetUserId);
+    if (!actor || actor.alive || !target) continue;
+
+    if (actor.role === "Angel" && act.actionType === "SHIELD" && target.alive) {
+      target.hasShield = true;
+      if (!target.isBot) {
+        await postSystemMessage(tx, room, "👼 [Privat] Angel memberimu perisai permanen 1x serang!", "PRIVATE", target.userId);
+      }
+      if (!actor.isBot) {
+        await postSystemMessage(tx, room, `👼 Perisai Angel berhasil diberikan kepada ${target.name}.`, "PRIVATE", actor.userId);
+      }
+    } else if (actor.role === "Dementor" && act.actionType === "POSSESS" && !target.alive && !target.cleaned && target.userId !== actor.userId) {
+      if (Boolean(getExtra(actor).dementorRevived)) continue;
+      actor.alive = true;
+      saveExtra(actor, { dementorRevived: true, dementorKillUsed: false });
+      target.cleaned = true;
+      if (!actor.isBot) {
+        await postSystemMessage(tx, room, `👻 [Privat] Kamu merasuki jasad ${target.name} dan bangkit kembali (tanpa notifikasi publik). Kamu hanya dapat membunuh 1x malam!`, "PRIVATE", actor.userId);
+      }
+    }
+  }
+
   // Counter-attackers hitting alerted Veteran/Baiter/Samurai
   for (const act of actions) {
     if (act.actionType === "ALERT" || act.actionType === "VEST" || act.actionType === "BLOCK" || act.actionType === "CLEANSE" || act.actionType === "IMMUNE") continue;
@@ -591,15 +699,26 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     if (defender.role === "Veteran") {
       markDeath(actor, "jebakan Siaga Veteran");
     } else if (defender.role === "Baiter") {
+      // Baiter sacrifices self & traps attacker for 2 rounds (no night skill & no vote) + public reveal
+      saveExtra(actor, { trappedRounds: 2 });
+      markDeath(defender, `jebakan Baiter yang menangkap ${actor.name}`);
       if (!actor.isBot) {
-        await postSystemMessage(tx, room, `🪤 Kamu terjebak Baiter (${defender.name})!`, "PRIVATE", actor.userId);
+        await postSystemMessage(tx, room, `🪤 Kamu terjebak Baiter (${defender.name})! Skill & voting dikunci selama 2 ronde.`, "PRIVATE", actor.userId);
       }
-      await postSystemMessage(tx, room, `🪤 ${actor.name} tertangkap basah menarget Baiter!`, "ALERT");
+      await postSystemMessage(tx, room, `🪤 ${actor.name} tertangkap basah menarget Baiter (${defender.name}) dan terkunci 2 ronde!`, "ALERT");
     } else if (defender.role === "Samurai") {
       const parry = numExtra(defender, "parryPoints", 0) + 1;
-      saveExtra(defender, { parryPoints: parry });
-      if (!defender.isBot) {
-        await postSystemMessage(tx, room, `⚔️ Tangkis berhasil! Point Parry: ${parry}/3.`, "PRIVATE", defender.userId);
+      if (parry >= 3) {
+        saveExtra(defender, { parryPoints: 0 });
+        for (const ally of players) {
+          if (ally.alive) tempShieldIds.add(ally.userId);
+        }
+        await postSystemMessage(tx, room, `⚔️🔥 Samurai (${defender.name}) mengumpulkan 3 Point Parry! Seluruh pemain terlindungi dari serangan malam ini!`, "ALERT");
+      } else {
+        saveExtra(defender, { parryPoints: parry });
+        if (!defender.isBot) {
+          await postSystemMessage(tx, room, `⚔️ Tangkis berhasil! Point Parry: ${parry}/3.`, "PRIVATE", defender.userId);
+        }
       }
     }
   }
@@ -615,15 +734,14 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     if (target.faction === "Killer") {
       markDeath(actor, "mencoba mencuri peran Killer (Kaitou)");
     } else {
-      const stolenRole = target.role;
-      const stolenFaction = target.faction;
-      target.role = "Kaitou";
-      target.faction = "Neutral";
+      const stolenRole = target.role as MpRole;
+      const stolenFaction = target.faction as MpFaction;
+      applyInheritedRoleState(target, "Kaitou", "Neutral", players);
       saveExtra(target, { usesLeft: 0 });
-      actor.role = stolenRole;
-      actor.faction = stolenFaction;
+      applyInheritedRoleState(actor, stolenRole, stolenFaction, players);
       if (!actor.isBot) {
-        await postSystemMessage(tx, room, `🎩 Berhasil mencuri peran ${stolenRole} dari ${target.name}!`, "PRIVATE", actor.userId);
+        const extraNote = actor.execTargetRole ? ` Target Peranmu: ${actor.execTargetRole}.` : "";
+        await postSystemMessage(tx, room, `🎩 Berhasil mencuri peran ${stolenRole} dari ${target.name}!${extraNote}`, "PRIVATE", actor.userId);
       }
       if (!target.isBot) {
         await postSystemMessage(tx, room, `🎩 Peranmu telah dicuri Kaitou! Kini kamu menjadi Kaitou.`, "PRIVATE", target.userId);
@@ -859,6 +977,7 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
       if (!isProtectedByShield(target, false)) {
         markDeath(target, "eksekusi Executioner");
         if (actor.execTargetRole && target.role === actor.execTargetRole) {
+          // User rule: Executioner ALWAYS takes priority over Phantom if Executioner killed their exact target role!
           soloWinner = {
             player: actor,
             summary: `🪓 Executioner (${actor.name}) berhasil mengeksekusi target peran ${actor.execTargetRole} dan menang sendiri!`,
@@ -912,19 +1031,34 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     } else if (actor.role === "Imitator") {
       await postSystemMessage(tx, room, `🪆 Aura boneka Imitator menyelimuti malam ini.`, "SYS");
     } else if (actor.role === "Bunglon") {
-      actor.hasShield = true;
+      // 1-night camouflage shield with 1-night cooldown (not permanent shield every kill!)
+      const lastCamoRound = numExtra(actor, "lastCamoRound", -99);
+      if (room.round - lastCamoRound >= 2) {
+        tempShieldIds.add(actor.userId);
+        saveExtra(actor, { lastCamoRound: room.round });
+      }
+    } else if (actor.role === "Dementor" && Boolean(getExtra(actor).dementorRevived)) {
+      saveExtra(actor, { dementorKillUsed: true });
     }
   }
 
-  // 13. Amnesiac copy dead player's role (priority 70)
+  // 13. Amnesiac copy dead player's role (priority 70) — inherits proper charges & target role
   for (const act of actions) {
     if (act.actionType !== "COPY") continue;
     const actor = playerMap.get(act.actorUserId);
     const target = playerMap.get(act.targetUserId);
     if (!actor || !actor.alive || actor.role !== "Amnesiac" || !target || target.alive || target.cleaned || !target.role) continue;
-    actor.role = target.role;
-    actor.faction = target.faction;
-    if (!actor.isBot) await postSystemMessage(tx, room, `❓ Kamu kini mewarisi peran ${target.role} (${target.faction})!`, "PRIVATE", actor.userId);
+    applyInheritedRoleState(actor, target.role as MpRole, target.faction as MpFaction, players);
+    if (!actor.isBot) {
+      const extraNote = actor.execTargetRole ? ` Target Peranmu: ${actor.execTargetRole}.` : "";
+      await postSystemMessage(tx, room, `❓ Kamu kini mewarisi peran ${target.role} (${target.faction})!${extraNote}`, "PRIVATE", actor.userId);
+    }
+  }
+
+  // Decrement Baiter trappedRounds counter after night passes
+  for (const p of players) {
+    const tr = numExtra(p, "trappedRounds", 0);
+    if (tr > 0) saveExtra(p, { trappedRounds: Math.max(0, tr - 1) });
   }
 
   // Persist all mutated players
@@ -938,10 +1072,13 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         hasShield: p.hasShield,
         voteImmune: p.voteImmune,
         cleaned: p.cleaned,
+        mayorExtraVotes: p.mayorExtraVotes,
         doctorCharges: p.doctorCharges,
         seerCharges: p.seerCharges,
         shieldCharges: p.shieldCharges,
+        judgeUsed: p.judgeUsed,
         dragonStreak: p.dragonStreak,
+        execTargetRole: p.execTargetRole,
         execMistakes: p.execMistakes,
         extraState: getExtra(p),
       })
@@ -1030,6 +1167,7 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     }
   }
 
+  const skipWon = topUserId === null || topVotes === 0 || skipVotes > topVotes;
   const entries: VoteResultEntry[] = [...counts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([uid, c]) => {
@@ -1039,7 +1177,7 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         name: p?.name || "Pemain",
         avatar: p?.avatar || "🎭",
         votes: c,
-        isTop: c === topVotes && topVotes > 0,
+        isTop: !skipWon && c === topVotes && topVotes > 0,
       };
     });
 
@@ -1049,7 +1187,7 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
 
   let summaryObj: VoteResultSummary;
 
-  if (topUserId === null || topVotes === 0 || skipVotes > topVotes) {
+  if (skipWon) {
     const msg = `Skip Vote terbanyak (${skipVotes} suara vs tertinggi ${topVotes})${tallyText} — tidak ada pemain tereliminasi.`;
     summaryObj = {
       round: room.round,
@@ -1065,7 +1203,7 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
       createdAt: new Date().toISOString(),
     };
     await postSystemMessage(tx, room, `⏭️ ${msg}`, "VOTE");
-  } else if (tie || skipVotes === topVotes) {
+  } else if (tie || skipVotes === topVotes || topUserId === null) {
     const msg = `Hasil voting seri${tallyText} — tidak ada pemain tereliminasi.`;
     summaryObj = {
       round: room.round,
@@ -1210,7 +1348,9 @@ export async function maybeAdvanceRoomPhase(code: string, forceEarlyCheck = fals
     if (!shouldAdvance && forceEarlyCheck) {
       if (room.phase === "NIGHT") {
         const eligibleHumans = players.filter((p) => !p.isBot && playerCanActAtNight(p, players));
-        if (eligibleHumans.length > 0) {
+        if (eligibleHumans.length === 0) {
+          shouldAdvance = true;
+        } else {
           const actions = await tx
             .select({ actorUserId: mpRoomActions.actorUserId })
             .from(mpRoomActions)
@@ -1221,13 +1361,18 @@ export async function maybeAdvanceRoomPhase(code: string, forceEarlyCheck = fals
           }
         }
       } else if (room.phase === "VOTE") {
-        const aliveHumans = players.filter((p) => !p.isBot && p.alive);
+        const aliveHumans = players.filter((p) => !p.isBot && p.alive && numExtra(p, "trappedRounds", 0) === 0);
         const votes = await tx
-          .select({ voterUserId: mpRoomVotes.voterUserId, isExtra: mpRoomVotes.isExtra })
+          .select({ voterUserId: mpRoomVotes.voterUserId, isExtra: mpRoomVotes.isExtra, targetUserId: mpRoomVotes.targetUserId })
           .from(mpRoomVotes)
           .where(and(eq(mpRoomVotes.roomId, room.id), eq(mpRoomVotes.round, room.round)));
         const votedMain = new Set(votes.filter((v) => !v.isExtra).map((v) => v.voterUserId));
-        if (aliveHumans.length > 0 && aliveHumans.every((p) => votedMain.has(p.userId))) {
+        const skippedSet = new Set(votes.filter((v) => !v.isExtra && v.targetUserId === null).map((v) => v.voterUserId));
+        // Wait if a living real Mayor still has extra votes to spend and didn't Skip/Save!
+        const mayorStillHasExtras = aliveHumans.some(
+          (p) => p.role === "Mayor" && p.mayorExtraVotes > 0 && !skippedSet.has(p.userId)
+        );
+        if (!mayorStillHasExtras && aliveHumans.length > 0 && aliveHumans.every((p) => votedMain.has(p.userId))) {
           shouldAdvance = true;
         }
       }

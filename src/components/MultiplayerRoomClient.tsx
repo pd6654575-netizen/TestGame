@@ -117,6 +117,7 @@ interface RoomSnapshot {
     execMistakes: number;
     judgeUsed: boolean;
     canActTonight: boolean;
+    extraState: Record<string, unknown>;
     won: boolean | null;
     myActionTargetUserId: string | null;
     myActionType: string | null;
@@ -166,8 +167,11 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const clockOffsetRef = useRef<number>(0);
   const phaseEndsAtRef = useRef<number | null>(null);
   const lastAdvancePingRef = useRef<number>(0);
+  const inFlightRef = useRef<boolean>(false);
 
   const fetchState = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     try {
       const res = await fetch(`/api/multiplayer/rooms/${code}`, { cache: "no-store" });
       if (res.status === 404) {
@@ -199,6 +203,8 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
       }
     } catch {
       // ignore transient network errors
+    } finally {
+      inFlightRef.current = false;
     }
   }, [code]);
 
@@ -390,9 +396,24 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
             ? "🏆 PERMAINAN BERAKHIR"
             : "⏳ MENUNGGU PEMAIN";
 
+  const trappedRounds =
+    typeof me.extraState?.trappedRounds === "number" ? me.extraState.trappedRounds : 0;
+  const isTrapped = trappedRounds > 0;
+  const tasksDone = typeof me.extraState?.tasksDone === "number" ? me.extraState.tasksDone : 0;
+  const ghoulEaten = typeof me.extraState?.ghoulEaten === "number" ? me.extraState.ghoulEaten : 0;
+  const parryPoints = typeof me.extraState?.parryPoints === "number" ? me.extraState.parryPoints : 0;
+  const usesLeft = typeof me.extraState?.usesLeft === "number" ? me.extraState.usesLeft : 1;
+  const isPostDeathActor = !me.alive && (me.role === "Angel" || me.role === "Dementor");
+
   const hasJudgeTrial = room.judgeDefendants.length >= 2;
   const canChat = room.status !== "PLAYING" || (!phaseExpired && me.alive && room.phase !== "NIGHT");
-  const canVoteNow = room.status === "PLAYING" && room.phase === "VOTE" && !phaseExpired && me.alive && !me.myHasMainVoted;
+  const canVoteNow =
+    room.status === "PLAYING" &&
+    room.phase === "VOTE" &&
+    !phaseExpired &&
+    me.alive &&
+    !isTrapped &&
+    !me.myHasMainVoted;
   const canSkip = canVoteNow && !hasJudgeTrial;
   const canMayorSave = canVoteNow && me.role === "Mayor" && !hasJudgeTrial && me.myExtraVoteCount === 0;
   const canMayorExtra =
@@ -400,6 +421,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     room.phase === "VOTE" &&
     !phaseExpired &&
     me.alive &&
+    !isTrapped &&
     me.role === "Mayor" &&
     !me.myIsSkipped &&
     me.mayorExtraVotes > 0;
@@ -408,6 +430,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     room.phase === "VOTE" &&
     !phaseExpired &&
     me.alive &&
+    !isTrapped &&
     me.role === "Judge" &&
     !me.judgeUsed &&
     room.judgeDefendants.length < 2;
@@ -416,7 +439,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     room.status === "PLAYING" &&
     room.phase === "NIGHT" &&
     !phaseExpired &&
-    me.alive &&
+    (me.alive || isPostDeathActor) &&
     Boolean(me.canActTonight);
 
   const canStartNow = room.humanCount >= MP_MIN_REAL_PLAYERS && players.length >= MP_MIN_TOTAL_PLAYERS;
@@ -710,6 +733,12 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                 {me.hasShield && (
                   <span className="wk-badge" style={{ color: "var(--cyan)" }}>🛡️ Perisai</span>
                 )}
+                {me.voteImmune && (
+                  <span className="wk-badge" style={{ color: "var(--gold-bright)" }}>👑 Kebal Voting</span>
+                )}
+                {isTrapped && (
+                  <span className="wk-badge" style={{ color: "#fda4af" }}>🪤 Terjebak ({trappedRounds}r)</span>
+                )}
               </div>
               <p style={{ fontSize: "0.82rem", color: "var(--muted)", lineHeight: 1.5 }}>{me.roleInfo.summary}</p>
 
@@ -723,15 +752,58 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   💉 Sisa Revive: <strong style={{ color: "var(--cyan)" }}>{me.doctorCharges}/2</strong>
                 </div>
               )}
-              {me.role === "Seer" && (
+              {(me.role === "Seer" || me.role === "Detective" || me.role === "Jester") && (
                 <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
-                  🧿 Sisa Ramalan: <strong style={{ color: "var(--cyan)" }}>{me.seerCharges}/3</strong>
+                  {me.roleInfo.icon} Sisa {me.role === "Seer" ? "Ramalan" : "Amati"}:{" "}
+                  <strong style={{ color: "var(--cyan)" }}>
+                    {me.seerCharges}/{me.role === "Jester" ? 2 : 3}
+                  </strong>
                 </div>
               )}
-              {(me.role === "Veteran" || me.role === "Survivor") && (
+              {(me.role === "Veteran" ||
+                me.role === "Survivor" ||
+                me.role === "Baiter" ||
+                me.role === "Queen" ||
+                me.role === "Alchemist" ||
+                me.role === "Engineer" ||
+                me.role === "Witch" ||
+                me.role === "King" ||
+                me.role === "Hunter") && (
                 <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
-                  {me.role === "Veteran" ? "🪖 Sisa Siaga" : "🎒 Sisa Rompi"}:{" "}
-                  <strong style={{ color: "var(--cyan)" }}>{me.shieldCharges}/3</strong>
+                  {me.roleInfo.icon} Sisa Pemakaian:{" "}
+                  <strong style={{ color: "var(--cyan)" }}>
+                    {me.shieldCharges}/{me.role === "Hunter" ? 1 : me.role === "Engineer" || me.role === "Witch" || me.role === "King" ? 2 : 3}x
+                  </strong>
+                </div>
+              )}
+              {me.role === "Samurai" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  ⚔️ Point Parry: <strong style={{ color: "var(--gold-bright)" }}>{parryPoints}/3</strong>
+                </div>
+              )}
+              {(me.role === "Agent" || me.role === "Phantom") && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  📋 Tugas Selesai: <strong style={{ color: "var(--gold-bright)" }}>{tasksDone}/3</strong>
+                </div>
+              )}
+              {me.role === "Ghoul" && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  🧟 Mayat Dimakan: <strong style={{ color: "var(--gold-bright)" }}>{ghoulEaten}/3</strong>
+                </div>
+              )}
+              {(me.role === "Spy" || me.role === "Kaitou" || me.role === "Bee") && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  {me.roleInfo.icon} Sisa Skill: <strong style={{ color: "var(--cyan)" }}>{usesLeft}x</strong>
+                </div>
+              )}
+              {me.role === "Dementor" && !me.alive && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  👻 Rasuki Jasad untuk bangkit kembali (1x pakai, tanpa notifikasi publik).
+                </div>
+              )}
+              {me.role === "Angel" && !me.alive && (
+                <div className="wk-feature-card" style={{ padding: "0.65rem", fontSize: "0.8rem" }}>
+                  👼 Pilih pemain hidup di malam hari untuk diberi perisai permanen.
                 </div>
               )}
               {me.role === "Dragon Master" && (
@@ -883,12 +955,17 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
               const eligibleJudgeTarget = canJudgeAct && p.alive && !isMe && !isDefendant;
               const eligibleVoteTarget = canVoteNow && p.alive && (!hasJudgeTrial || isDefendant);
 
-              const targetMode = me.roleInfo?.targetMode || "NONE";
+              const targetMode =
+                !me.alive && me.role === "Dementor"
+                  ? "DEAD_UN_CLEANED"
+                  : !me.alive && me.role === "Angel"
+                    ? "ALIVE_OTHER"
+                    : me.roleInfo?.targetMode || "NONE";
               const eligibleNightTarget =
                 hasNightSkill &&
                 !me.myActionTargetUserId &&
                 (targetMode === "DEAD_UN_CLEANED"
-                  ? !p.alive && !p.cleaned
+                  ? !p.alive && !p.cleaned && !isMe
                   : targetMode === "ALIVE_NON_KILLER"
                     ? p.alive && !isMe && p.faction !== "Killer"
                     : targetMode === "ALIVE_ANY"

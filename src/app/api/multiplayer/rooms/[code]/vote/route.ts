@@ -57,6 +57,10 @@ export async function POST(
     if (!me || !me.alive) {
       return { status: 403 as const, error: "Kamu tidak dapat melakukan voting." };
     }
+    const extraObj = me.extraState && typeof me.extraState === "object" ? me.extraState : {};
+    if (typeof extraObj.trappedRounds === "number" && extraObj.trappedRounds > 0) {
+      return { status: 403 as const, error: "Kamu terjebak Baiter dan tidak dapat voting pada ronde ini!" };
+    }
 
     const defs = Array.isArray(room.judgeDefendants) ? room.judgeDefendants : [];
     const existingVotes = await tx

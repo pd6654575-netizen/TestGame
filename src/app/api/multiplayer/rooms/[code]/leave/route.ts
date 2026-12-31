@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { mpRoomMessages, mpRoomPlayers, mpRooms } from "@/lib/db/schema";
-import { normalizeRoomCode } from "@/lib/multiplayer/engine";
+import { checkWinnerAfterLeave, normalizeRoomCode } from "@/lib/multiplayer/engine";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,7 @@ export async function POST(
   const { code: rawCode } = await context.params;
   const code = normalizeRoomCode(rawCode);
 
+  let leftMidMatch = false;
   await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT id FROM mp_rooms WHERE code = ${code} FOR UPDATE`);
     const [room] = await tx.select().from(mpRooms).where(eq(mpRooms.code, code)).limit(1);
@@ -32,6 +33,7 @@ export async function POST(
     if (!leaving) return;
 
     if (room.status === "PLAYING") {
+      leftMidMatch = true;
       // Mid-match leave marks player eliminated instead of corrupting roster
       await tx.update(mpRoomPlayers).set({ alive: false }).where(eq(mpRoomPlayers.id, leaving.id));
       await tx.insert(mpRoomMessages).values({
@@ -79,5 +81,8 @@ export async function POST(
     });
   });
 
+  if (leftMidMatch) {
+    await checkWinnerAfterLeave(code);
+  }
   return NextResponse.json({ ok: true });
 }

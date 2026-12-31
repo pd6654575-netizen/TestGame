@@ -8,6 +8,7 @@ import {
   MP_MIN_TOTAL_PLAYERS,
   MP_ROLE_INFO,
   assignBalancedRoles,
+  getInitialChargesForRole,
   normalizeRoomCode,
   pickExecutionerTargetRole,
 } from "@/lib/multiplayer/engine";
@@ -88,6 +89,7 @@ export async function POST(
             )
           : null;
 
+      const charges = getInitialChargesForRole(role);
       await tx
         .update(mpRoomPlayers)
         .set({
@@ -100,22 +102,11 @@ export async function POST(
           dragonStreak: 0,
           execTargetRole,
           execMistakes: 0,
-          mayorExtraVotes: role === "Mayor" ? 2 : 0,
+          mayorExtraVotes: charges.mayorExtraVotes,
           mayorSavedRound: -1,
-          doctorCharges: role === "Doctor" ? 2 : 0,
-          seerCharges: role === "Seer" || role === "Detective" ? 3 : role === "Jester" ? 2 : 0,
-          shieldCharges:
-            role === "Veteran" ||
-            role === "Survivor" ||
-            role === "Baiter" ||
-            role === "Queen" ||
-            role === "Alchemist"
-              ? 3
-              : role === "Engineer" || role === "Witch" || role === "King"
-                ? 2
-                : role === "Hunter"
-                  ? 1
-                  : 0,
+          doctorCharges: charges.doctorCharges,
+          seerCharges: charges.seerCharges,
+          shieldCharges: charges.shieldCharges,
           judgeUsed: false,
           extraState: {},
           won: null,

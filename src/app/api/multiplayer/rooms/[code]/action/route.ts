@@ -62,8 +62,13 @@ export async function POST(
       .where(eq(mpRoomPlayers.roomId, room.id));
 
     const me = allPlayers.find((p) => p.userId === session.user.id);
-    if (!me || !me.alive) {
-      return { status: 403 as const, error: "Kamu tidak dapat memakai skill." };
+    if (!me) {
+      return { status: 403 as const, error: "Kamu bukan anggota room ini." };
+    }
+    const canPostDeathNight =
+      parsed.data.kind === "NIGHT" && (me.role === "Angel" || me.role === "Dementor");
+    if (!me.alive && !canPostDeathNight) {
+      return { status: 403 as const, error: "Kamu tidak dapat memakai skill saat sudah gugur." };
     }
 
     const target = allPlayers.find((p) => p.userId === parsed.data.targetUserId);
@@ -113,6 +118,39 @@ export async function POST(
     // Night action (single-source-of-truth across all 66 roles)
     if (room.phase !== "NIGHT") {
       return { status: 409 as const, error: "Skill malam hanya aktif saat Fase Malam." };
+    }
+
+    // Post-death Dementor self-revive overrides normal Killer targetMode
+    if (!me.alive && me.role === "Dementor") {
+      if (target.alive || target.cleaned || target.userId === me.userId) {
+        return { status: 400 as const, error: "Pilih jasad pemain lain yang belum dibersihkan untuk dirasuki." };
+      }
+      const existingDead = await tx
+        .select()
+        .from(mpRoomActions)
+        .where(
+          and(
+            eq(mpRoomActions.roomId, room.id),
+            eq(mpRoomActions.round, room.round),
+            eq(mpRoomActions.actorUserId, me.userId)
+          )
+        )
+        .limit(1);
+      if (existingDead.length > 0) {
+        return { status: 409 as const, error: "Aksi malam kamu sudah terkunci pada ronde ini." };
+      }
+      await tx.insert(mpRoomActions).values({
+        roomId: room.id,
+        round: room.round,
+        actorUserId: me.userId,
+        actionType: "POSSESS",
+        targetUserId: target.userId,
+      });
+      return { status: 200 as const };
+    }
+
+    if (me.role === "Angel" && me.alive) {
+      return { status: 403 as const, error: "Skill Angel hanya aktif setelah tereliminasi." };
     }
 
     const roleDef = me.role ? MP_ROLE_INFO[me.role as MpRole] : null;

@@ -37,11 +37,16 @@ export async function POST(
   const { code: rawCode } = await context.params;
   const code = normalizeRoomCode(rawCode);
 
+  await maybeAdvanceRoomPhase(code, false);
+
   const result = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT id FROM mp_rooms WHERE code = ${code} FOR UPDATE`);
     const [room] = await tx.select().from(mpRooms).where(eq(mpRooms.code, code)).limit(1);
     if (!room || room.status !== "PLAYING" || room.phase !== "VOTE") {
       return { status: 409 as const, error: "Voting tidak sedang aktif." };
+    }
+    if (room.phaseEndsAt && Date.now() >= room.phaseEndsAt.getTime()) {
+      return { status: 409 as const, error: "Waktu voting sudah berakhir. Memuat hasil..." };
     }
 
     const [me] = await tx

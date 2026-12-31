@@ -25,7 +25,7 @@ const createRoomSchema = z.object({
   nightSec: z.number().int().refine((v) => (ALLOWED_NIGHT_SECS as readonly number[]).includes(v)).default(25),
   daySec: z.number().int().refine((v) => (ALLOWED_DAY_SECS as readonly number[]).includes(v)).default(40),
   voteSec: z.number().int().refine((v) => (ALLOWED_VOTE_SECS as readonly number[]).includes(v)).default(20),
-  enabledRoles: z.array(z.string().min(1).max(32)).min(2).max(32).optional(),
+  enabledRoles: z.array(z.string().min(1).max(40)).min(2).max(80).optional(),
   targetKillers: z.number().int().min(1).max(7).nullable().optional(),
   targetNeutrals: z.number().int().min(0).max(5).nullable().optional(),
 });

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { mpRoomMessages, mpRoomPlayers, mpRooms } from "@/lib/db/schema";
-import { normalizeRoomCode } from "@/lib/multiplayer/engine";
+import { maybeAdvanceRoomPhase, normalizeRoomCode } from "@/lib/multiplayer/engine";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +35,14 @@ export async function POST(
 
   const { code: rawCode } = await context.params;
   const code = normalizeRoomCode(rawCode);
+  await maybeAdvanceRoomPhase(code, false);
+
   const [room] = await db.select().from(mpRooms).where(eq(mpRooms.code, code)).limit(1);
   if (!room) {
     return NextResponse.json({ error: "Room tidak ditemukan." }, { status: 404 });
+  }
+  if (room.status === "PLAYING" && room.phaseEndsAt && Date.now() >= room.phaseEndsAt.getTime()) {
+    return NextResponse.json({ error: "Waktu fase sudah berakhir." }, { status: 409 });
   }
 
   const [me] = await db

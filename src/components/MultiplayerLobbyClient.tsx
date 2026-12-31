@@ -137,7 +137,7 @@ export function MultiplayerLobbyClient() {
               Lobby Multiplayer Asli
             </h1>
             <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginTop: "0.25rem" }}>
-              Minimal <strong>2 pemain asli</strong> (bisa tambah/kurang <strong>Bot</strong> kapan saja di lobby) • 19 peran Human, Killer &amp; Netral bisa diatur &amp; diseimbangkan otomatis!
+              Minimal <strong>2 pemain asli</strong> (bisa tambah/kurang <strong>Bot</strong> kapan saja di lobby) • <strong>{MP_ALL_ROLES.length} peran</strong> Human, Killer &amp; Netral bisa diatur &amp; diseimbangkan otomatis!
             </p>
           </div>
           <Link href="/play" className="wk-btn wk-btn-outline wk-btn-sm">
@@ -327,12 +327,12 @@ export function MultiplayerLobbyClient() {
 
           <div style={{ borderTop: "1px solid var(--line)", paddingTop: "0.8rem" }}>
             <div style={{ fontSize: "0.82rem", color: "var(--gold-bright)", fontWeight: 700, marginBottom: "0.35rem" }}>
-              📜 Peran Multiplayer ({MP_ALL_ROLES.length} Peran Server-Side)
+              📜 Peran Multiplayer ({MP_ALL_ROLES.length} Peran Lengkap)
             </div>
             <div style={{ fontSize: "0.78rem", color: "var(--muted)", lineHeight: 1.6 }}>
-              <div><strong style={{ color: "#86efac" }}>Human (9):</strong> Warga, Doctor, Sheriff, Seer, Mayor, Judge, Guardian, Police, Veteran</div>
-              <div><strong style={{ color: "#fda4af" }}>Killer (5):</strong> Killer, Ninja, Shadow, Janitor, Starzi</div>
-              <div><strong style={{ color: "#d8b4fe" }}>Netral (5):</strong> Jester, Survivor, Serial Killer, Dragon Master, Executioner</div>
+              <div><strong style={{ color: "#86efac" }}>Human (29):</strong> Warga, Mayor, Sheriff, Warden, Seer, Doctor, Witch, Spy, Agent, Nezha, Hero, Baiter, Veteran, Samurai, Engineer, Judge, Guardian, Angel, King, Queen, Police, Alchemist, Dictator, Swapper, Hunter, Detective, Investigator, Hanami, Jack</div>
+              <div><strong style={{ color: "#fda4af" }}>Killer (18):</strong> Killer, Corruptor, Imitator, Flashbang, Bunglon, Shadow, Nathanael, Dementor, Keichiro, Starzi, Lilith, Julius, Oyen, Warlock, Ninja, Colector, Necromancer, Janitor</div>
+              <div><strong style={{ color: "#d8b4fe" }}>Netral (19):</strong> Dragon Master, Hypnotist, Kaiju, Jester, Survivor, Arsonist, Traitor, Phantom, Ghoul, Pedro, Lawyer, Executioner, Amnesiac, Kaitou, Serial Killer, Cupid, Bee, Bomber, Gambler</div>
             </div>
           </div>
         </div>

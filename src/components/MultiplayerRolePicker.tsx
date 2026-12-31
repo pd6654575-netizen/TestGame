@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import {
   MP_ALL_ROLES,
+  MP_CLASSIC_ROLES,
   MP_HUMAN_ROLES,
   MP_KILLER_ROLES,
   MP_NEUTRAL_ROLES,
@@ -61,6 +63,7 @@ export function MultiplayerRolePicker({
   disabled = false,
   compact = false,
 }: MultiplayerRolePickerProps) {
+  const [search, setSearch] = useState("");
   const safeTotal = Math.max(3, totalPlayers);
   const comp = computeBalancedComposition(safeTotal, enabledRoles, targetKillers, targetNeutrals);
   const maxKillers = Math.max(1, Math.floor((safeTotal - 1) / 2));
@@ -171,7 +174,7 @@ export function MultiplayerRolePicker({
         </div>
       </div>
 
-      {/* Quick preset actions */}
+      {/* Quick preset actions + search filter for 66 roles */}
       <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
         <button
           type="button"
@@ -192,22 +195,35 @@ export function MultiplayerRolePicker({
           style={{ padding: "0.22rem 0.55rem", fontSize: "0.7rem" }}
           disabled={disabled}
           onClick={() => {
-            onChangeEnabledRoles(["Warga", "Doctor", "Sheriff", "Seer", "Mayor", "Judge", "Killer", "Jester"]);
+            onChangeEnabledRoles([...MP_CLASSIC_ROLES]);
             onChangeTargetKillers(null);
             onChangeTargetNeutrals(null);
           }}
         >
           ⭐ Klasik (8)
         </button>
+        <input
+          type="text"
+          className="wk-input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="🔍 Cari peran..."
+          style={{ flex: "1 1 130px", minWidth: 110, padding: "0.22rem 0.5rem", fontSize: "0.72rem" }}
+        />
         <span style={{ fontSize: "0.72rem", color: "var(--muted)", marginLeft: "auto" }}>
-          Aktif: <strong style={{ color: "var(--gold-bright)" }}>{enabledRoles.length}</strong>/{MP_ALL_ROLES.length} peran
+          Aktif: <strong style={{ color: "var(--gold-bright)" }}>{enabledRoles.length}</strong>/{MP_ALL_ROLES.length}
         </span>
       </div>
 
       {/* Role toggle groups per faction */}
       {(["Human", "Killer", "Neutral"] as MpFaction[]).map((faction) => {
         const meta = FACTION_META[faction];
+        const q = search.trim().toLowerCase();
+        const visibleRoles = q
+          ? meta.roles.filter((r) => r.toLowerCase().includes(q) || MP_ROLE_INFO[r].summary.toLowerCase().includes(q))
+          : meta.roles;
         const activeCount = meta.roles.filter((r) => enabledRoles.includes(r)).length;
+        if (q && visibleRoles.length === 0) return null;
         return (
           <div
             key={faction}
@@ -258,8 +274,8 @@ export function MultiplayerRolePicker({
               </div>
             </div>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
-              {meta.roles.map((role) => {
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", maxHeight: compact ? 150 : 210, overflowY: "auto" }}>
+              {visibleRoles.map((role) => {
                 const info = MP_ROLE_INFO[role];
                 const checked = enabledRoles.includes(role);
                 return (

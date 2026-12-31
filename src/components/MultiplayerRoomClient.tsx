@@ -39,6 +39,28 @@ interface RoomMessage {
   createdAt: string;
 }
 
+interface VoteResultEntry {
+  userId: string;
+  name: string;
+  avatar: string;
+  votes: number;
+  isTop: boolean;
+}
+
+interface VoteResultSummary {
+  round: number;
+  outcome: "ELIMINATED" | "SKIPPED" | "TIE" | "IMMUNE";
+  victimUserId: string | null;
+  victimName: string | null;
+  victimRole: string | null;
+  victimFaction: string | null;
+  skipVotes: number;
+  topVotes: number;
+  entries: VoteResultEntry[];
+  message: string;
+  createdAt: string;
+}
+
 interface RoomSnapshot {
   notMember: false;
   serverNow: number;
@@ -60,6 +82,7 @@ interface RoomSnapshot {
     enabledRoles: MpRole[];
     targetKillers: number | null;
     targetNeutrals: number | null;
+    lastVoteResult: VoteResultSummary | null;
     winningFaction: string | null;
     soloWinnerUserId: string | null;
     winnerSummary: string | null;
@@ -77,6 +100,7 @@ interface RoomSnapshot {
       summary: string;
       nightAction: string | null;
       targetMode: string;
+      chargesLabel?: string;
     } | null;
     faction: string | null;
     alive: boolean;
@@ -87,10 +111,12 @@ interface RoomSnapshot {
     seerCharges: number;
     shieldCharges: number;
     hasShield: boolean;
+    voteImmune: boolean;
     dragonStreak: number;
     execTargetRole: string | null;
     execMistakes: number;
     judgeUsed: boolean;
+    canActTonight: boolean;
     won: boolean | null;
     myActionTargetUserId: string | null;
     myActionType: string | null;
@@ -127,6 +153,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [localSec, setLocalSec] = useState(0);
+  const [phaseExpired, setPhaseExpired] = useState(false);
   const [showHostSettings, setShowHostSettings] = useState(false);
 
   // Draft host role/capacity settings synced when opening drawer
@@ -136,6 +163,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [draftNeutrals, setDraftNeutrals] = useState<number | null>(null);
 
   const feedRef = useRef<HTMLDivElement>(null);
+  const clockOffsetRef = useRef<number>(0);
+  const phaseEndsAtRef = useRef<number | null>(null);
+  const lastAdvancePingRef = useRef<number>(0);
 
   const fetchState = useCallback(async () => {
     try {
@@ -149,10 +179,23 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
       if (data.notMember) {
         setNotMember(data.room);
         setSnap(null);
+        phaseEndsAtRef.current = null;
       } else {
         setNotMember(null);
         setSnap(data);
-        setLocalSec(data.room.remainingSec);
+        if (typeof data.serverNow === "number") {
+          clockOffsetRef.current = data.serverNow - Date.now();
+        }
+        const endsMs = data.room.phaseEndsAt ? Date.parse(data.room.phaseEndsAt) : null;
+        phaseEndsAtRef.current = Number.isFinite(endsMs) ? endsMs : null;
+        if (endsMs && data.room.status === "PLAYING") {
+          const remMs = endsMs - (Date.now() + clockOffsetRef.current);
+          setLocalSec(Math.max(0, Math.ceil(remMs / 1000)));
+          setPhaseExpired(remMs <= 0);
+        } else {
+          setLocalSec(0);
+          setPhaseExpired(false);
+        }
       }
     } catch {
       // ignore transient network errors
@@ -161,8 +204,25 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
   useEffect(() => {
     fetchState();
-    const poll = setInterval(fetchState, 1600);
-    const tick = setInterval(() => setLocalSec((s) => (s > 0 ? s - 1 : 0)), 1000);
+    const poll = setInterval(fetchState, 1500);
+    // High-frequency real-time countdown synced to server phaseEndsAt
+    const tick = setInterval(() => {
+      const endsMs = phaseEndsAtRef.current;
+      if (!endsMs) return;
+      const remMs = endsMs - (Date.now() + clockOffsetRef.current);
+      const nextSec = Math.max(0, Math.ceil(remMs / 1000));
+      setLocalSec(nextSec);
+      if (remMs <= 0) {
+        setPhaseExpired(true);
+        const now = Date.now();
+        if (now - lastAdvancePingRef.current >= 550) {
+          lastAdvancePingRef.current = now;
+          fetchState();
+        }
+      } else {
+        setPhaseExpired(false);
+      }
+    }, 250);
     return () => {
       clearInterval(poll);
       clearInterval(tick);
@@ -331,13 +391,14 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
             : "⏳ MENUNGGU PEMAIN";
 
   const hasJudgeTrial = room.judgeDefendants.length >= 2;
-  const canChat = room.status !== "PLAYING" || (me.alive && room.phase !== "NIGHT");
-  const canVoteNow = room.status === "PLAYING" && room.phase === "VOTE" && me.alive && !me.myHasMainVoted;
+  const canChat = room.status !== "PLAYING" || (!phaseExpired && me.alive && room.phase !== "NIGHT");
+  const canVoteNow = room.status === "PLAYING" && room.phase === "VOTE" && !phaseExpired && me.alive && !me.myHasMainVoted;
   const canSkip = canVoteNow && !hasJudgeTrial;
   const canMayorSave = canVoteNow && me.role === "Mayor" && !hasJudgeTrial && me.myExtraVoteCount === 0;
   const canMayorExtra =
     room.status === "PLAYING" &&
     room.phase === "VOTE" &&
+    !phaseExpired &&
     me.alive &&
     me.role === "Mayor" &&
     !me.myIsSkipped &&
@@ -345,6 +406,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const canJudgeAct =
     room.status === "PLAYING" &&
     room.phase === "VOTE" &&
+    !phaseExpired &&
     me.alive &&
     me.role === "Judge" &&
     !me.judgeUsed &&
@@ -353,12 +415,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const hasNightSkill =
     room.status === "PLAYING" &&
     room.phase === "NIGHT" &&
+    !phaseExpired &&
     me.alive &&
-    Boolean(me.roleInfo?.nightAction) &&
-    (me.role !== "Doctor" || me.doctorCharges > 0) &&
-    (me.role !== "Seer" || me.seerCharges > 0) &&
-    (me.role !== "Veteran" || me.shieldCharges > 0) &&
-    (me.role !== "Survivor" || me.shieldCharges > 0);
+    Boolean(me.canActTonight);
 
   const canStartNow = room.humanCount >= MP_MIN_REAL_PLAYERS && players.length >= MP_MIN_TOTAL_PLAYERS;
   const startLabel =
@@ -393,10 +452,12 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           {room.status === "PLAYING" && (
-            <div style={{ textAlign: "center", padding: "0.35rem 0.9rem", borderRadius: 10, background: "rgba(11,13,19,0.7)", border: "1px solid rgba(255,217,114,0.45)" }}>
-              <div style={{ fontSize: "0.68rem", color: "var(--muted)" }}>SISA WAKTU</div>
-              <strong style={{ fontSize: "1.3rem", color: localSec <= 5 ? "#fb7185" : "var(--gold-bright)" }}>
-                {localSec}s
+            <div style={{ textAlign: "center", padding: "0.35rem 0.9rem", borderRadius: 10, background: "rgba(11,13,19,0.7)", border: phaseExpired ? "1px solid rgba(251,113,133,0.7)" : "1px solid rgba(255,217,114,0.45)" }}>
+              <div style={{ fontSize: "0.68rem", color: "var(--muted)" }}>
+                {phaseExpired ? "BERLANJUT..." : "SISA WAKTU"}
+              </div>
+              <strong style={{ fontSize: "1.3rem", color: phaseExpired || localSec <= 5 ? "#fb7185" : "var(--gold-bright)" }}>
+                {phaseExpired ? "0s ⏭" : `${localSec}s`}
               </strong>
             </div>
           )}
@@ -407,6 +468,94 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
       </div>
 
       {error && <div className="wk-alert wk-alert-error">{error}</div>}
+
+      {/* Prominent Voting Results Summary Banner (visible through Night, Day Discussion, & End) */}
+      {room.lastVoteResult && room.status !== "WAITING" && (
+        <div
+          className="wk-panel"
+          style={{
+            padding: "0.95rem 1.2rem",
+            borderColor:
+              room.lastVoteResult.outcome === "ELIMINATED"
+                ? "rgba(230,57,70,0.55)"
+                : room.lastVoteResult.outcome === "IMMUNE"
+                  ? "rgba(255,217,114,0.65)"
+                  : "rgba(0,229,255,0.4)",
+            background: "rgba(15, 20, 32, 0.92)",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.45rem", marginBottom: "0.55rem" }}>
+            <strong style={{ color: "var(--gold-bright)", fontSize: "0.95rem" }}>
+              📊 Hasil Voting Ronde ke-{room.lastVoteResult.round}
+              {room.phase === "DAY" ? " (Ringkasan untuk Diskusi Siang)" : ""}
+            </strong>
+            <span
+              className="wk-badge"
+              style={{
+                fontSize: "0.7rem",
+                color:
+                  room.lastVoteResult.outcome === "ELIMINATED"
+                    ? "#fda4af"
+                    : room.lastVoteResult.outcome === "IMMUNE"
+                      ? "var(--gold-bright)"
+                      : "var(--cyan)",
+              }}
+            >
+              {room.lastVoteResult.outcome === "ELIMINATED"
+                ? `💀 ${room.lastVoteResult.victimName} Tereliminasi`
+                : room.lastVoteResult.outcome === "IMMUNE"
+                  ? `👑 ${room.lastVoteResult.victimName} Kebal Ratu`
+                  : room.lastVoteResult.outcome === "TIE"
+                    ? "⚖️ Seri — Tidak Ada Eliminasi"
+                    : "⏭️ Skip Vote Terbanyak"}
+            </span>
+          </div>
+
+          <div style={{ fontSize: "0.8rem", color: "#cbd5e1", marginBottom: "0.55rem" }}>
+            {room.lastVoteResult.message}
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+            {room.lastVoteResult.entries.map((entry) => (
+              <div
+                key={entry.userId}
+                style={{
+                  padding: "0.3rem 0.65rem",
+                  borderRadius: 8,
+                  fontSize: "0.76rem",
+                  fontWeight: 700,
+                  background: entry.isTop && room.lastVoteResult?.outcome === "ELIMINATED"
+                    ? "rgba(230,57,70,0.22)"
+                    : "rgba(30,41,59,0.7)",
+                  border: entry.isTop ? "1px solid rgba(255,217,114,0.65)" : "1px solid rgba(255,255,255,0.08)",
+                  color: "#f8fafc",
+                }}
+              >
+                {entry.avatar} {entry.name}: <span style={{ color: "var(--gold-bright)" }}>{entry.votes}</span>
+                {entry.isTop && entry.votes > 0 && (
+                  <span style={{ marginLeft: "0.35rem", fontSize: "0.62rem", color: "#fbbf24" }}>TERBANYAK</span>
+                )}
+              </div>
+            ))}
+            <div
+              style={{
+                padding: "0.3rem 0.65rem",
+                borderRadius: 8,
+                fontSize: "0.76rem",
+                fontWeight: 700,
+                background: room.lastVoteResult.outcome === "SKIPPED" ? "rgba(0,229,255,0.18)" : "rgba(30,41,59,0.7)",
+                border: room.lastVoteResult.outcome === "SKIPPED" ? "1px solid rgba(0,229,255,0.6)" : "1px solid rgba(255,255,255,0.08)",
+                color: "var(--cyan)",
+              }}
+            >
+              ⏭️ Skip Vote: {room.lastVoteResult.skipVotes}
+              {room.lastVoteResult.outcome === "SKIPPED" && (
+                <span style={{ marginLeft: "0.35rem", fontSize: "0.62rem", color: "#67e8f9" }}>TERBANYAK</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Waiting lobby controls: Bots + Role Balance Settings + Start */}
       {room.status === "WAITING" && (
@@ -607,7 +756,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                 </div>
               )}
 
-              {/* Self-target night button for Veteran / Survivor */}
+              {/* Self-target night button (Veteran, Survivor, Baiter, Samurai, Engineer, Agent, Phantom) */}
               {hasNightSkill && !me.myActionTargetUserId && me.roleInfo.targetMode === "SELF" && (
                 <button
                   type="button"
@@ -615,7 +764,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   disabled={busy}
                   onClick={() => handleNightAction(me.userId)}
                 >
-                  {me.role === "Veteran" ? "🪖 Aktifkan Siaga Malam Ini" : "🎒 Pakai Rompi Perisai"}
+                  {me.roleInfo.icon} Aktifkan Skill ({me.role})
                 </button>
               )}
 

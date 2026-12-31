@@ -103,9 +103,21 @@ export async function POST(
           mayorExtraVotes: role === "Mayor" ? 2 : 0,
           mayorSavedRound: -1,
           doctorCharges: role === "Doctor" ? 2 : 0,
-          seerCharges: role === "Seer" ? 3 : 0,
-          shieldCharges: role === "Veteran" || role === "Survivor" ? 3 : 0,
+          seerCharges: role === "Seer" || role === "Detective" ? 3 : role === "Jester" ? 2 : 0,
+          shieldCharges:
+            role === "Veteran" ||
+            role === "Survivor" ||
+            role === "Baiter" ||
+            role === "Queen" ||
+            role === "Alchemist"
+              ? 3
+              : role === "Engineer" || role === "Witch" || role === "King"
+                ? 2
+                : role === "Hunter"
+                  ? 1
+                  : 0,
           judgeUsed: false,
+          extraState: {},
           won: null,
         })
         .where(eq(mpRoomPlayers.id, p.id));

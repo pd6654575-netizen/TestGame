@@ -77,6 +77,7 @@ interface RoomSnapshot {
     daySec: number;
     voteSec: number;
     maxPlayers: number;
+    isPrivate: boolean;
     humanCount: number;
     botCount: number;
     enabledRoles: MpRole[];
@@ -140,6 +141,7 @@ interface NotMemberSnapshot {
     humanCount: number;
     botCount: number;
     maxPlayers: number;
+    isPrivate: boolean;
   };
 }
 
@@ -148,6 +150,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const [snap, setSnap] = useState<RoomSnapshot | null>(null);
   const [notMember, setNotMember] = useState<NotMemberSnapshot["room"] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [wasKicked, setWasKicked] = useState(false);
   const [chatText, setChatText] = useState("");
   const [pendingVoteUserId, setPendingVoteUserId] = useState<string | null>(null);
   const [selectedNightTarget, setSelectedNightTarget] = useState<string | null>(null);
@@ -168,6 +171,7 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
   const phaseEndsAtRef = useRef<number | null>(null);
   const lastAdvancePingRef = useRef<number>(0);
   const inFlightRef = useRef<boolean>(false);
+  const wasMemberRef = useRef<boolean>(false);
 
   const fetchState = useCallback(async () => {
     if (inFlightRef.current) return;
@@ -181,10 +185,16 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
       if (!res.ok) return;
       const data = await res.json();
       if (data.notMember) {
+        if (wasMemberRef.current) {
+          setWasKicked(true);
+          wasMemberRef.current = false;
+        }
         setNotMember(data.room);
         setSnap(null);
         phaseEndsAtRef.current = null;
       } else {
+        wasMemberRef.current = true;
+        setWasKicked(false);
         setNotMember(null);
         setSnap(data);
         if (typeof data.serverNow === "number") {
@@ -293,6 +303,18 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     await postJson(`/api/multiplayer/rooms/${code}/bots`, { action, count: 1 });
   }
 
+  async function handleKick(targetUserId: string, targetName: string) {
+    if (!window.confirm(`Keluarkan ${targetName} dari room?`)) return;
+    await postJson(`/api/multiplayer/rooms/${code}/kick`, { targetUserId });
+  }
+
+  async function handleTogglePrivacy() {
+    if (!snap) return;
+    await postJson(`/api/multiplayer/rooms/${code}/settings`, {
+      isPrivate: !snap.room.isPrivate,
+    });
+  }
+
   async function handleSaveSettings() {
     const ok = await postJson(`/api/multiplayer/rooms/${code}/settings`, {
       maxPlayers: draftMaxPlayers,
@@ -338,7 +360,15 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
     return (
       <div className="wk-panel" style={{ maxWidth: 480, margin: "2rem auto", textAlign: "center", padding: "2rem" }}>
         <span className="wk-badge wk-badge-gold">{notMember.code}</span>
+        <span className="wk-badge" style={{ marginLeft: "0.4rem", color: notMember.isPrivate ? "#fda4af" : "#86efac" }}>
+          {notMember.isPrivate ? "🔒 PRIVAT" : "🌍 PUBLIK"}
+        </span>
         <h2 style={{ color: "var(--gold-bright)", marginTop: "0.6rem" }}>{notMember.title}</h2>
+        {wasKicked && (
+          <div className="wk-alert wk-alert-error" style={{ margin: "0.75rem 0" }}>
+            👢 Kamu telah dikeluarkan dari room ini oleh host.
+          </div>
+        )}
         <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0.5rem 0 1.25rem" }}>
           👥 {notMember.playerCount}/{notMember.maxPlayers} Pemain ({notMember.humanCount} Asli{notMember.botCount > 0 ? ` + ${notMember.botCount} Bot` : ""}) • Status: {notMember.status}
         </p>
@@ -468,6 +498,9 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
             </button>
             <span className="wk-badge">
               👥 {players.filter((p) => p.alive).length}/{players.length} ({room.humanCount} Asli{room.botCount > 0 ? ` + ${room.botCount} Bot` : ""})
+            </span>
+            <span className="wk-badge" style={{ color: room.isPrivate ? "#fda4af" : "#86efac" }}>
+              {room.isPrivate ? "🔒 PRIVAT" : "🌍 PUBLIK"}
             </span>
           </div>
           <h2 style={{ color: "var(--gold-bright)", fontSize: "1.2rem", marginTop: "0.35rem" }}>{room.title}</h2>
@@ -616,6 +649,15 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
                   title="Tambahkan 1 Bot"
                 >
                   + Bot
+                </button>
+                <button
+                  type="button"
+                  className="wk-btn wk-btn-outline wk-btn-sm"
+                  disabled={busy}
+                  onClick={handleTogglePrivacy}
+                  title={room.isPrivate ? "Ubah menjadi room Publik agar tampil di daftar room terbuka" : "Ubah menjadi room Privat (hanya bisa masuk lewat kode)"}
+                >
+                  {room.isPrivate ? "🔒 Privat → Publik" : "🌍 Publik → Privat"}
                 </button>
                 <button
                   type="button"
@@ -1021,6 +1063,19 @@ export function MultiplayerRoomClient({ code }: { code: string }) {
 
                   {/* Right action slot */}
                   <div style={{ display: "flex", gap: "0.3rem", flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                    {room.status === "WAITING" && me.isHost && !isMe && (
+                      <button
+                        type="button"
+                        className="wk-btn wk-btn-outline wk-btn-sm"
+                        style={{ padding: "0.24rem 0.48rem", fontSize: "0.68rem", color: "#fda4af", borderColor: "rgba(230,57,70,0.45)" }}
+                        disabled={busy}
+                        title={`Tendang ${p.name} dari room`}
+                        onClick={() => handleKick(p.userId, p.name)}
+                      >
+                        👢 Tendang
+                      </button>
+                    )}
+
                     {eligibleNightTarget && (
                       <button
                         type="button"

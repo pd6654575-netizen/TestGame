@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 const settingsSchema = z.object({
   maxPlayers: z.number().int().min(MP_MIN_TOTAL_PLAYERS).max(MP_MAX_PLAYERS).optional(),
+  isPrivate: z.boolean().optional(),
   nightSec: z.number().int().refine((v) => (ALLOWED_NIGHT_SECS as readonly number[]).includes(v)).optional(),
   daySec: z.number().int().refine((v) => (ALLOWED_DAY_SECS as readonly number[]).includes(v)).optional(),
   voteSec: z.number().int().refine((v) => (ALLOWED_VOTE_SECS as readonly number[]).includes(v)).optional(),
@@ -93,10 +94,14 @@ export async function POST(
       }
     }
 
+    const nextIsPrivate = parsed.data.isPrivate !== undefined ? parsed.data.isPrivate : room.isPrivate;
+    const privacyChanged = parsed.data.isPrivate !== undefined && parsed.data.isPrivate !== room.isPrivate;
+
     await tx
       .update(mpRooms)
       .set({
         maxPlayers: nextMaxPlayers,
+        isPrivate: nextIsPrivate,
         nightSec: parsed.data.nightSec ?? room.nightSec,
         daySec: parsed.data.daySec ?? room.daySec,
         voteSec: parsed.data.voteSec ?? room.voteSec,
@@ -115,9 +120,11 @@ export async function POST(
       round: 0,
       phase: "LOBBY",
       senderName: "Sistem",
-      senderAvatar: "⚙️",
+      senderAvatar: privacyChanged ? (nextIsPrivate ? "🔒" : "🌍") : "⚙️",
       kind: "SYS",
-      body: `Host memperbarui pengaturan room (${nextMaxPlayers} slot • ${nextEnabledRoles.length || "Semua"} peran aktif).`,
+      body: privacyChanged
+        ? `Host mengubah room menjadi ${nextIsPrivate ? "Privat (hanya via kode room)" : "Publik (tampil di daftar room terbuka)"}.`
+        : `Host memperbarui pengaturan room (${nextMaxPlayers} slot • ${nextEnabledRoles.length || "Semua"} peran aktif).`,
     });
 
     return { status: 200 as const };

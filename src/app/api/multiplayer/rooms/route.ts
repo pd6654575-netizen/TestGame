@@ -22,6 +22,7 @@ const createRoomSchema = z.object({
   title: z.string().trim().min(2).max(40).optional(),
   maxPlayers: z.number().int().min(MP_MIN_TOTAL_PLAYERS).max(MP_MAX_PLAYERS).default(10),
   botCount: z.number().int().min(0).max(MP_MAX_PLAYERS - 1).default(0),
+  isPrivate: z.boolean().default(false),
   nightSec: z.number().int().refine((v) => (ALLOWED_NIGHT_SECS as readonly number[]).includes(v)).default(25),
   daySec: z.number().int().refine((v) => (ALLOWED_DAY_SECS as readonly number[]).includes(v)).default(40),
   voteSec: z.number().int().refine((v) => (ALLOWED_VOTE_SECS as readonly number[]).includes(v)).default(20),
@@ -53,7 +54,7 @@ export async function GET() {
       botCount: sql<number>`(SELECT count(*)::int FROM mp_room_players WHERE mp_room_players.room_id = ${mpRooms.id} AND mp_room_players.is_bot = true)`,
     })
     .from(mpRooms)
-    .where(eq(mpRooms.status, "WAITING"))
+    .where(and(eq(mpRooms.status, "WAITING"), eq(mpRooms.isPrivate, false)))
     .orderBy(desc(mpRooms.updatedAt))
     .limit(20);
 
@@ -140,6 +141,7 @@ export async function POST(req: NextRequest) {
         daySec: parsed.data.daySec,
         voteSec: parsed.data.voteSec,
         maxPlayers: parsed.data.maxPlayers,
+        isPrivate: parsed.data.isPrivate,
         enabledRoles,
         targetKillers: parsed.data.targetKillers ?? null,
         targetNeutrals: parsed.data.targetNeutrals ?? null,

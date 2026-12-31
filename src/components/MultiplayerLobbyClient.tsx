@@ -40,6 +40,7 @@ export function MultiplayerLobbyClient() {
   const [title, setTitle] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [botCount, setBotCount] = useState(2);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [nightSec, setNightSec] = useState(25);
   const [daySec, setDaySec] = useState(40);
   const [voteSec, setVoteSec] = useState(20);
@@ -79,6 +80,7 @@ export function MultiplayerLobbyClient() {
           title: title.trim() || undefined,
           maxPlayers,
           botCount: Math.min(botCount, Math.max(0, maxPlayers - 1)),
+          isPrivate,
           nightSec,
           daySec,
           voteSec,
@@ -259,7 +261,7 @@ export function MultiplayerLobbyClient() {
                 <option value={60}>60 Detik</option>
               </select>
             </div>
-            <div className="wk-field" style={{ marginBottom: 0, gridColumn: "1 / -1" }}>
+            <div className="wk-field" style={{ marginBottom: 0 }}>
               <label className="wk-label" htmlFor="mp-vote">Durasi Voting</label>
               <select
                 id="mp-vote"
@@ -270,6 +272,18 @@ export function MultiplayerLobbyClient() {
                 <option value={15}>15 Detik</option>
                 <option value={20}>20 Detik</option>
                 <option value={30}>30 Detik</option>
+              </select>
+            </div>
+            <div className="wk-field" style={{ marginBottom: 0 }}>
+              <label className="wk-label" htmlFor="mp-privacy">Visibilitas Room</label>
+              <select
+                id="mp-privacy"
+                className="wk-input"
+                value={isPrivate ? "PRIVATE" : "PUBLIC"}
+                onChange={(e) => setIsPrivate(e.target.value === "PRIVATE")}
+              >
+                <option value="PUBLIC">🌍 Publik (Tampil di Daftar)</option>
+                <option value="PRIVATE">🔒 Privat (Hanya via Kode)</option>
               </select>
             </div>
           </div>

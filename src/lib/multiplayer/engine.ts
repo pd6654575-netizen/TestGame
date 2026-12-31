@@ -1430,6 +1430,7 @@ export async function buildRoomSnapshotForUser(code: string, userId: string) {
         humanCount: players.filter((p) => !p.isBot).length,
         botCount: players.filter((p) => p.isBot).length,
         maxPlayers: room.maxPlayers,
+        isPrivate: room.isPrivate,
       },
     };
   }
@@ -1504,6 +1505,7 @@ export async function buildRoomSnapshotForUser(code: string, userId: string) {
       daySec: room.daySec,
       voteSec: room.voteSec,
       maxPlayers: room.maxPlayers,
+      isPrivate: room.isPrivate,
       humanCount,
       botCount,
       enabledRoles,

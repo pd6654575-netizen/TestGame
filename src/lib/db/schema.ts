@@ -81,6 +81,7 @@ export const mpRooms = pgTable(
     daySec: integer("day_sec").notNull().default(40),
     voteSec: integer("vote_sec").notNull().default(20),
     maxPlayers: integer("max_players").notNull().default(10),
+    isPrivate: boolean("is_private").notNull().default(false),
     enabledRoles: jsonb("enabled_roles").$type<string[]>().notNull().default([]),
     targetKillers: integer("target_killers"),
     targetNeutrals: integer("target_neutrals"),

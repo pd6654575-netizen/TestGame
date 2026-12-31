@@ -5716,7 +5716,7 @@
           <strong>💘 Cupid</strong>
           <span class="badge badge-neutral">Neutral</span>
         </div>
-        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Memilih 2 pemain berurutan menjadi pasangan; Cupid menang bersama pasangan menang, mati bersama jika salah satu mati (kecuali Cupid). Cooldown memilih pasangan 30 detik; pemain dijadikan pasangan terlihat pada pemain dijadikan pasangan setelah Cupid menjadikan 2 pasangan dengan notifikasi tersembunyi. Cupid hanya menjadikan 2 pemain jadi pasangan, jika salah satu pasangan mati sebelum dijadikan pasangan maka skill Cupid direset.</p>
+        <p class="text-muted" style="font-size:0.8rem; line-height:1.4;">Memilih 2 pemain berurutan menjadi pasangan setiap malam; Cupid menang bersama pasangan menang atau menang tersisa sendiri, mati bersama jika salah satu mati (kecuali Cupid). Pemain dijadikan pasangan terlihat pada pemain dijadikan pasangan setelah Cupid menjadikan 2 pasangan dengan notifikasi tersembunyi. Cupid hanya maksimal menjadikan 2 pemain jadi pasangan, jika salah satu pemain mati sebelum dijadikan pasangan maka skill Cupid direset. Kondisi menang: Human+Human menang bersama Human, Killer+Killer menang bersama Killer, berbeda fraksi menang bertiga bersama pasangan meskipun salah satu gugur.</p>
       </div>
     
       <div class="role-card neutral-border">
@@ -5922,7 +5922,7 @@ const ROLE_DEFS = {
   Amnesiac: { name: "Amnesiac", faction: "Neutral", icon: "❓", skill: "Tandai 1 pemain di siang hari dan jika pemain itu mati maka Amnesiac akan mengambil skill dan kondisi menang dari mayat, jika pemain itu tidak mati maka Amnesiac tandai ulang 1 pemain di siang hari." },
   Kaitou: { name: "Kaitou", faction: "Neutral", icon: "🎩", skill: "Mencuri 1x peran pemain (skill & kondisi menang menjadi milikmu) dan target tertukar menjadi Kaitou. Kaitou tidak bisa menang dan akan mati jika mencuri peran Killer. Setelah permainan berakhir, samping peran Kaitou curi ada 'ex Kaitou' dan samping korban ada 'ex peran dicuri'." },
   "Serial Killer": { name: "Serial Killer", faction: "Neutral", icon: "🩸", skill: "Membunuh 1 pemain setiap malam dengan prioritas tertinggi. Menang saat jumlah seimbang sama 1 Human dan tidak ada Killer tersisa." },
-  Cupid: { name: "Cupid", faction: "Neutral", icon: "💘", skill: "Memilih 2 pemain berurutan menjadi pasangan; Cupid menang bersama pasangan menang, mati bersama jika salah satu mati (kecuali Cupid). Cooldown memilih pasangan 30 detik; pemain dijadikan pasangan terlihat pada pemain dijadikan pasangan setelah Cupid menjadikan 2 pasangan dengan notifikasi tersembunyi. Cupid hanya menjadikan 2 pemain jadi pasangan, jika salah satu pasangan mati sebelum dijadikan pasangan maka skill Cupid direset." },
+  Cupid: { name: "Cupid", faction: "Neutral", icon: "💘", skill: "Memilih 2 pemain berurutan menjadi pasangan setiap malam; Cupid menang bersama pasangan menang atau menang tersisa sendiri, mati bersama jika salah satu mati (kecuali Cupid). Pemain dijadikan pasangan terlihat pada pemain dijadikan pasangan setelah Cupid menjadikan 2 pasangan dengan notifikasi tersembunyi. Cupid hanya maksimal menjadikan 2 pemain jadi pasangan, jika salah satu pemain mati sebelum dijadikan pasangan maka skill Cupid direset. Kondisi menang: Human+Human menang bersama Human, Killer+Killer menang bersama Killer, berbeda fraksi menang bertiga bersama pasangan meskipun salah satu gugur." },
   Bee: { name: "Bee", faction: "Neutral", icon: "🐝", skill: "Merasuki 1 pemain; setelah merasuki, Bee tidak terlihat di tampilan permainan (muncul notifikasi) hingga pemain dirasuki mati. Setelah merasuki, Bee memberikan buff 1x voting tambahan dan shield 1x serang (3x pakai) serta menang bersama pemain yang dirasuki." },
   Bomber: { name: "Bomber", faction: "Neutral", icon: "💣", skill: "Taruh bom 1x pakai setiap diskusi dan dapat taruh bom kembali ke pemain lain; skill meledakkan pemain aktif setelah menaruh bom pada 1 pemain." },
   Gambler: { name: "Gambler", faction: "Neutral", icon: "🎰", skill: "Menebak 1x peran pemain setiap malam (dari daftar peran yang ada di match) sampai berhasil menebak 2 peran pemain dengan peluang selamat 80%; tebakan benar target tereliminasi, jika salah Gambler tereliminasi." }
@@ -8860,7 +8860,7 @@ function buildRolePracticeGuide(roleKey) {
     Amnesiac: "Tandai 1 pemain di siang hari; jika ia mati kamu mengambil skill & kondisi menangnya (jika selamat, tandai ulang di siang hari).",
     Kaitou: "Mengikuti kondisi menang peran yang berhasil dicuri.",
     "Serial Killer": "Menang sendiri saat mencapai 1v1 terakhir melawan Human tanpa Killer tersisa.",
-    Cupid: "Menang bersama pasangan yang kamu bentuk.",
+    Cupid: "Human+Human menang bersama Human • Killer+Killer menang bersama Killer • Beda fraksi menang bertiga (meski salah satu gugur) atau tersisa sendiri.",
     Bee: "Menang bersama pemain yang kamu rasuki.",
     Bomber: "Meledakkan pemain dengan bom hingga menyingkirkan lawan.",
     Gambler: "Berhasil menebak 2 peran pemain dengan benar (atau bertahan sebagai pemain terakhir)."
@@ -11455,12 +11455,19 @@ function renderRoleExtraControls() {
 
   if (me.role === "Cupid") {
     box.classList.remove("hidden");
-    const onCd = me.cupidCooldownSec > 0;
     const pendingFirst = match.players.find(p => p.alive && p.loverPartnerId === -1 && p.cupidOwnerId === me.id);
-    const activeLovers = match.players.filter(p => p.alive && p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
-    let pairStatus = "Belum ada pasangan terpilih (hanya 2 pemain yang dapat dijadikan pasangan).";
+    const activeLovers = match.players.filter(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
+    let pairStatus = "Belum ada pasangan terpilih (maksimal 2 pemain yang dapat dijadikan pasangan).";
+    let winHint = "Human+Human → Menang bersama Human • Killer+Killer → Menang bersama Killer • Beda fraksi → Menang bertiga meski salah satu gugur / tersisa sendiri.";
     if (activeLovers.length >= 2) {
-      pairStatus = `Pasangan Terpilih: <strong>${escapeHtml(activeLovers[0].name)}</strong> &amp; <strong>${escapeHtml(activeLovers[1].name)}</strong>`;
+      const f1 = activeLovers[0].faction;
+      const f2 = activeLovers[1].faction;
+      const condLabel = (f1 === "Human" && f2 === "Human")
+        ? "Menang bersama Fraksi Human"
+        : (f1 === "Killer" && f2 === "Killer")
+          ? "Menang bersama Fraksi Killer"
+          : "Menang bertiga bersama pasangan (meski salah satu gugur)";
+      pairStatus = `Pasangan Terpilih: <strong>${escapeHtml(activeLovers[0].name)}</strong> (${f1}) &amp; <strong>${escapeHtml(activeLovers[1].name)}</strong> (${f2})<br>🏆 Kondisi: <strong>${condLabel}</strong>`;
     } else if (pendingFirst) {
       pairStatus = `Pasangan #1 (Menunggu #2): <strong>${escapeHtml(pendingFirst.name)}</strong> — jika ia mati sebelum pasangan #2 dipilih, skill Cupid otomatis direset!`;
     }
@@ -11468,11 +11475,12 @@ function renderRoleExtraControls() {
     box.innerHTML = `
       <div class="flex justify-between items-center" style="margin-bottom:0.35rem;">
         <span style="font-size:0.78rem; color:var(--purple); font-weight:700;">💘 Ikatan Pasangan Cupid</span>
-        <span class="badge ${onCd ? 'badge-crimson' : 'badge-neutral'}">${onCd ? `CD ${me.cupidCooldownSec}s` : 'SIAP'}</span>
+        <span class="badge ${activeLovers.length >= 2 ? 'badge-gold' : 'badge-neutral'}">${activeLovers.length >= 2 ? 'LENGKAP (2/2)' : 'SIAP'}</span>
       </div>
       <div style="font-size:0.73rem; color:var(--muted); line-height:1.4;">
         ${pairStatus}<br>
-        • Pilih 2 pemain berurutan secara tersembunyi (CD 30s). Pasangan hanya terlihat oleh Cupid &amp; kedua pemain pasangan setelah 2 pemain terpilih.
+        • Pilih 2 pemain berurutan setiap malam secara tersembunyi. Pasangan terlihat pada kedua pemain setelah lengkap.<br>
+        • ${winHint}
       </div>
     `;
     return;
@@ -12437,15 +12445,13 @@ function refreshGameUI() {
       }
     } else if (me.role === "Cupid") {
       const pendingFirst = match.players.find(p => p.alive && p.loverPartnerId === -1 && p.cupidOwnerId === me.id);
-      const alreadyPaired = match.players.some(p => p.alive && p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
-      btnAction.disabled = match.lockedAction || me.cupidCooldownSec > 0 || alreadyPaired;
+      const alreadyPaired = match.players.some(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
+      btnAction.disabled = match.lockedAction || alreadyPaired;
       btnAction.textContent = alreadyPaired
         ? "💘 2 Pemain Sudah Jadi Pasangan"
-        : (me.cupidCooldownSec > 0
-          ? `⏳ Cooldown Cupid (${me.cupidCooldownSec}s)`
-          : (match.lockedAction
-            ? "✅ Pasangan Terkunci"
-            : (pendingFirst ? "💘 Kunci Pasangan #2 (Tersembunyi)" : "💘 Kunci Pasangan #1 (Tersembunyi)")));
+        : (match.lockedAction
+          ? "✅ Pasangan Terkunci"
+          : (pendingFirst ? "💘 Kunci Pasangan #2 (Tersembunyi)" : "💘 Kunci Pasangan #1 (Tersembunyi)"));
     } else if (me.role === "Arsonist") {
       btnAction.disabled = match.lockedAction;
       btnAction.textContent = match.lockedAction
@@ -12972,12 +12978,9 @@ function lockInAction() {
     }
 
     if (me.role === "Cupid") {
-      if (me.cupidCooldownSec > 0) {
-        return toast(`Cupid sedang Cooldown (${me.cupidCooldownSec} detik lagi)!`);
-      }
-      const alreadyPaired = match.players.some(p => p.alive && p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
+      const alreadyPaired = match.players.some(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === me.id);
       if (alreadyPaired) {
-        return toast("Cupid hanya dapat menjadikan 2 pemain sebagai pasangan!");
+        return toast("Cupid hanya maksimal dapat menjadikan 2 pemain sebagai pasangan!");
       }
       if (!target.alive || target.id === me.id) {
         return toast("Pilih pemain hidup lain untuk dijadikan pasangan!");
@@ -12986,10 +12989,10 @@ function lockInAction() {
       if (!existingSingle) {
         target.loverPartnerId = -1;
         target.cupidOwnerId = me.id;
+        match.lockedAction = true;
         match.selectedId = null;
-        startCupidCooldownTimer(me);
         playSfx("lock");
-        postLog(`💘 <strong>[Notifikasi Tersembunyi Cupid 1/2]</strong> Kamu diam-diam memilih <strong>${escapeHtml(target.name)}</strong> sebagai pasangan pertama (Cooldown 30 detik). Jika ia gugur sebelum pasangan kedua dipilih, skill akan direset.`, "bubble-info");
+        postLog(`💘 <strong>[Notifikasi Tersembunyi Cupid 1/2]</strong> Kamu diam-diam memilih <strong>${escapeHtml(target.name)}</strong> sebagai pasangan pertama. Lanjutkan pilih pasangan kedua pada malam berikutnya. Jika ia gugur sebelum pasangan kedua dipilih, skill akan direset.`, "bubble-info");
         refreshGameUI();
         persistActiveMatchState();
         return;
@@ -13004,9 +13007,13 @@ function lockInAction() {
         existingSingle.cupidPairRevealed = true;
         target.cupidPairRevealed = true;
         match.lockedAction = true;
-        startCupidCooldownTimer(me);
         playSfx("lock");
-        postLog(`💘 <strong>[Notifikasi Tersembunyi Cupid 2/2]</strong> <strong>${escapeHtml(existingSingle.name)}</strong> dan <strong>${escapeHtml(target.name)}</strong> resmi menjadi pasangan! Status pasangan kini terlihat secara privat pada Cupid &amp; kedua pemain pasangan.`, "bubble-info");
+        const sameH = existingSingle.faction === "Human" && target.faction === "Human";
+        const sameK = existingSingle.faction === "Killer" && target.faction === "Killer";
+        const condNote = sameH
+          ? "Menang bersama Fraksi Human"
+          : (sameK ? "Menang bersama Fraksi Killer" : "Menang bertiga bersama Cupid meskipun salah satu gugur");
+        postLog(`💘 <strong>[Notifikasi Tersembunyi Cupid 2/2]</strong> <strong>${escapeHtml(existingSingle.name)}</strong> dan <strong>${escapeHtml(target.name)}</strong> resmi menjadi pasangan! Status pasangan kini terlihat secara privat pada Cupid &amp; kedua pemain pasangan. Kondisi menang: <strong>${condNote}</strong>.`, "bubble-info");
         refreshGameUI();
         persistActiveMatchState();
         return;
@@ -15656,6 +15663,21 @@ function checkEndConditions() {
   const aliveHumans = alive.filter(p => p.faction === "Human");
   const aliveNeutrals = alive.filter(p => p.faction === "Neutral");
 
+  // Revamped Cupid: menang sendiri jika tersisa sendiri, atau menang bertiga jika pasangan beda fraksi tersisa
+  const cupidSolo = aliveNeutrals.find(p => p.role === "Cupid");
+  if (cupidSolo && alive.length === 1) {
+    return endMatchWithWinner("Neutral", `💘 Cupid (${cupidSolo.name}) menjadi satu-satunya pemain tersisa dan menang sendiri!`, cupidSolo.id);
+  }
+  for (const cp of match.players.filter(p => p.role === "Cupid")) {
+    const lv = match.players.filter(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === cp.id);
+    if (lv.length === 2 && lv[0].faction !== lv[1].faction) {
+      const trioSet = new Set([cp.id, lv[0].id, lv[1].id]);
+      if (alive.length > 0 && alive.every(x => trioSet.has(x.id))) {
+        return endMatchWithWinner("Neutral", `💘 Cupid (${cp.name}) & pasangan berbeda fraksi (${lv[0].name} & ${lv[1].name}) menguasai arena dan menang bertiga bersama!`, cp.id);
+      }
+    }
+  }
+
   // Dragon Master menang sendiri jika berhasil menyingkirkan semua pemain lain
   const dragonMaster = aliveNeutrals.find(p => p.role === "Dragon Master");
   if (dragonMaster && alive.length === 1) {
@@ -15724,10 +15746,34 @@ function didPlayerWinMatch(player, winningFaction, soloWinnerId, visited = new S
     if (myMinion && myMinion.id === soloWinnerId) return true;
   }
 
+  // Revamped Cupid win conditions:
+  // - Human+Human => Cupid wins with Human
+  // - Killer+Killer => Cupid wins with Killer
+  // - Mixed factions => Cupid + both lovers win together even if one died
   if (player.role === "Cupid") {
     const lovers = match.players.filter(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === player.id);
-    if (lovers.some(lv => didPlayerWinMatch(lv, winningFaction, soloWinnerId, visited))) {
-      return true;
+    if (lovers.length === 2) {
+      const f1 = lovers[0].faction;
+      const f2 = lovers[1].faction;
+      if (f1 === "Human" && f2 === "Human") {
+        if (soloWinnerId === null && winningFaction === "Human") return true;
+      } else if (f1 === "Killer" && f2 === "Killer") {
+        if (soloWinnerId === null && winningFaction === "Killer") return true;
+      } else if (f1 !== f2) {
+        if (soloWinnerId === player.id || lovers.some(lv => didPlayerWinMatch(lv, winningFaction, soloWinnerId, new Set(visited)))) {
+          return true;
+        }
+      }
+    }
+  }
+  // If player is part of a mixed-faction Cupid pair, all 3 win together even if one died
+  for (const cp of match.players) {
+    if (cp.role !== "Cupid") continue;
+    const lovers = match.players.filter(p => p.loverPartnerId !== null && p.loverPartnerId >= 0 && p.cupidPairRevealed && p.cupidOwnerId === cp.id);
+    if (lovers.length !== 2 || lovers[0].faction === lovers[1].faction) continue;
+    if (lovers.some(lv => lv.id === player.id)) {
+      if (soloWinnerId === cp.id || soloWinnerId === lovers[0].id || soloWinnerId === lovers[1].id) return true;
+      if (lovers.some(lv => lv.id !== player.id && didPlayerWinMatch(lv, winningFaction, soloWinnerId, new Set(visited)))) return true;
     }
   }
 

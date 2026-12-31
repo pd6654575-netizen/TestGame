@@ -201,12 +201,49 @@ async function grantRewardsAndEndTx(
     baseWonMap.set(p.userId, baseWon);
   }
 
+  // Revamped Cupid win rules:
+  // - Human + Human => Cupid wins with Human faction
+  // - Killer + Killer => Cupid wins with Killer faction
+  // - Mixed factions => Cupid + both lovers win together (even if one of the 3 died!)
+  const cupidForcedWinners = new Set<string>();
+  const playerById = new Map(players.map((x) => [x.userId, x]));
+  for (const cupid of players) {
+    if (cupid.role !== "Cupid") continue;
+    const lovers = arrExtra(cupid, "lovers");
+    if (lovers.length !== 2) continue;
+    const l1 = playerById.get(lovers[0]);
+    const l2 = playerById.get(lovers[1]);
+    if (!l1 || !l2) continue;
+
+    if (l1.faction === "Human" && l2.faction === "Human") {
+      if (soloWinnerUserId === null && winningFaction === "Human") {
+        cupidForcedWinners.add(cupid.userId);
+      }
+    } else if (l1.faction === "Killer" && l2.faction === "Killer") {
+      if (soloWinnerUserId === null && winningFaction === "Killer") {
+        cupidForcedWinners.add(cupid.userId);
+      }
+    } else if (l1.faction !== l2.faction) {
+      const trioWon =
+        soloWinnerUserId === cupid.userId ||
+        soloWinnerUserId === l1.userId ||
+        soloWinnerUserId === l2.userId ||
+        Boolean(baseWonMap.get(l1.userId)) ||
+        Boolean(baseWonMap.get(l2.userId));
+      if (trioWon) {
+        cupidForcedWinners.add(cupid.userId);
+        cupidForcedWinners.add(l1.userId);
+        cupidForcedWinners.add(l2.userId);
+      }
+    }
+  }
+
   for (const p of players) {
-    let won = baseWonMap.get(p.userId) ?? false;
+    let won = (baseWonMap.get(p.userId) ?? false) || cupidForcedWinners.has(p.userId);
     // Bee wins alongside the player they possessed!
     if (p.role === "Bee") {
       const pid = getExtra(p).possessedId;
-      if (typeof pid === "string" && baseWonMap.get(pid)) {
+      if (typeof pid === "string" && (baseWonMap.get(pid) || cupidForcedWinners.has(pid))) {
         won = true;
       }
     }
@@ -268,6 +305,42 @@ async function checkStandardWinnerTx(tx: DbTx, room: RoomRow, players: PlayerRow
   if (alive.length === 0) {
     await grantRewardsAndEndTx(tx, room, players, "Neutral", "Semua pemain gugur — permainan berakhir seri!");
     return true;
+  }
+
+  // Revamped Cupid solo win: last standing alone
+  const aliveCupids = alive.filter((p) => p.role === "Cupid");
+  if (aliveCupids.length === 1 && alive.length === 1) {
+    await grantRewardsAndEndTx(
+      tx,
+      room,
+      players,
+      "Neutral",
+      `💘 Cupid (${aliveCupids[0].name}) menjadi satu-satunya pemain tersisa dan menang sendiri!`,
+      aliveCupids[0].userId
+    );
+    return true;
+  }
+
+  // Revamped Cupid mixed-faction trio win: only Cupid & its 2 lovers remain alive
+  for (const cupid of players) {
+    if (cupid.role !== "Cupid") continue;
+    const lovers = arrExtra(cupid, "lovers");
+    if (lovers.length !== 2) continue;
+    const l1 = players.find((x) => x.userId === lovers[0]);
+    const l2 = players.find((x) => x.userId === lovers[1]);
+    if (!l1 || !l2 || l1.faction === l2.faction) continue;
+    const trioSet = new Set([cupid.userId, l1.userId, l2.userId]);
+    if (alive.length > 0 && alive.every((x) => trioSet.has(x.userId))) {
+      await grantRewardsAndEndTx(
+        tx,
+        room,
+        players,
+        "Neutral",
+        `💘 Cupid (${cupid.name}) & pasangan beda fraksi (${l1.name} & ${l2.name}) menang bertiga bersama!`,
+        cupid.userId
+      );
+      return true;
+    }
   }
 
   if (aliveDM.length === 1 && alive.length === 1) {
@@ -354,30 +427,19 @@ async function ensureExecutionerTargetsTx(tx: DbTx, room: RoomRow, players: Play
   }
 }
 
-export function getInitialChargesForRole(role: MpRole) {
+export function getInitialChargesForRole(role: string) {
   return {
     mayorExtraVotes: role === "Mayor" ? 2 : 0,
     doctorCharges: role === "Doctor" ? 2 : 0,
-    seerCharges: role === "Seer" || role === "Detective" ? 3 : role === "Jester" ? 2 : 0,
-    shieldCharges:
-      role === "Veteran" ||
-      role === "Survivor" ||
-      role === "Baiter" ||
-      role === "Queen" ||
-      role === "Alchemist"
-        ? 3
-        : role === "Engineer" || role === "Witch" || role === "King"
-          ? 2
-          : role === "Hunter"
-            ? 1
-            : 0,
+    seerCharges: role === "Seer" ? 3 : role === "Jester" ? 2 : 0,
+    shieldCharges: role === "Veteran" || role === "Survivor" ? 3 : 0,
     judgeUsed: false,
   };
 }
 
 function applyInheritedRoleState(
   p: PlayerRow,
-  newRole: MpRole,
+  newRole: string,
   newFaction: MpFaction,
   allPlayers: PlayerRow[]
 ) {
@@ -455,6 +517,9 @@ export function playerCanActAtNight(p: PlayerRow, allPlayers: PlayerRow[]): bool
   }
   if (p.role === "Ghoul" || p.role === "Amnesiac") {
     return allPlayers.some((x) => !x.alive && !x.cleaned);
+  }
+  if (p.role === "Cupid") {
+    return arrExtra(p, "lovers").length < 2;
   }
   return true;
 }
@@ -1168,11 +1233,18 @@ async function resolveNightTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
     }
   }
 
-  // Propagate Cupid lover deaths (if one lover died tonight, the other dies with them)
+  // Propagate Cupid lover deaths & reset incomplete Cupid 1st pick if that target died
   const deadSet = new Set(deaths.map((d) => d.victim.userId));
   for (const cupid of players) {
     if (cupid.role !== "Cupid") continue;
     const lovers = arrExtra(cupid, "lovers");
+    if (lovers.length === 1 && deadSet.has(lovers[0])) {
+      saveExtra(cupid, { lovers: [] });
+      if (!cupid.isBot) {
+        await postSystemMessage(tx, room, "💘🔄 [Skill Cupid Direset] Pasangan #1 gugur sebelum pasangan #2 dipilih. Kamu dapat memilih ulang!", "PRIVATE", cupid.userId);
+      }
+      continue;
+    }
     if (lovers.length !== 2) continue;
     const [aId, bId] = lovers;
     const aDied = deadSet.has(aId);
@@ -1425,10 +1497,18 @@ async function resolveVoteTx(tx: DbTx, room: RoomRow, players: PlayerRow[]) {
         }
       }
 
-      // Cupid lovers death link on vote elimination
+      // Cupid lovers death link & incomplete-pick reset on vote elimination
       for (const cupid of players) {
         if (cupid.role !== "Cupid") continue;
         const lovers = arrExtra(cupid, "lovers");
+        if (lovers.length === 1 && lovers[0] === victim.userId) {
+          cupid.extraState = { ...getExtra(cupid), lovers: [] };
+          await tx.update(mpRoomPlayers).set({ extraState: getExtra(cupid) }).where(eq(mpRoomPlayers.id, cupid.id));
+          if (!cupid.isBot) {
+            await postSystemMessage(tx, room, "💘🔄 [Skill Cupid Direset] Pasangan #1 ter-voting sebelum pasangan #2 dipilih. Kamu dapat memilih ulang!", "PRIVATE", cupid.userId);
+          }
+          continue;
+        }
         if (lovers.length !== 2 || !lovers.includes(victim.userId)) continue;
         const partnerId = lovers[0] === victim.userId ? lovers[1] : lovers[0];
         const partner = playerMap.get(partnerId);
